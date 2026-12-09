@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur · Price table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Same Kit tokens as 4.html, trimmed to what this one slide uses. */
+:root{
+  --bg:#121312;--ground:#0b0c0b;--panel:#1f201f;--line:#ffffff0f;--line2:#ffffff1a;
+  --text:#e3e8e3;--text2:#c2cbc4;--muted:#8b968f;--faint:#5d6862;--green:#3fc06c;
+  --sheen:linear-gradient(180deg,#ffffff06,#fff0 50%);
+  --surface:0 0 0 1px #ffffff0e,0 1px 0 #ffffff0a inset,0 1px 2px #00000059,0 12px 32px -16px #0000008c;
+  --dot:#ffffff21;
+  --font:"Inter Variable",Inter,-apple-system,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 11px 11px,var(--dot) 1px,transparent 1.6px) 0 0/22px 22px,var(--ground);color:var(--text);
+  font:16px/1.5 var(--font);font-feature-settings:"cv11","ss01","ss03";letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+::selection{background:#34b56259}
+.slide{height:100dvh;padding:clamp(10px,2vw,24px)}
+.frame{height:100%;border-radius:clamp(14px,2.4vw,28px);background:var(--sheen),var(--bg);
+  box-shadow:0 0 0 1px var(--line2),inset 0 1px 0 #ffffff0d,0 20px 60px -30px #000a;display:flex;overflow:auto}
+.wrap{width:100%;max-width:1240px;margin:auto;padding:clamp(18px,3.5vh,40px) clamp(18px,3.5vw,48px);display:flex;flex-direction:column;gap:clamp(14px,2.6vh,26px)}
+
+/* type scale: eyebrow 11 · title 40 · lede 16 · column title 17 · price 17 · name 14 · note 12 */
+.head{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+h2{margin:0;font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:600}
+.lede{margin:0;color:var(--muted);font-size:16px;max-width:70ch}
+.lede b{color:var(--text);font-weight:550}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.panel{border-radius:16px;background:var(--sheen),var(--panel);box-shadow:var(--surface);padding:16px 18px 8px}
+.panel.free{box-shadow:0 0 0 1px #34b56266,var(--surface)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.015em}
+.top span{color:var(--muted);font-size:12px}
+
+ul{margin:0;padding:0;list-style:none}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+.nm{font-size:14px;font-weight:550;color:var(--text);line-height:1.3}
+.nm small,.pr small{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.35;margin-top:1px}
+.pr{flex:none;text-align:right;font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.pr i{font-style:normal;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+.free .pr{color:var(--green)}
+.pr.dim{font-size:13px;font-weight:500;color:var(--muted)}
+
+.side{display:flex;flex-direction:column;gap:10px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tot{border-radius:14px;background:var(--sheen),var(--panel);box-shadow:var(--surface);padding:10px 14px}
+.tot.pick{box-shadow:0 0 0 1px #34b56280,0 0 0 4px #34b5621f,var(--surface)}
+.tot span{display:block;font-size:12px;color:var(--muted)}
+.tot b{display:block;margin-top:2px;white-space:nowrap;font-size:24px;font-weight:600;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums}
+.tot b i{font-style:normal;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.tot small{display:block;margin-top:3px;font-size:12px;color:var(--muted);line-height:1.35}
+.note{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.src{margin:0;color:var(--faint);font-size:11.5px;line-height:1.5}
+.src a{color:var(--muted)}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.slide{height:auto;min-height:100dvh}.frame{overflow:visible}}
+</style>
+</head>
+<body>
+<main class="slide" aria-label="Price table">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">Price table · December 2026</span>
+   <h2>What's free, and what we pay for.</h2>
+   <p class="lede">Free plans cover the whole build. <b>X, TikTok, Instagram and LinkedIn add a cost per post.</b></p>
+  </div>
+
+  <div class="cols">
+   <section class="panel free" aria-label="Free">
+    <div class="top"><h3>Free</h3><span>limit</span></div>
+    <ul>
+     <li><div class="nm">Hacker News<small>Search API</small></div><div class="pr">10k <i>/ hour</i></div></li>
+     <li><div class="nm">Google News, RSS<small>Headlines and blogs</small></div><div class="pr">No limit</div></li>
+     <li><div class="nm">YouTube<small>More is free, after a Google audit</small></div><div class="pr">100 <i>searches / day</i></div></li>
+     <li><div class="nm">Bluesky<small>Needs an app password</small></div><div class="pr">No limit</div></li>
+     <li><div class="nm">Supabase Free<small>Pauses after a week idle</small></div><div class="pr">500 <i>MB</i></div></li>
+     <li><div class="nm">Resend<small>Alert emails, 100 a day</small></div><div class="pr">3,000 <i>emails</i></div></li>
+     <li><div class="nm">Slack<small>Alert webhooks</small></div><div class="pr">No limit</div></li>
+    </ul>
+   </section>
+
+   <section class="panel" aria-label="Paid">
+    <div class="top"><h3>Paid</h3><span>price</span></div>
+    <ul>
+     <li><div class="nm">Claude Pro<small>Claude Code to build it</small></div><div class="pr">$20 <i>/ mo</i></div></li>
+     <li><div class="nm">Supabase Pro<small>From beta, never pauses</small></div><div class="pr">$25 <i>/ mo</i></div></li>
+     <li><div class="nm">AI labels<small>Claude Haiku 5.5</small></div><div class="pr">$0.08 <i>/ 1k posts</i></div></li>
+     <li><div class="nm">AI "why" lines<small>Claude Sonnet 5.5</small></div><div class="pr">$3 <i>/ 1k posts</i></div></li>
+     <li><div class="nm">X<small>Pay per use, max 3M a month</small></div><div class="pr">$5 <i>/ 1k posts</i></div></li>
+     <li><div class="nm">Reddit<small>Needs a contract; reported</small></div><div class="pr">$0.24 <i>/ 1k calls</i></div></li>
+     <li><div class="nm">Instagram<small>Official: 30 hashtags a week</small></div><div class="pr">Free <i>then provider</i></div></li>
+     <li><div class="nm">TikTok, LinkedIn<small>No official search</small></div><div class="pr dim">Data provider →</div></li>
+    </ul>
+   </section>
+
+   <div class="side">
+   <section class="panel" aria-label="Data providers">
+    <div class="top"><h3>Data providers</h3><span>TikTok, Instagram, LinkedIn</span></div>
+    <ul>
+     <li><div class="nm">Apify<small>$5 free a month, plans from $29</small></div><div class="pr">$0.20–5 <i>/ 1k posts</i></div></li>
+     <li><div class="nm">ScrapeCreators<small>100 free credits, packs from $47</small></div><div class="pr">$1–2 <i>/ 1k requests</i></div></li>
+     <li><div class="nm">Data365<small>2-week trial; €850 for 3 networks</small></div><div class="pr">€300 <i>/ mo</i></div></li>
+    </ul>
+   </section>
+   <div class="sum">
+    <div class="tot"><span>Weeks 1–6 · build</span><b>$20 <i>/ mo</i></b><small>Claude Pro + ~$1 of AI</small></div>
+    <div class="tot"><span>Weeks 7–8 · beta</span><b>$45 <i>/ mo</i></b><small>Adds Supabase Pro</small></div>
+    <div class="tot pick"><span>1,000 users</span><b><i>≈</i> $550 <i>/ mo</i></b><small>About $0.55 a user</small></div>
+    <div class="tot pick"><span>10,000 users</span><b><i>≈</i> $5,000 <i>/ mo</i></b><small>About $0.50 a user</small></div>
+   </div>
+   <p class="note">Assumes 2 Topics a user, AI through the Batch API, and "why" lines on Act now posts only (≈ $1,600 and $15,500 without). Add-on networks extra.</p>
+   </div>
+  </div>
+
+  <p class="src">Scrapers may break those sites' terms. AI assumes ~500 tokens a label, ~1,000 a "why" line. Sources: <a href="https://claude.com/pricing">Claude</a>, <a href="https://supabase.com/pricing">Supabase</a>, <a href="https://docs.x.com/x-api/getting-started/pricing">X</a>, <a href="https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/hashtag-search">Instagram</a>, <a href="https://apify.com/pricing">Apify</a>, <a href="https://scrapecreators.com">ScrapeCreators</a>, <a href="https://data365.co/pricing">Data365</a>, <a href="https://resend.com/pricing">Resend</a>, <a href="https://hn.algolia.com/api">HN</a>, <a href="https://octolens.com/blog/reddit-api-pricing">Reddit</a>. Checked Dec 2026.</p>
+ </div></div>
+</main>
+</body>
+</html>

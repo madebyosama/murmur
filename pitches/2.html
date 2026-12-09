@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur Build Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, practical: a build plan that feels like the product itself.
+   IDEA: each slide is a Kit "bento tile": a framed sheet on a dotted ground, controls you can press.
+   PICTURE: Murmur's ranked inbox built from Kit widgets (score pills, buckets, why lines).
+   COLOUR and TYPE: Kit tokens: green-tinted charcoal, one green accent, Inter with cv11/ss01/ss03.
+   LAYOUT: horizontal snap deck, one idea per slide, Kit dock for navigation at the bottom. */
+
+/* ---------- Kit tokens (dark base) ---------- */
+:root{
+  --bg:#121312;--ground:#0b0c0b;--sheet:#191a19;--panel:#1f201f;--raised:#262826;--well:#00000038;
+  --line:#ffffff0f;--line2:#ffffff1a;--text:#e3e8e3;--text2:#c2cbc4;--muted:#8b968f;--faint:#5d6862;
+  --accent:#34b562;--accent2:#22994c;--green:#3fc06c;--neg:#d9434b;
+  --sheen:linear-gradient(180deg,#ffffff06,#fff0 50%);
+  --surface:0 0 0 1px #ffffff0e,0 1px 0 #ffffff0a inset,0 1px 2px #00000059,0 12px 32px -16px #0000008c;
+  --lift:inset 0 1px 0 #ffffff12,0 0 0 1px #0000008c,0 1px 2px #00000073,0 4px 10px -4px #0006;
+  --raised-grad:linear-gradient(#2b2d2b,#242624);--raised-grad-hi:linear-gradient(#313331,#292b29);
+  --thumb-grad:linear-gradient(#303230,#282a28);
+  --k-card:#191a19;--k-surface:#242624;--k-well:rgba(0,0,0,.24);--k-inset:rgba(0,0,0,.45);
+  --k-shell:#242624;--k-shell-sh:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(0,0,0,.5),0 12px 32px -12px rgba(0,0,0,.6);
+  --tile:inset 0 1px #ffffff0a,0 0 0 1px #ffffff0a;
+  --dot:#ffffff21;--sw-track:linear-gradient(180deg,#363936,#414441);
+  --font:"Inter Variable",Inter,-apple-system,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,0,0,1);--quint:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:oklch(98.2% .002 264);--ground:oklch(95.5% .003 264);--sheet:oklch(99.4% .001 264);--panel:oklch(100% 0 0);--raised:oklch(100% 0 0);--well:oklch(96.2% .003 264);
+  --line:oklch(22% .008 264/.08);--line2:oklch(22% .008 264/.13);--text:oklch(22% .008 264);--text2:oklch(38% .009 264);--muted:oklch(53% .011 264);--faint:oklch(69% .009 264);
+  --green:oklch(.56 .15 150);
+  --sheen:linear-gradient(180deg,oklch(100% 0 0/.6),oklch(100% 0 0/0) 50%);
+  --surface:0 0 0 1px oklch(22% .008 264/.07),0 1px 2px oklch(22% .008 264/.04),0 8px 24px -12px oklch(22% .008 264/.1);
+  --lift:inset 0 1px 0 oklch(100% 0 0),0 0 0 1px oklch(22% .008 264/.1),0 1px 2px oklch(22% .008 264/.06),0 2px 6px -2px oklch(22% .008 264/.08);
+  --raised-grad:linear-gradient(oklch(100% 0 0),oklch(100% 0 0));--raised-grad-hi:linear-gradient(oklch(98.5% .002 264),oklch(98.5% .002 264));
+  --thumb-grad:linear-gradient(oklch(100% 0 0),oklch(100% 0 0));
+  --k-card:oklch(.958 .003 264);--k-surface:oklch(1 0 0);--k-well:oklch(.948 .004 264);--k-inset:oklch(.22 .008 264/.08);
+  --k-shell:oklch(.972 .003 264);--k-shell-sh:inset 0 1px 0 oklch(1 0 0),0 0 0 1px oklch(.22 .008 264/.08),0 12px 32px -14px oklch(.22 .008 264/.18);
+  --tile:inset 0 0 0 1px oklch(22% .008 264/.035);
+  --dot:oklch(22% .008 264/.16);--sw-track:linear-gradient(180deg,oklch(.85 .006 264),oklch(.885 .005 264));
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 11px 11px,var(--dot) 1px,transparent 1.6px) 0 0/22px 22px,var(--ground);color:var(--text);
+  font:16px/1.55 var(--font);font-feature-settings:"cv11","ss01","ss03";letter-spacing:-.006em;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:#34b56259}
+code{font-family:var(--mono);font-size:.86em;color:var(--text2)}
+
+/* ---------- deck: native horizontal snap scroller ---------- */
+.deck{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;scrollbar-width:thin;
+  padding:clamp(12px,2.4vw,28px) clamp(12px,2.4vw,28px) 92px}
+.frame{min-height:100%;border-radius:clamp(14px,2.4vw,28px);background:var(--sheen),var(--bg);
+  box-shadow:0 0 0 1px var(--line2),inset 0 1px 0 #ffffff0d,0 20px 60px -30px #000a;display:flex}
+:root[data-theme=light] .frame{box-shadow:0 0 0 1px var(--line2),inset 0 1px 0 #fff,0 14px 40px -20px oklch(22% .008 264/.15)}
+.wrap{width:100%;max-width:1180px;margin:auto;padding:clamp(24px,5vh,64px) clamp(18px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,3.4vh,36px)}
+
+/* ---------- type ---------- */
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+h1,h2{margin:0;color:var(--text);text-wrap:balance;font-weight:600}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.035em}
+h2{font-size:clamp(28px,3.6vw,44px);line-height:1.06;letter-spacing:-.03em;max-width:22ch}
+h3{margin:0;font-size:15px;font-weight:590;letter-spacing:-.01em;color:var(--text)}
+.lede{margin:0;color:var(--muted);font-size:clamp(16px,1.4vw,18px);line-height:1.55;max-width:62ch;text-wrap:pretty}
+.lede b{color:var(--text2);font-weight:550}
+p{margin:0}
+.note{color:var(--muted);font-size:14px;line-height:1.5;text-wrap:pretty}
+.note b{color:var(--text2);font-weight:550}
+.src{color:var(--muted);font-size:12.5px;line-height:1.5}
+.src a{color:var(--text2)}
+.head{display:flex;flex-direction:column;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Kit components ---------- */
+.btn{appearance:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px;border:0;border-radius:18px;background:none;color:var(--text2);
+  font-size:13.5px;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,scale .15s}
+.btn:hover{color:var(--text);background:#ffffff0e}
+.btn:active{scale:.96}
+.btn svg{width:14px;height:14px;flex:none}
+.btn.line{background:var(--raised-grad);box-shadow:var(--lift)}
+.btn.line:hover{background:var(--raised-grad-hi)}
+.btn.primary{position:relative;color:#fff;font-weight:550;text-shadow:0 1px #00000026;background:linear-gradient(#3cc06b,#22994c);
+  box-shadow:inset 0 1px #ffffff47,inset 0 -1px #0000001f,0 0 0 1px #1a7f3e,0 1px 2px #0006,0 6px 14px -6px #22994c8c}
+.btn.primary:hover{background:linear-gradient(#46c873,#27a253);color:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.panel{position:relative;border-radius:16px;background:var(--sheen),var(--panel);box-shadow:var(--surface);padding:20px}
+:root[data-theme=light] .panel{background:var(--panel)}
+.tile{border-radius:24px;background:var(--sheen),var(--k-card);box-shadow:var(--tile);padding:22px}
+:root[data-theme=light] .tile{background:var(--k-card)}
+.kshell{border-radius:20px;background:var(--k-shell);box-shadow:var(--k-shell-sh)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;white-space:nowrap;color:var(--text2);
+  background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff12;font-size:12.5px;font-weight:500}
+:root[data-theme=light] .tag{background:#fff;box-shadow:0 0 0 1px oklch(22% .008 264/.08),0 1px 2px oklch(22% .008 264/.05)}
+.tag.g::before,.tag.r::before,.tag.n::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.tag.r::before{background:var(--neg)}.tag.n::before{background:var(--faint)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff08;
+  color:var(--text2);font-size:12.5px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+:root[data-theme=light] .badge{background:oklch(22% .008 264/.05)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:30px;padding:0 13px;border:0;border-radius:15px;cursor:pointer;white-space:nowrap;color:var(--muted);background:#ffffff09;
+  box-shadow:inset 0 1px #ffffff06;font-size:12.5px;font-weight:500;transition:background-color .15s,color .15s,scale .15s}
+.chip:hover{color:var(--text2)}.chip:active{scale:.96}
+.chip.on{color:var(--text);background:var(--thumb-grad);box-shadow:var(--lift)}
+:root[data-theme=light] .chip:not(.on){background:var(--well)}
+.chip.static{cursor:default}
+.seg{position:relative;display:inline-flex;gap:1px;padding:3px;border-radius:19px;background:#00000047;box-shadow:inset 0 1px 2px #00000073,0 1px #ffffff0a}
+:root[data-theme=light] .seg{background:var(--well);box-shadow:inset 0 0 0 1px oklch(22% .008 264/.04)}
+.segBtn{position:relative;z-index:1;height:28px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--muted);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.segBtn.on{color:var(--text)}
+.segThumb{position:absolute;top:3px;bottom:3px;left:0;border-radius:14px;background:var(--thumb-grad);box-shadow:var(--lift);transition:transform .28s var(--ease),width .28s var(--ease)}
+.sw{position:relative;flex:none;width:35px;height:24px;padding:0;border:0;border-radius:7px;cursor:pointer;background:var(--sw-track);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08)}
+.sw::before{content:"";position:absolute;inset:0;border-radius:7px;background:linear-gradient(180deg,#3ccb73,#1c9747);box-shadow:inset 0 0 0 1px #12753a,inset 0 1px 0 rgba(255,255,255,.3);opacity:0;transition:opacity .16s}
+.sw::after{content:"";position:absolute;top:0;left:0;width:20px;height:24px;border-radius:6.5px;background:linear-gradient(180deg,#fff,#eaedea);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.32),0 1px 1.5px rgba(0,0,0,.35),0 3px 6px -2px rgba(0,0,0,.45);transition:transform .32s cubic-bezier(.34,1.4,.64,1)}
+.sw[aria-checked=true]::before{opacity:1}.sw[aria-checked=true]::after{transform:translateX(15px)}
+.well{border-radius:11px;background:var(--k-well);box-shadow:inset 0 1px 2px var(--k-inset),0 1px #ffffff08}
+
+/* ---------- layout helpers ---------- */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dashgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.ic{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--sheen),var(--raised);box-shadow:var(--lift);color:var(--green);flex:none}
+.ic svg{width:18px;height:18px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.card h3{margin:0}
+.card p{grid-column:1/-1;margin-top:12px}
+
+/* ---------- product mock ---------- */
+.dash{padding:16px;display:flex;flex-direction:column;gap:12px}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;padding:14px 12px 10px}
+.bars i{flex:1;border-radius:5px 5px 3px 3px;background:linear-gradient(#2e302e,#272927);box-shadow:inset 0 1px #ffffff0f,0 0 0 1px #0000004d;transition:height .6s var(--quint)}
+:root[data-theme=light] .bars i{background:linear-gradient(oklch(.9 .004 264),oklch(.86 .005 264));box-shadow:inset 0 1px #fff}
+:root[data-theme=light] .bars i.hot,.bars i.hot{background:linear-gradient(#3cc06b,#22994c);box-shadow:inset 0 1px #ffffff47,0 0 0 1px #1a7f3e,0 6px 14px -6px #22994c8c}
+.axis{display:flex;justify-content:space-between;padding:0 12px;color:var(--muted);font-size:12px}
+.spike{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--sheen),var(--panel);
+  box-shadow:0 0 0 1px #34b56266,0 0 0 4px #34b5621a,var(--surface)}
+.spike b{display:block;font-size:14px;font-weight:590;color:var(--text)}
+.spike span{font-size:13px;color:var(--muted);line-height:1.45}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
+.meter i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:12.5px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.post{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px}
+.post:hover{background:#ffffff06}
+.post p{font-size:13.5px;color:var(--text2);line-height:1.45}
+.post small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px}
+.sample{color:var(--muted);font-size:12px}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.step{position:relative;padding:20px;border-radius:20px;background:var(--k-shell);box-shadow:var(--k-shell-sh)}
+.step .n{font:500 12px/1 var(--mono);color:var(--muted)}
+.step h3{margin:14px 0 6px;font-size:17px}
+.step:not(:last-child)::after{content:"";position:absolute;top:50%;right:-12px;width:10px;height:10px;margin-top:-5px;border-top:1.5px solid var(--faint);border-right:1.5px solid var(--faint);transform:rotate(45deg);z-index:2}
+
+/* ---------- market chart ---------- */
+.big{font-size:clamp(56px,9vw,112px);font-weight:600;letter-spacing:-.045em;line-height:.95;color:var(--text);font-variant-numeric:tabular-nums}
+.vbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end;height:240px;padding:0 4px}
+.vb{display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;justify-content:flex-end}
+.vb i{width:100%;max-width:120px;border-radius:12px 12px 6px 6px;background:linear-gradient(#2e302e,#272927);box-shadow:inset 0 1px #ffffff0f,0 0 0 1px #0000004d}
+:root[data-theme=light] .vb i{background:linear-gradient(oklch(.9 .004 264),oklch(.86 .005 264));box-shadow:inset 0 1px #fff}
+:root[data-theme=light] .vb i.g,.vb i.g{background:linear-gradient(#3cc06b,#22994c);box-shadow:inset 0 1px #ffffff47,0 0 0 1px #1a7f3e}
+.vb b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+.vb span{font-size:12.5px;color:var(--muted)}
+
+/* ---------- table ---------- */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--faint);font-size:12.5px;padding:0 14px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text2);line-height:1.45}
+.tbl tr:last-child td{border-bottom:0}
+.tbl.when td:last-child{white-space:nowrap}
+.tbl td:first-child{color:var(--text);font-weight:590;white-space:nowrap}
+.tbl tr.us td{background:#34b5620d}
+.tbl tr.us td:first-child{color:var(--green);border-radius:12px 0 0 12px}.tbl tr.us td:last-child{border-radius:0 12px 12px 0}
+
+/* ---------- build steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--k-shell);box-shadow:var(--k-shell-sh);font-size:14px;color:var(--text2);line-height:1.45}
+.steps li::before{content:counter(s);display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:7px;background:linear-gradient(#3cc06b,#22994c);color:#fff;font-size:12.5px;font-weight:600;box-shadow:inset 0 1px #ffffff47,0 0 0 1px #1a7f3e}
+
+/* ---------- pricing ---------- */
+.tier{display:flex;flex-direction:column;gap:12px}
+.price{font-size:40px;font-weight:600;letter-spacing:-.035em;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
+.price small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.tier ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text2)}
+.tier li{display:flex;gap:8px}
+.tier li::before{content:"";flex:none;width:14px;height:14px;margin-top:3px;border-radius:4px;background:#34b562 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3L9.5 3.8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat}
+.tier.pick{box-shadow:0 0 0 1px #34b56280,0 0 0 4px #34b5621f,var(--surface)}
+
+/* ---------- roadmap ---------- */
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.phase{display:flex;flex-direction:column;gap:10px}
+.phase .when{font-size:13px;color:var(--green);font-weight:550}
+.phase ul{margin:0;padding-left:18px;color:var(--text2);font-size:14px;display:flex;flex-direction:column;gap:6px}
+
+/* ---------- funds ---------- */
+.fund{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 48px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fund:last-child{border-bottom:0}
+.fund .trk{height:12px;border-radius:6px;background:var(--k-well);box-shadow:inset 0 1px 2px var(--k-inset);overflow:hidden}
+.fund .trk i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3cc06b,#22994c)}
+.fund b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---------- dock ---------- */
+.dock{position:fixed;z-index:20;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:4px;padding:6px;border-radius:26px;
+  background:linear-gradient(180deg,#2a2c2a,#1e201e);box-shadow:inset 0 1px #ffffff17,0 0 0 1px #0009,0 12px 24px -8px #00000080,0 28px 56px -16px #0000008c;color:#e3e8e3}
+.dock button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:20px;background:none;color:#8b968f;cursor:pointer;transition:color .15s,scale .15s,background-color .15s}
+.dock button:hover{color:#e3e8e3;background:#ffffff0d}.dock button:active{scale:.92}
+.dock button:disabled{opacity:.35;cursor:default;background:none}
+.dock svg{width:16px;height:16px}
+.dock .where{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:20px;background:linear-gradient(#0f100f,#151615);
+  box-shadow:inset 0 1px 2px #000000b3,inset 0 0 0 1px #00000073,0 1px #ffffff12;font-size:13.5px;font-weight:500;white-space:nowrap}
+.dock .where em{font-style:normal;color:#8b968f;font-variant-numeric:tabular-nums}
+.prog{position:fixed;z-index:20;top:0;left:0;height:2px;background:var(--accent);transition:width .4s var(--ease)}
+
+
+/* ---------- ranked inbox ---------- */
+.inbox{display:flex;flex-direction:column;gap:2px}
+.irow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;padding:12px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;cursor:pointer;transition:background-color .15s}
+.irow:hover{background:#ffffff08}
+:root[data-theme=light] .irow:hover{background:oklch(22% .008 264/.04)}
+.irow.on{background:var(--thumb-grad);box-shadow:var(--lift)}
+.irow p{font-size:14px;line-height:1.45;color:var(--text)}
+.irow .why{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted)}
+.irow .meta{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.score{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text2);background:var(--k-well);box-shadow:inset 0 1px 2px var(--k-inset)}
+.score.mid{color:var(--text);background:var(--raised-grad);box-shadow:var(--lift)}
+.score.hi,:root[data-theme=light] .score.hi{color:oklch(.2 .02 150);background:linear-gradient(#3cc06b,#22994c);box-shadow:inset 0 1px #ffffff47,0 0 0 1px #1a7f3e}
+.fund.wide{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 52px}
+.fund .nm{display:block;font-weight:590;color:var(--text);text-align:left}
+.fund small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+.totalrow{display:flex;align-items:center;gap:12px;padding-top:14px;font-weight:590}
+.totalrow span:first-child{flex:1}
+.quote{margin:14px 0;font-size:16px;line-height:1.5;color:var(--text)}
+.lbl{display:block;font-size:12.5px;font-weight:590;color:var(--text2);margin-bottom:2px}
+#detail{display:flex;flex-direction:column;gap:14px}
+.mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
+.mini span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mini span::before{content:"";display:none}
+.mini i{display:block;width:100%;max-width:34px;height:0;border-radius:6px 6px 3px 3px;background:linear-gradient(#3cc06b,#22994c);box-shadow:inset 0 1px #ffffff47}
+.mini span{height:92px;justify-content:flex-end}
+.mini em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.phase .done{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--text2);line-height:1.45}
+.phase ul{flex:1}
+@media (max-width:640px){.fund.wide{grid-template-columns:minmax(0,1fr) 52px}.irow{grid-template-columns:auto minmax(0,1fr)}.irow .meta{display:none}}
+
+/* ---------- motion: things settle in when their slide arrives ---------- */
+.slide .wrap>*{opacity:0;transform:translateY(8px);filter:blur(4px);transition:opacity .5s var(--quint),transform .5s var(--quint),filter .5s var(--quint)}
+.slide.seen .wrap>*{opacity:1;transform:none;filter:none}
+.slide.seen .wrap>*:nth-child(2){transition-delay:.06s}.slide.seen .wrap>*:nth-child(3){transition-delay:.12s}.slide.seen .wrap>*:nth-child(4){transition-delay:.18s}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .split,.g4,.pipe,.road{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .step:not(:last-child)::after{display:none}
+}
+@media (max-width:640px){
+  .g2,.g3,.g4,.pipe,.road,.steps{grid-template-columns:minmax(0,1fr)}
+  .tbl thead{display:none}.tbl tr{display:grid;padding:8px 0}.tbl td{border:0;padding:4px 10px}
+  .tbl td:first-child{padding-top:10px}
+  .fund{grid-template-columns:minmax(0,1fr) 44px}.fund .trk{grid-column:1/-1;grid-row:2}
+  .dock .where span{display:none}
+  .bars{height:120px}.vbars{height:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .slide .wrap>*{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck" aria-label="Murmur build plan">
+
+<!-- 1 · Cover -->
+<section class="slide" id="intro" data-title="Murmur" aria-label="Slide 1, Murmur">
+ <div class="frame"><div class="wrap">
+  <div class="split">
+   <div class="head">
+    <span class="eyebrow">Build and delivery plan · December 2026</span>
+    <h1>Get to the posts that matter, without reading everything.</h1>
+    <p class="lede">Murmur is a simple social listening tool. It reads the web for your keywords, <b>scores every post for importance</b>, and puts the few that need you at the top, each with a reason and a next step.</p>
+    <div class="row" style="margin-top:8px">
+     <button class="btn primary" data-go="principles">See the plan<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+     <button class="btn line" data-go="delivery">Jump to the schedule</button>
+    </div>
+   </div>
+   <div class="kshell dash" aria-label="Murmur inbox preview">
+    <div class="dash-top"><div class="row" style="gap:8px"><span class="tag g">Act now · 2</span><span class="badge">Topic: Fieldnote</span></div><span class="sample">Sample data</span></div>
+    <div class="inbox" id="coverInbox"></div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 2 · Principles -->
+<section class="slide" id="principles" data-title="Principles" aria-label="Slide 2, Principles">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>Simple on the surface, smart underneath.</h2>
+   <p class="lede">Most listening tools show you everything and leave the sorting to you. Murmur does the sorting. Three rules keep it simple.</p></div>
+  <div class="g3">
+   <div class="tile card"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg></span>
+    <h3>One setup</h3><p class="note">A Topic is your brand name, a few product words, competitors, and words to exclude. Five minutes, no query language.</p></div>
+   <div class="tile card"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M3 8h7M3 12h4"/></svg></span>
+    <h3>One ranked inbox</h3><p class="note">Not a feed of every mention. Posts are sorted by an importance score into Act now, Review and FYI.</p></div>
+   <div class="tile card"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+    <h3>One next step</h3><p class="note">Every important post says why it matters and what to do: reply, fix, share, or ignore.</p></div>
+  </div>
+  <div class="panel"><h3>What we leave out of version one</h3>
+   <p class="note" style="margin-top:6px">Twenty networks, a Boolean query builder, custom report designers, and charts nobody reads. Each can come later if users ask for it.</p></div>
+ </div></div>
+</section>
+
+<!-- 3 · Signals -->
+<section class="slide" id="signals" data-title="What's important" aria-label="Slide 3, What makes a post important">
+ <div class="frame"><div class="wrap">
+  <div class="split">
+   <div class="head"><h2>Six signals decide what's important.</h2>
+    <p class="lede">Each post gets a score from 0 to 100. The weights are a starting point. They are tuned per Topic from the <b>Useful / Not useful</b> buttons on every post.</p>
+    <p class="note">Rules handle the cheap signals on every post. AI only reads the posts that pass the relevance check, for intent and sentiment.</p>
+   </div>
+   <div class="panel" id="weights"></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 4 · Worked example -->
+<section class="slide" id="example" data-title="Worked example" aria-label="Slide 4, Worked example">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>One post, scored.</h2></div>
+  <div class="split" style="align-items:start">
+   <div class="stack">
+    <div class="panel">
+     <div class="row" style="justify-content:space-between"><span class="tag">Reddit · r/SaaS · 1 hour ago</span><span class="badge">140 upvotes · 38 comments</span></div>
+     <p style="margin-top:14px;font-size:clamp(17px,1.6vw,20px);line-height:1.45;color:var(--text)">"Moving our team off Fieldnote after the export bug ate a week of notes. What are people switching to?"</p>
+    </div>
+    <div class="spike"><span class="score hi">91</span>
+     <div><b>Act now: churn risk, and it's spreading fast</b><span>A paying team is leaving and asking for alternatives in a busy thread. Reply with the fix date, and offer a manual export today.</span></div></div>
+    <span class="sample">Sample post for a fictional brand, Fieldnote</span>
+   </div>
+   <div class="panel" id="breakdown"></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 5 · Buckets -->
+<section class="slide" id="buckets" data-title="Three buckets" aria-label="Slide 5, Three buckets">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>Three buckets, three speeds.</h2>
+   <p class="lede">The score decides where a post goes and how loudly Murmur tells you. Only Act now is allowed to interrupt you.</p></div>
+  <div class="g3">
+   <div class="panel tier pick"><span class="tag g" style="align-self:flex-start">Act now</span><div class="price">75+</div>
+    <ul><li>Top of the inbox</li><li>Instant email or Slack alert</li><li>Why it matters and a suggested reply</li></ul></div>
+   <div class="panel tier"><span class="tag n" style="align-self:flex-start">Review</span><div class="price">50–74</div>
+    <ul><li>In the inbox, below Act now</li><li>One daily digest, no pings</li><li>Questions, praise, comparisons</li></ul></div>
+   <div class="panel tier"><span class="tag n" style="align-self:flex-start">FYI</span><div class="price">&lt;50</div>
+    <ul><li>Kept out of the inbox</li><li>Counted in trends and spikes</li><li>Promoted if it starts rising</li></ul></div>
+  </div>
+  <p class="note">A post is re-scored as it gains likes and comments for its first 24 hours, so a quiet post that takes off moves up a bucket.</p>
+ </div></div>
+</section>
+
+<!-- 6 · Product -->
+<section class="slide" id="product" data-title="The inbox" aria-label="Slide 6, The inbox">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>The whole product is one screen.</h2></div>
+  <div class="kshell dash">
+   <div class="dash-top">
+    <div class="seg" id="bucketSeg"><span class="segThumb"></span><button class="segBtn on" data-b="act">Act now</button><button class="segBtn" data-b="review">Review</button><button class="segBtn" data-b="fyi">FYI</button></div>
+    <span class="sample">Sample data · click a post</span>
+   </div>
+   <div class="g2 dashgrid">
+    <div class="panel" style="padding:6px"><div class="inbox" id="inbox"></div></div>
+    <div class="panel" id="detail" aria-live="polite"></div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 7 · Pipeline -->
+<section class="slide" id="how" data-title="How it works" aria-label="Slide 7, How it works">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>Four stages, with AI only where it pays.</h2>
+   <p class="lede">Cheap rules run on every post. The AI step only sees posts that pass them. That keeps the tool fast and the bill small.</p></div>
+  <div class="pipe">
+   <div class="step"><span class="n">Collect</span><h3>Pull new posts</h3><p class="note">Every 3 hours per source, plus a fast lane that re-checks rising posts hourly.</p></div>
+   <div class="step"><span class="n">Clean</span><h3>Dedupe and group</h3><p class="note">Drop repeats by link. Group near-duplicates into one story, so ten reposts read as one item.</p></div>
+   <div class="step"><span class="n">Score</span><h3>Rules, then AI</h3><p class="note">Rules score relevance, reach and speed. A small Claude model labels intent and sentiment in batches.</p></div>
+   <div class="step"><span class="n">Deliver</span><h3>Inbox and alerts</h3><p class="note">Sort into buckets, write the "why it matters" line, then alert or add to the digest.</p></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 8 · Sources -->
+<section class="slide" id="data" data-title="Data sources" aria-label="Slide 8, Data sources">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>Start with sources we can use today.</h2>
+   <p class="lede">Reddit is no longer the easy first source. We apply for access in week one and launch without waiting on it.</p></div>
+  <div class="panel" style="padding:18px 8px">
+   <table class="tbl when">
+    <thead><tr><th>Source</th><th>How we get it</th><th>What to plan for</th><th>When</th></tr></thead>
+    <tbody>
+     <tr><td>Hacker News</td><td>Free public search API</td><td>Tech audiences only</td><td>Week 1</td></tr>
+     <tr><td>News and blogs</td><td>Google News and blog RSS feeds</td><td>Headlines, no like or comment counts</td><td>Week 1</td></tr>
+     <tr><td>YouTube</td><td>YouTube Data API</td><td>10,000 free units a day, and a search costs 100, so about 100 searches a day</td><td>Week 5</td></tr>
+     <tr><td>Bluesky</td><td>Open AT Protocol API</td><td>Post search needs a free app password; some cloud servers get blocked</td><td>Week 5</td></tr>
+     <tr><td>Reddit</td><td>Official Data API</td><td>Business use needs Reddit's written approval and a contract; approval reportedly takes 2–4 weeks</td><td>Apply week 1</td></tr>
+     <tr><td>X, Instagram, TikTok, LinkedIn</td><td>Paid or closed</td><td>Costly or locked down</td><td>Later, or never</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="src">Sources: <a href="https://developers.google.com/youtube/v3/determine_quota_cost">YouTube quota costs</a>, <a href="https://data365.co/blog/reddit-api-pricing">Data365 on Reddit's API</a>, <a href="https://octolens.com/blog/reddit-api-pricing">Octolens</a>, <a href="https://dev.to/danielainsworth/how-i-built-a-bluesky-scraper-using-the-at-protocol-api-and-published-it-on-apify-5g26">Bluesky API notes</a>. Rules change often, so we re-check each source's terms before launch.</p>
+ </div></div>
+</section>
+
+<!-- 9 · Stack -->
+<section class="slide" id="stack" data-title="Stack" aria-label="Slide 9, Stack and data">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>A small stack and five tables.</h2></div>
+  <div class="g4">
+   <div class="tile"><span class="badge">Build</span><h3 style="margin:12px 0 4px">Claude Code · Cursor</h3><p class="note">Describe a step, the AI writes it, we test it.</p></div>
+   <div class="tile"><span class="badge">Data, logins, jobs</span><h3 style="margin:12px 0 4px">Supabase</h3><p class="note">Postgres, user accounts and scheduled functions in one place.</p></div>
+   <div class="tile"><span class="badge">AI</span><h3 style="margin:12px 0 4px">Claude API</h3><p class="note">A small model for labels, a larger one for the "why" lines.</p></div>
+   <div class="tile"><span class="badge">Alerts</span><h3 style="margin:12px 0 4px">Email · Slack</h3><p class="note">Instant for Act now, one digest a day for Review.</p></div>
+  </div>
+  <div class="panel" style="padding:18px 8px">
+   <table class="tbl">
+    <thead><tr><th>Table</th><th>Holds</th></tr></thead>
+    <tbody>
+     <tr><td><code>topics</code></td><td>Name, keywords, exclude words, competitors, alert settings</td></tr>
+     <tr><td><code>posts</code></td><td>Source, link, text, author, likes and comments over time</td></tr>
+     <tr><td><code>scores</code></td><td>The six signal scores, total, bucket, why line, suggested action</td></tr>
+     <tr><td><code>stories</code></td><td>Groups of near-duplicate posts shown as one item</td></tr>
+     <tr><td><code>feedback</code></td><td>Useful / Not useful clicks, used to retune each Topic's weights</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div></div>
+</section>
+
+<!-- 10 · Delivery -->
+<section class="slide" id="delivery" data-title="Delivery plan" aria-label="Slide 10, Delivery plan">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>Eight weeks, four sprints, each with a clear finish line.</h2></div>
+  <div class="g4">
+   <div class="tile phase"><span class="when">Weeks 1–2 · Foundation</span><h3>Posts flowing in</h3><ul><li>Topics page</li><li>HN and RSS collectors</li><li>Dedupe by link</li><li>Apply for Reddit access</li></ul><p class="done">Done when new posts show up within 3 hours.</p></div>
+   <div class="tile phase"><span class="when">Weeks 3–4 · Scoring</span><h3>The ranked inbox</h3><ul><li>Six-signal score</li><li>AI intent and sentiment</li><li>Inbox with three buckets</li><li>Why line and next step</li></ul><p class="done">Done when 7 of the top 10 look right on 3 test Topics.</p></div>
+   <div class="tile phase"><span class="when">Weeks 5–6 · Alerts</span><h3>Tell people in time</h3><ul><li>Email and Slack alerts</li><li>Daily digest</li><li>Stories (grouping)</li><li>YouTube and Bluesky</li></ul><p class="done">Done when an Act now alert lands within one collection cycle.</p></div>
+   <div class="tile phase"><span class="when">Weeks 7–8 · Beta</span><h3>Real users, real tuning</h3><ul><li>5–10 beta teams</li><li>Useful / Not useful buttons</li><li>Weights tuned per Topic</li><li>Reddit, if approved</li></ul><p class="done">Done when beta teams open the inbox weekly without a nudge.</p></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 11 · Prompts -->
+<section class="slide" id="build" data-title="Build steps" aria-label="Slide 11, Build steps">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>The build, as prompts for Claude Code.</h2>
+   <p class="lede">One step at a time, tested before the next. When something breaks, paste the full error back.</p></div>
+  <ol class="steps">
+   <li>"Build a Topics page: name, keywords, exclude words, competitors. Save to Supabase."</li>
+   <li>"Every 3 hours, search Hacker News and Google News RSS for each Topic and save new posts, skipping any link we already have."</li>
+   <li>"Score each post 0–100 from relevance, reach, speed, intent, sentiment and source, using the weights in a config file."</li>
+   <li>"For posts that pass relevance, ask the Claude API in batches for intent, sentiment, a one-line why, and a next step."</li>
+   <li>"Make an inbox with Act now (75+), Review (50–74) and FYI tabs, and Useful / Not useful buttons on each post."</li>
+   <li>"Send an email or Slack message for each new Act now post, and one daily digest of Review posts."</li>
+  </ol>
+ </div></div>
+</section>
+
+<!-- 12 · Design system -->
+<section class="slide" id="design" data-title="Design system" aria-label="Slide 12, Design system">
+ <div class="frame"><div class="wrap">
+  <div class="split">
+   <div class="head"><h2>Built on Kit, so it looks finished on day one.</h2>
+    <p class="lede">Every screen is made from Kit's tokens and components. We skip the design phase, and this deck is built from the same parts.</p>
+    <div class="stack" style="margin-top:6px">
+     <p class="note"><b>Inbox rows and buckets.</b> Kit's segmented control with its sliding thumb, and raised rows for the selected post.</p>
+     <p class="note"><b>Settings.</b> Kit switches and source chips for alerts and filters.</p>
+     <p class="note"><b>One accent.</b> Green marks Act now and success. Everything else stays a calm charcoal, so urgent posts stand out.</p>
+     <p class="note"><b>Light and dark for free.</b> Components only use <code>--k-*</code> tokens, so both themes come from one codebase.</p>
+    </div>
+   </div>
+   <div class="tile stack" style="gap:18px">
+    <div class="row"><button class="btn">Ghost</button><button class="btn line">Line</button><button class="btn primary">Create Topic</button></div>
+    <div class="chips" data-chips><button class="chip on">All sources</button><button class="chip">Hacker News</button><button class="chip">News</button><button class="chip">YouTube</button></div>
+    <div class="kshell" style="padding:6px">
+     <div class="row" style="justify-content:space-between;padding:12px 14px"><span style="font-size:14px;font-weight:500">Alert me on Act now</span><button class="sw" role="switch" aria-checked="true" aria-label="Alert me on Act now"></button></div>
+     <div class="row" style="justify-content:space-between;padding:12px 14px"><span style="font-size:14px;font-weight:500">Daily Review digest</span><button class="sw" role="switch" aria-checked="false" aria-label="Daily Review digest"></button></div>
+    </div>
+    <span class="sample">Try the controls</span>
+   </div>
+  </div>
+  <p class="src">Kit by John Orevba (kit.orevbajohn.me). Its licence allows use in commercial products but not reselling its items as a kit or library.</p>
+ </div></div>
+</section>
+
+<!-- 13 · Measures -->
+<section class="slide" id="measures" data-title="How we'll know" aria-label="Slide 13, How we'll know it works">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>Four numbers tell us it works.</h2>
+   <p class="lede">Targets for the beta. If the first one misses, we fix scoring before adding anything else.</p></div>
+  <div class="g4">
+   <div class="tile"><div class="price">7 / 10</div><h3 style="margin:12px 0 4px">Act now posts marked useful</h3><p class="note">The core promise. Measured from the feedback buttons.</p></div>
+   <div class="tile"><div class="price">&lt; 3 h</div><h3 style="margin:12px 0 4px">From post to inbox</h3><p class="note">One collection cycle. Rising posts are checked hourly.</p></div>
+   <div class="tile"><div class="price">5 min</div><h3 style="margin:12px 0 4px">To set up a Topic</h3><p class="note">Timed with each beta team on their first visit.</p></div>
+   <div class="tile"><div class="price">Weekly</div><h3 style="margin:12px 0 4px">AI cost per Topic</h3><p class="note">Tracked from day one, so growth never surprises us.</p></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 14 · Risks -->
+<section class="slide" id="risks" data-title="Risks" aria-label="Slide 14, Delivery risks">
+ <div class="frame"><div class="wrap">
+  <div class="head"><h2>What could slow us down, and the plan for each.</h2></div>
+  <div class="g2">
+   <div class="panel"><h3>A source closes or changes its rules</h3><p class="note" style="margin-top:6px">Each source is a separate collector behind one interface, so losing one doesn't break the inbox. We launch on HN and RSS, which need no approval.</p></div>
+   <div class="panel"><h3>The inbox fills with noise</h3><p class="note" style="margin-top:6px">Exclude words, a relevance gate before scoring, grouping into stories, and per-Topic weights tuned from feedback.</p></div>
+   <div class="panel"><h3>AI costs grow with volume</h3><p class="note" style="margin-top:6px">AI only reads posts that pass the cheap rules, in batches. The larger model writes the "why" line for Act now and Review only.</p></div>
+   <div class="panel"><h3>Scope creep</h3><p class="note" style="margin-top:6px">Each sprint has one finish line. New ideas go on a list for after the beta, not into the current sprint.</p></div>
+  </div>
+  <div class="row"><button class="btn primary" data-go="intro">Back to the start</button></div>
+ </div></div>
+</section>
+</main>
+
+<nav class="dock" aria-label="Slides">
+ <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+ <div class="where"><em id="count">01 / 14</em><span id="label">Murmur</span></div>
+ <button id="next" aria-label="Next slide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+</nav>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const deck=$("#deck"), slides=$$(".slide",deck), total=slides.length;
+let cur=0;
+
+/* the six signals and their starting weights */
+const SIG=[["Relevance",25,"Really about you? Keywords, excludes and an AI check"],["Reach",20,"Likes, comments and followers, against that source's normal"],
+ ["Speed",20,"How fast it's gaining attention in its first hours"],["Intent",20,"Complaint, churn risk, buying question, switching"],
+ ["Sentiment",10,"How strongly positive or negative"],["Source",5,"News and busy forums count a little more"]];
+
+/* sample posts for a fictional brand, Fieldnote */
+const POSTS=[
+ {b:"act",s:91,src:"Reddit · r/SaaS · 1h",t:"Moving our team off Fieldnote after the export bug ate a week of notes. What are people switching to?",why:"Churn risk from a paying team, 140 upvotes in the first hour, and people are naming alternatives.",act:"Reply with the fix date and offer a manual export today.",p:[25,18,19,20,6,3]},
+ {b:"act",s:84,src:"Hacker News · 3h",t:"Show HN: I built an open-source Fieldnote alternative",why:"A competitor launch on the front page, 310 points and still rising.",act:"Read the thread for missing features. Don't argue in the comments.",p:[24,19,18,14,5,4]},
+ {b:"review",s:68,src:"YouTube comment · 5h",t:"Does Fieldnote work offline? Thinking of buying the team plan.",why:"Someone about to buy has an unanswered question.",act:"Answer under the video and link the offline guide.",p:[23,7,9,20,6,3]},
+ {b:"review",s:61,src:"Bluesky · 6h",t:"Fieldnote's new dark mode is so good. Finally.",why:"Praise from an account with 22k followers.",act:"Thank them and reshare it.",p:[22,14,9,6,8,2]},
+ {b:"fyi",s:38,src:"Google News · 9h",t:"Five note-taking apps compared for 2027",why:"You're listed with a neutral mention, and it's getting little attention so far.",act:"Nothing yet. Murmur re-checks it tomorrow.",p:[18,8,2,4,3,3]},
+ {b:"fyi",s:22,src:"Blog RSS · 1d",t:"My writing setup, with Fieldnote for drafts",why:"A small personal blog, mildly positive.",act:"No action needed.",p:[14,2,1,2,2,1]}];
+const BNAME={act:"Act now",review:"Review",fyi:"FYI"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const scoreCls=s=>s>=75?"score hi":s>=50?"score mid":"score";
+const rowHTML=(p,i,on)=>`<button class="irow${on?" on":""}" data-i="${i}"><span class="${scoreCls(p.s)}">${p.s}</span><span><p>${esc(p.t)}</p><span class="why">${esc(p.why)}</span></span><span class="meta">${esc(p.src.split(" · ")[0])}</span></button>`;
+const bar=(name,val,max,desc,label)=>`<div class="fund wide"><span><b class="nm">${name}</b>${desc?`<small>${desc}</small>`:""}</span><span class="trk"><i style="width:${val/max*100}%"></i></span><b>${label}</b></div>`;
+
+/* cover inbox: the top three */
+$("#coverInbox").innerHTML=POSTS.slice(0,3).map((p,i)=>rowHTML(p,i,false)).join("");
+
+/* weights */
+$("#weights").innerHTML=`<h3 style="margin-bottom:4px">Starting weights</h3>`+SIG.map(([n,w,d])=>bar(n,w,25,d,w+"%")).join("");
+/* worked example breakdown */
+{const p=POSTS[0];
+ $("#breakdown").innerHTML=`<h3 style="margin-bottom:4px">Score breakdown</h3>`+SIG.map(([n,w],k)=>bar(n,p.p[k],w,"",p.p[k]+"/"+w)).join("")+
+ `<div class="totalrow"><span>Total</span><span class="score hi">${p.s}</span><span class="tag g">Act now</span></div>`;}
+
+/* interactive inbox */
+let bucket="act", sel=0;
+const detail=(p)=>{$("#detail").innerHTML=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(p.src)}</span><span class="${scoreCls(p.s)}">${p.s}</span></div>
+ <p class="quote">"${esc(p.t)}"</p>
+ <div class="stack" style="gap:10px"><div><b class="lbl">Why it matters</b><p class="note">${esc(p.why)}</p></div><div><b class="lbl">Next step</b><p class="note">${esc(p.act)}</p></div></div>
+ <div class="mini">${SIG.map(([n,w],k)=>`<span title="${n} ${p.p[k]} of ${w}"><i style="height:${p.p[k]/w*100}%"></i><em>${n}</em></span>`).join("")}</div>
+ <div class="row"><button class="btn line" data-fb="1">Useful</button><button class="btn" data-fb="0">Not useful</button><span class="sample" id="fbMsg"></span></div>`;};
+const renderInbox=()=>{const list=POSTS.map((p,i)=>[p,i]).filter(([p])=>p.b===bucket);
+ if(!list.some(([,i])=>i===sel))sel=list[0][1];
+ $("#inbox").innerHTML=list.map(([p,i])=>rowHTML(p,i,i===sel)).join("");detail(POSTS[sel]);};
+$("#inbox").addEventListener("click",e=>{const r=e.target.closest(".irow");if(!r)return;sel=+r.dataset.i;renderInbox();});
+$("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-fb]");if(!b)return;
+ $("#fbMsg").textContent=b.dataset.fb==="1"?"Noted: posts like this will rank a little higher for this Topic.":"Noted: posts like this will rank a little lower for this Topic.";});
+renderInbox();
+
+/* segmented control with sliding thumb */
+const seg=$("#bucketSeg"), thumb=$(".segThumb",seg);
+const place=()=>{const b=$(".segBtn.on",seg);thumb.style.width=b.offsetWidth+"px";thumb.style.transform=`translateX(${b.offsetLeft-3}px)`;};
+seg.addEventListener("click",e=>{const b=e.target.closest(".segBtn");if(!b)return;$$(".segBtn",seg).forEach(x=>x.classList.toggle("on",x===b));place();bucket=b.dataset.b;renderInbox();});
+const ro=new ResizeObserver(place); ro.observe(seg);
+
+/* chips and switches */
+$$("[data-chips]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;$$(".chip",g).forEach(x=>x.classList.toggle("on",x===b));}));
+$$(".sw").forEach(s=>s.addEventListener("click",()=>s.setAttribute("aria-checked",s.getAttribute("aria-checked")!=="true")));
+
+/* navigation */
+const go=i=>{i=Math.max(0,Math.min(total-1,i));deck.scrollTo({left:slides[i].offsetLeft,behavior:reduce?"auto":"smooth"});};
+const show=i=>{cur=i;const s=slides[i];s.classList.add("seen");
+ $("#count").textContent=String(i+1).padStart(2,"0")+" / "+total;$("#label").textContent=s.dataset.title;
+ $("#prog").style.width=((i+1)/total*100)+"%";$("#prev").disabled=i===0;$("#next").disabled=i===total-1;
+ try{history.replaceState(null,"","#"+s.id);}catch(e){}};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(slides.indexOf(e.target));}),{root:deck,threshold:.6});
+slides.forEach(s=>io.observe(s));
+$("#prev").addEventListener("click",()=>go(cur-1));
+$("#next").addEventListener("click",()=>go(cur+1));
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(slides.findIndex(s=>s.id===b.dataset.go))));
+addEventListener("keydown",e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(["ArrowRight","PageDown"].includes(e.key)||(e.key===" "&&!e.target.closest("button"))){e.preventDefault();go(cur+1);}
+ else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(cur-1);}
+ else if(e.key==="Home"){go(0);}else if(e.key==="End"){go(total-1);}});
+/* a vertical wheel turns the page when the slide itself has nothing to scroll */
+let wheelLock=0;
+deck.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const s=slides[cur];
+ const canScroll=s.scrollHeight>s.clientHeight+2;const atEnd=s.scrollTop+s.clientHeight>=s.scrollHeight-2, atTop=s.scrollTop<=0;
+ if(canScroll&&!((e.deltaY>0&&atEnd)||(e.deltaY<0&&atTop)))return;
+ e.preventDefault();const now=performance.now();if(now-wheelLock<800||Math.abs(e.deltaY)<8)return;wheelLock=now;go(cur+(e.deltaY>0?1:-1));},{passive:false});
+const start=()=>{const i=slides.findIndex(s=>"#"+s.id===location.hash);if(i>0){deck.scrollTo({left:slides[i].offsetLeft});show(i);}else show(0);};
+addEventListener("hashchange",()=>{const i=slides.findIndex(s=>"#"+s.id===location.hash);if(i>=0&&i!==cur)go(i);});
+addEventListener("resize",()=>deck.scrollTo({left:slides[cur].offsetLeft}));
+requestAnimationFrame(start);
+}
+</script>
+</body>
+</html>

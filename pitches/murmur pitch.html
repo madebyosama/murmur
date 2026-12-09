@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur · 10-minute pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Kit tokens from 4.html. One idea per slide; each slide has its own layout. */
+:root{
+  --bg:#121312;--ground:#0b0c0b;--panel:#1f201f;--raised:#262826;
+  --line:#ffffff0f;--line2:#ffffff1a;--text:#e3e8e3;--text2:#c2cbc4;--muted:#8b968f;--faint:#5d6862;
+  --accent:#34b562;--green:#3fc06c;--neg:#e5636a;--amber:#e2b33c;--blue:#1d9bf0;
+  --sheen:linear-gradient(180deg,#ffffff06,#fff0 50%);
+  --surface:0 0 0 1px #ffffff0e,0 1px 0 #ffffff0a inset,0 1px 2px #00000059,0 12px 32px -16px #0000008c;
+  --lift:inset 0 1px 0 #ffffff12,0 0 0 1px #0000008c,0 1px 2px #00000073,0 4px 10px -4px #0006;
+  --shell:inset 0 1px 0 #ffffff0d,0 0 0 1px #00000080,0 16px 40px -14px #000000a0;
+  --dot:#ffffff21;
+  --font:"Inter Variable",Inter,-apple-system,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 11px 11px,var(--dot) 1px,transparent 1.6px) 0 0/22px 22px,var(--ground);color:var(--text);
+  font:16px/1.5 var(--font);font-feature-settings:"cv11","ss01","ss03";letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:#34b56259}
+p,ul{margin:0;padding:0;list-style:none}
+
+/* ---------- deck ---------- */
+.slide{position:fixed;inset:0;padding:clamp(10px,1.6vw,20px) clamp(10px,1.6vw,20px) 78px;display:none}
+.slide.on{display:flex;animation:in .35s cubic-bezier(.2,0,0,1)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+.frame{flex:1;display:flex;overflow:auto;border-radius:clamp(14px,2.4vw,28px);background:var(--sheen),var(--bg);
+  box-shadow:0 0 0 1px var(--line2),inset 0 1px 0 #ffffff0d,0 20px 60px -30px #000a}
+.wrap{width:100%;max-width:1180px;margin:auto;padding:clamp(18px,4vh,48px) clamp(22px,4vw,56px);display:flex;flex-direction:column;gap:clamp(18px,3.6vh,36px)}
+
+/* ---------- type ---------- */
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+h1,h2{margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,62px);line-height:1.03;letter-spacing:-.04em}
+h2{font-size:clamp(30px,3.4vw,44px);line-height:1.06;letter-spacing:-.032em}
+h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.head{display:flex;flex-direction:column;gap:12px}
+.lede{color:var(--muted);font-size:clamp(16px,1.45vw,19px);line-height:1.5;max-width:60ch;text-wrap:pretty}
+.lede b{color:var(--text);font-weight:550}
+.g{color:var(--green)}
+.num{font-variant-numeric:tabular-nums}
+.k{font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+
+/* ---------- small parts ---------- */
+.eb{display:flex;align-items:center;gap:14px}
+.more{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:13px;font-size:13px;font-weight:550;color:var(--text2);text-decoration:none;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff1a;transition:background-color .15s,color .15s}
+.more:hover{color:var(--text);background:#34b5621f;box-shadow:inset 0 0 0 1px #34b56266}
+.more svg{width:12px;height:12px}
+.pill{display:inline-grid;place-items:center;min-width:38px;height:26px;padding:0 8px;border-radius:13px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;background:#ffffff0d;color:var(--text2)}
+.pill.hi{background:#34b5622e;color:#6fdc94;box-shadow:inset 0 0 0 1px #34b56266}
+.pill.mid{background:#e2b33c22;color:#efc867}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--text2);background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff12}
+.chip.on{color:var(--text);background:#34b5621f;box-shadow:inset 0 0 0 1px #34b56266}
+.chip.off{color:var(--faint);background:none;box-shadow:inset 0 0 0 1px #ffffff0d;text-decoration:line-through;text-decoration-color:#ffffff30}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.shell{border-radius:18px;background:#1c1d1c;box-shadow:var(--shell);overflow:hidden}
+.btn{display:inline-flex;align-items:center;height:34px;padding:0 15px;border-radius:17px;font-size:13.5px;font-weight:550;color:var(--text2);background:linear-gradient(#2b2d2b,#242624);box-shadow:var(--lift);white-space:nowrap}
+.btn.p{color:#fff;background:linear-gradient(#3cc06b,#22994c);box-shadow:inset 0 1px #ffffff47,0 0 0 1px #1a7f3e,0 6px 14px -6px #22994c8c}
+
+/* ---------- 1 · cover ---------- */
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cover .head{gap:18px}
+.inbox-mini{padding:8px}
+.inbox-mini .top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 10px}
+.irow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;border-radius:12px}
+.irow+.irow{border-top:1px solid var(--line)}
+.irow p{font-size:15px;line-height:1.4}
+.irow small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+
+/* ---------- 2 · listening ---------- */
+.versus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.vs{padding:22px 24px;border-radius:20px;background:#181918;box-shadow:inset 0 0 0 1px var(--line2);display:flex;flex-direction:column;gap:16px}
+.vs.on{background:linear-gradient(180deg,#34b56214,transparent 60%),#181918;box-shadow:inset 0 0 0 1px #34b5625c}
+.vs .big{display:flex;align-items:baseline;gap:10px}
+.vs .big b{font-size:clamp(56px,7vw,88px);line-height:.9;font-weight:650;letter-spacing:-.05em}
+.vs .big span{font-size:17px;color:var(--muted)}
+.vs.on .big b{color:var(--green)}
+
+/* ---------- 3 · three uses ---------- */
+.uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line2)}
+.use{padding:22px 26px 4px 0;display:flex;flex-direction:column;gap:14px}
+.use+.use{padding-left:26px;border-left:1px solid var(--line2)}
+.use .n{font-size:clamp(44px,5vw,64px);font-weight:650;letter-spacing:-.05em;line-height:.9;color:#ffffff14}
+.use h3{font-size:22px}
+.use p{font-size:16px;color:var(--text2);line-height:1.45}
+
+/* ---------- 4 · scoring ---------- */
+.score{display:grid;grid-template-columns:minmax(0,1.25fr) 40px auto 40px minmax(0,1fr);align-items:center;gap:6px}
+.sig{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;align-items:center;gap:6px 12px}
+.sig b{font-size:15px;font-weight:590}
+.sig .trk{height:10px;border-radius:5px;background:#ffffff0a;overflow:hidden}
+.sig .trk i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#22994c,#3fc06c)}
+.sig em{font-style:normal;font-size:14px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.sig small{grid-column:2/4;margin:-4px 0 6px;font-size:13px;color:var(--faint)}
+.arr{width:100%;height:20px}
+.dial{position:relative;width:clamp(150px,15vw,190px);aspect-ratio:1;display:grid;place-items:center;text-align:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial b{display:block;font-size:clamp(46px,5vw,60px);font-weight:650;letter-spacing:-.05em;line-height:1}
+.dial span{font-size:13px;color:var(--muted)}
+.bk{display:flex;flex-direction:column;gap:10px}
+.bk div{padding:12px 16px;border-radius:14px;background:#181918;box-shadow:inset 0 0 0 1px var(--line2)}
+.bk div.on{background:#34b5621a;box-shadow:inset 0 0 0 1px #34b56266}
+.bk b{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
+.bk b i{font-style:normal;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.bk div.on b i{color:var(--green)}
+.bk p{font-size:14px;color:var(--text2);margin-top:2px}
+
+/* ---------- 5 · product ---------- */
+.app{display:grid;grid-template-rows:auto 1fr}
+.app .bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff1c}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:18px;background:#00000047;box-shadow:inset 0 1px 2px #00000073}
+.seg span{height:28px;padding:0 13px;display:grid;place-items:center;border-radius:14px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.seg span.on{color:var(--text);background:linear-gradient(#303230,#282a28);box-shadow:var(--lift)}
+.app .body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.app .list{padding:8px;border-right:1px solid var(--line)}
+.app .irow.on{background:linear-gradient(#303230,#282a28);box-shadow:var(--lift)}
+.app .irow+.irow{border:0}
+.detail{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.detail q{font-size:18px;line-height:1.4;font-weight:500;quotes:"\201C" "\201D"}
+.detail .k{display:block;margin-bottom:5px}
+.detail p{font-size:15px;color:var(--text2)}
+
+/* ---------- 6 · how it works ---------- */
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.stages::before{content:"";position:absolute;left:24px;right:24px;top:23px;border-top:2px dashed #34b56266}
+.st{position:relative;padding-right:18px}
+.st i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font:600 16px/1 var(--mono);font-style:normal;color:var(--green);background:#151615;box-shadow:inset 0 0 0 1.5px #3fc06c}
+.st h3{margin-top:14px;font-size:20px}
+.st p{margin-top:4px;font-size:15px;color:var(--text2);line-height:1.45}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.fn{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:center}
+.fn .w{height:34px;border-radius:9px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:590;white-space:nowrap}
+.fn span{font-size:14.5px;color:var(--text2)}
+.fn span b{color:var(--text)}
+
+/* ---------- 7 · data ---------- */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 56px 190px 56px minmax(0,1fr);align-items:center}
+.col .k{display:block;margin-bottom:10px}
+.col li{padding:7px 0;font-size:16px;font-weight:550;border-bottom:1px solid var(--line)}
+.col li:last-child{border:0}
+.col li span{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
+.col.in{text-align:right}
+.core{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 50% 35%,#34b56226,#34b56208 60%,transparent 70%),var(--panel);
+  box-shadow:0 0 0 1px #34b56266,0 0 0 10px #34b5620d,0 0 0 22px #34b56208}
+.core b{display:block;font-size:24px;font-weight:650;letter-spacing:-.03em}
+.core span{font-size:13.5px;color:var(--muted)}
+.promise{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.promise li{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#34b56212;box-shadow:inset 0 0 0 1px #34b56233;font-size:15px;font-weight:550;line-height:1.3}
+.promise li::before{content:"";flex:none;width:18px;height:18px;border-radius:5px;background:#34b562 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3L9.5 3.8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+
+/* ---------- 8 · posting ---------- */
+.post{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3.5vw,48px);align-items:center}
+.ways{display:flex;flex-direction:column}
+.way{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:15px 0;border-top:1px solid var(--line2)}
+.way:last-child{border-bottom:1px solid var(--line2)}
+.way b{font-size:19px;font-weight:650}
+.way p{font-size:15.5px;color:var(--text2);line-height:1.4}
+.way small{display:block;margin-top:5px;font-size:13.5px;color:var(--muted)}
+.mock{transform:rotate(-.6deg)}
+.mock .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mock .in{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.mock q{display:block;padding:10px 12px;border-radius:10px;background:#00000033;font-size:14.5px;quotes:"\201C" "\201D"}
+.map{display:block;width:100%;height:auto;border-radius:11px;background:#151615;box-shadow:inset 0 0 0 1px #ffffff0d}
+.nets div{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
+.nets div:first-child{border:0}
+.nets span{color:var(--muted)}
+.nets em{font-style:normal;font-size:13px;color:var(--green)}
+.nets em.s{color:var(--text2)}.nets em.c{color:var(--muted)}
+
+/* ---------- 9 · reach ---------- */
+.reach{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.chartbox{padding:20px 22px;border-radius:20px;background:#181918;box-shadow:inset 0 0 0 1px var(--line2)}
+.chartbox .kpi{display:flex;align-items:baseline;gap:12px;margin:6px 0 10px}
+.chartbox .kpi b{font-size:52px;font-weight:650;letter-spacing:-.05em;line-height:1}
+.chartbox .kpi span{font-size:15px;color:var(--green)}
+.chartbox svg{display:block;width:100%;height:auto}
+.rules li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid var(--line2)}
+.rules li:last-child{border-bottom:1px solid var(--line2)}
+.rules .m{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:15px;background:#34b56226;color:var(--green)}
+.rules .m.x{background:#e5636a22;color:var(--neg)}
+.rules .m.b{background:none}
+.rules b{display:block;font-size:17px;font-weight:600}
+.rules p{font-size:14.5px;color:var(--text2)}
+
+/* ---------- 10 · build plan ---------- */
+.stack{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gantt{display:grid;grid-template-columns:150px repeat(16,minmax(0,1fr));row-gap:9px;align-items:center}
+.gantt .wk{font:500 11.5px/1 var(--mono);color:var(--faint);padding:0 0 6px 4px;border-left:1px solid var(--line2)}
+.gantt .wk.m{color:var(--green);border-color:#3fc06c}
+.gantt .lab{grid-column:1;font-size:15px;font-weight:600;padding-right:12px}
+.gantt .lab span{display:block;font-size:12.5px;font-weight:500;color:var(--muted);font-family:var(--mono)}
+.gbar{height:40px;border-radius:11px;display:flex;align-items:center;padding:0 14px;font-size:14px;color:var(--text);line-height:1.25;margin-right:4px}
+.gbar.a{background:#34b56233;box-shadow:inset 0 0 0 1px #34b56266}
+.gbar.b{background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1c}
+.miles{display:grid;grid-template-columns:150px repeat(2,minmax(0,1fr));border-top:1px dashed var(--line2);padding-top:12px}
+.miles div{display:flex;gap:10px;align-items:baseline;font-size:15px;color:var(--text2)}
+.miles b{color:var(--green);font-weight:600}
+
+/* ---------- 11 · cost ---------- */
+.cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:end}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:clamp(240px,42vh,330px)}
+.step{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:100%}
+.step i{display:block;margin-top:10px;border-radius:10px 10px 3px 3px;background:#ffffff0d;box-shadow:inset 0 0 0 1px var(--line2)}
+.step.hi i{background:linear-gradient(180deg,#3fc06c,#22994c80);box-shadow:none}
+.step span{font-size:13.5px;color:var(--muted)}
+.step b{font-size:clamp(22px,2.4vw,30px);font-weight:650;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.step small{font-size:13px;color:var(--text2)}
+.ctab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ctab th{font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:right;padding:0 0 10px;font-weight:500}
+.ctab th:first-child{text-align:left}
+.ctab td{padding:8px 0;border-top:1px solid var(--line);font-size:15.5px;text-align:right;font-weight:600}
+.ctab td:first-child{text-align:left;font-weight:550}
+.ctab td:first-child span{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.ctab tr.tot td{border-top:1px solid var(--line2);font-size:21px;letter-spacing:-.02em;color:var(--green);padding-top:12px}
+.ctab tr.tot td:first-child{color:var(--text);font-size:17px}
+
+/* ---------- 12 · how we'll know ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.nm{padding:26px 22px 24px 0;display:flex;flex-direction:column;gap:10px}
+.nm+.nm{padding-left:22px;border-left:1px solid var(--line2)}
+.nm b{font-size:clamp(44px,5.2vw,70px);font-weight:650;letter-spacing:-.05em;line-height:.95;color:var(--green)}
+.nm p{font-size:16px;color:var(--text2);line-height:1.4}
+.close{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.close p{font-size:clamp(17px,1.6vw,21px);color:var(--text2)}
+.close p b{color:var(--text)}
+
+/* ---------- dock with timer ---------- */
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:6px;padding:6px;border-radius:24px;
+  background:#1c1d1cf0;backdrop-filter:blur(12px);box-shadow:var(--shell)}
+.dock button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:18px;background:none;color:var(--text2);cursor:pointer}
+.dock button:hover{background:#ffffff0e;color:var(--text)}
+.dock button:disabled{opacity:.3;cursor:default;background:none}
+.dock svg{width:16px;height:16px}
+.where{min-width:190px;padding:0 8px;line-height:1.15}
+.where em{display:block;font:500 11px/1.2 var(--mono);font-style:normal;color:var(--faint)}
+.where span{font-size:13.5px;font-weight:550}
+.sep{width:1px;height:26px;background:var(--line2);margin:0 4px}
+.timer{position:relative;display:flex;align-items:center;gap:10px;padding:0 10px 0 2px;min-width:200px}
+.timer .left{font:600 20px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:58px}
+.timer .meta{line-height:1.15}
+.timer .meta em{display:block;font:500 11px/1.2 var(--mono);font-style:normal;color:var(--faint)}
+.timer .meta span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.timer .trk{position:absolute;left:2px;right:10px;bottom:-4px;height:3px;border-radius:2px;background:#ffffff0d;overflow:hidden}
+.timer .trk i{display:block;height:100%;width:0;background:var(--green);transition:width .25s linear}
+.timer.warn .left{color:var(--amber)}.timer.warn .trk i{background:var(--amber)}
+.timer.over .left{color:var(--neg)}.timer.over .trk i{background:var(--neg)}
+.prog{position:fixed;left:0;top:0;height:3px;background:var(--green);transition:width .3s;z-index:10}
+@media (max-height:740px){.wrap{padding-top:14px;padding-bottom:14px;gap:16px}.gantt{row-gap:6px}}
+.hint{position:fixed;right:18px;bottom:24px;font:500 11px/1 var(--mono);color:var(--faint)}
+@media (max-width:1100px){.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+
+<!-- 1 · Cover -->
+<section class="slide" id="s1" data-title="Murmur" data-t="30" aria-label="Slide 1, Murmur">
+ <div class="frame"><div class="wrap">
+  <div class="cover">
+   <div class="head">
+    <span class="eyebrow">Murmur · social listening</span>
+    <h1>Get to the posts that matter, without reading everything.</h1>
+    <p class="lede">Murmur reads the web for your brand, your market or your next client, <b>scores every post</b>, and puts the few that need you at the top.</p>
+   </div>
+   <div class="shell inbox-mini" aria-label="Sample inbox">
+    <div class="top"><span class="chip on">Act now · 3</span><span class="k">Sample</span></div>
+    <div class="irow"><span class="pill hi">93</span><div><p>"Need someone to fix our checkout. Paid gig, this week."</p><small>Reddit · a client asking for help</small></div></div>
+    <div class="irow"><span class="pill hi">91</span><div><p>"Moving our team off Fieldnote after the export bug ate a week of notes."</p><small>Reddit · a customer about to leave</small></div></div>
+    <div class="irow"><span class="pill hi">84</span><div><p>"Show HN: I built an open-source Fieldnote alternative"</p><small>Hacker News · a competitor launch</small></div></div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 2 · What social listening is -->
+<section class="slide" id="s2" data-title="What listening is" data-t="40" aria-label="Slide 2, What social listening is">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">The problem</span>
+   <h2>Most of what people say about you never tags you.</h2>
+  </div>
+  <div class="versus">
+   <div class="vs">
+    <h3>A normal social inbox</h3>
+    <div class="big"><b>2</b><span>of 7 places</span></div>
+    <div class="chips"><span class="chip">@mention on X</span><span class="chip">Comment on your page</span><span class="chip off">Reddit review</span><span class="chip off">News story</span><span class="chip off">Forum thread</span><span class="chip off">YouTube comment</span><span class="chip off">Blog post</span></div>
+   </div>
+   <div class="vs on">
+    <h3>Murmur, a listening tool</h3>
+    <div class="big"><b>7</b><span>of 7 places</span></div>
+    <div class="chips"><span class="chip on">@mention on X</span><span class="chip on">Comment on your page</span><span class="chip on">Reddit review</span><span class="chip on">News story</span><span class="chip on">Forum thread</span><span class="chip on">YouTube comment</span><span class="chip on">Blog post</span></div>
+   </div>
+  </div>
+  <p class="lede">Listening searches public posts, news, forums and blogs for the words you choose. <b>That's where the honest opinions are.</b></p>
+ </div></div>
+</section>
+
+<!-- 3 · Three uses -->
+<section class="slide" id="s3" data-title="Who it's for" data-t="50" aria-label="Slide 3, Three ways to use it">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">Who it's for</span>
+   <h2>One engine, three ways to use it.</h2>
+  </div>
+  <div class="uses">
+   <div class="use"><span class="n">01</span><h3>Your brand</h3><p>Complaints to fix, praise to share, and what people say that you didn't know.</p><div class="chips"><span class="chip">Fieldnote</span><span class="chip">Fieldnote export</span></div></div>
+   <div class="use"><span class="n">02</span><h3>Your market</h3><p>What's rising, hot and cooling in your space, so you join early.</p><div class="chips"><span class="chip">Shopify checkout</span><span class="chip">store speed</span></div></div>
+   <div class="use"><span class="n">03</span><h3>Your next client</h3><p>Freelancers find people asking for help while the thread is still fresh.</p><div class="chips"><span class="chip">need a Shopify dev</span><span class="chip">can anyone recommend</span></div></div>
+  </div>
+  <p class="lede">Each is a <b>Topic</b>: a few words to watch. Setup takes five minutes.</p>
+ </div></div>
+</section>
+
+<!-- 4 · Scoring -->
+<section class="slide" id="s4" data-title="What's important" data-t="60" aria-label="Slide 4, How a post is scored">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">How it decides</span>
+   <h2>Six signals give every post a score from 0 to 100.</h2>
+  </div>
+  <div class="score">
+   <div class="sig" aria-label="Six signals and their starting weights">
+    <b>Relevance</b><span class="trk"><i style="width:100%"></i></span><em>25</em><small>Really about you?</small>
+    <b>Reach</b><span class="trk"><i style="width:80%"></i></span><em>20</em><small>Likes and comments, against normal</small>
+    <b>Speed</b><span class="trk"><i style="width:80%"></i></span><em>20</em><small>How fast it's growing</small>
+    <b>Intent</b><span class="trk"><i style="width:80%"></i></span><em>20</em><small>Complaint, buying or hiring</small>
+    <b>Sentiment</b><span class="trk"><i style="width:40%"></i></span><em>10</em><small>How strong the feeling is</small>
+    <b>Source</b><span class="trk"><i style="width:20%"></i></span><em>5</em><small>News counts a little more</small>
+   </div>
+   <svg class="arr" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10h28" stroke="#34b56288" stroke-width="2" stroke-dasharray="4 4"/><path d="M28 4l8 6-8 6" fill="none" stroke="#3fc06c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div class="dial" aria-label="Example score: 91">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff0f" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="#3fc06c" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.5 276.5"/></svg>
+    <div><b>91</b><span>a customer<br>about to leave</span></div>
+   </div>
+   <svg class="arr" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10h28" stroke="#34b56288" stroke-width="2" stroke-dasharray="4 4"/><path d="M28 4l8 6-8 6" fill="none" stroke="#3fc06c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div class="bk">
+    <div class="on"><b>Act now <i>75+</i></b><p>Instant alert, with why and a suggested reply</p></div>
+    <div><b>Review <i>50–74</i></b><p>One daily digest, no pings</p></div>
+    <div><b>FYI <i>under 50</i></b><p>Kept out of the inbox, counted in trends</p></div>
+   </div>
+  </div>
+  <p class="lede">Every <b>Useful / Not useful</b> click retunes the weights for that Topic.</p>
+ </div></div>
+</section>
+
+<!-- 5 · The product -->
+<section class="slide" id="s5" data-title="The product" data-t="45" aria-label="Slide 5, The product">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">The product</span>
+   <h2>The whole product is one screen.</h2>
+  </div>
+  <div class="shell app" aria-label="Sample Murmur inbox">
+   <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="seg"><span class="on">Act now · 2</span><span>Review · 2</span><span>FYI</span></span><span class="k" style="margin-left:auto">Fieldnote · brand</span></div>
+   <div class="body">
+    <div class="list">
+     <div class="irow on"><span class="pill hi">91</span><div><p>Moving our team off Fieldnote after the export bug ate a week of notes.</p><small>Reddit · 1 hour ago</small></div></div>
+     <div class="irow"><span class="pill hi">84</span><div><p>Show HN: I built an open-source Fieldnote alternative</p><small>Hacker News · 3 hours ago</small></div></div>
+     <div class="irow"><span class="pill mid">68</span><div><p>Does Fieldnote work offline? Thinking of buying the team plan.</p><small>YouTube · 5 hours ago</small></div></div>
+    </div>
+    <div class="detail">
+     <q>Moving our team off Fieldnote after the export bug ate a week of notes. What are people switching to?</q>
+     <div><span class="k">Why it matters</span><p>A paying team is leaving, and 140 people upvoted it in an hour.</p></div>
+     <div><span class="k">Next step</span><p>Reply with the fix date and offer a manual export today.</p></div>
+     <div style="display:flex;gap:8px"><span class="btn p">Useful</span><span class="btn">Not useful</span></div>
+    </div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 6 · How it works -->
+<section class="slide" id="s6" data-title="How it works" data-t="55" aria-label="Slide 6, How it works">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">How it works</span>
+   <h2>Cheap rules check every post. AI reads only the few that pass.</h2>
+  </div>
+  <div class="stages">
+   <div class="st"><i>01</i><h3>Collect</h3><p>Every 3 hours, from Hacker News, news, blogs, YouTube, Bluesky and Reddit</p></div>
+   <div class="st"><i>02</i><h3>Clean</h3><p>Drop repeats and group copies into one story</p></div>
+   <div class="st"><i>03</i><h3>Score</h3><p>Rules first, then Claude AI for intent and the "why"</p></div>
+   <div class="st"><i>04</i><h3>Deliver</h3><p>Ranked inbox, alerts and a weekly insights report</p></div>
+  </div>
+  <div class="funnel" aria-label="Share of posts each step reads">
+   <div class="fn"><div class="w" style="width:100%;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1a">Rules · 100% of posts</div><span><b>Free.</b> Words, likes, speed</span></div>
+   <div class="fn"><div class="w" style="width:30%;background:#34b56233;box-shadow:inset 0 0 0 1px #34b56266">AI label · 30%</div><span><b>Claude Haiku.</b> Intent, feeling</span></div>
+   <div class="fn"><div class="w" style="width:10%;min-width:118px;background:#3fc06c;color:#06210f">AI why · 3%</div><span><b>Claude Sonnet.</b> Act now posts</span></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 7 · Data -->
+<section class="slide" id="s7" data-title="Data we collect" data-t="45" aria-label="Slide 7, Data we collect">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <div class="eb"><span class="eyebrow">Data</span><a class="more" href="data%20collection.html" target="_blank" rel="noopener" aria-label="More: data collection details, opens in a new tab">More <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4l-7.5 7.5"/></svg></a></div>
+   <h2>Everything we collect has one job: a better inbox.</h2>
+  </div>
+  <div class="flow">
+   <div class="col in"><span class="k">We collect</span><ul>
+    <li>Public posts<span>text, link, likes, comments</span></li>
+    <li>Your Topics<span>words, competitors, excludes</span></li>
+    <li>Your clicks<span>useful, replied, ignored</span></li>
+   </ul></div>
+   <svg class="arr" viewBox="0 0 40 20" aria-hidden="true"><path d="M4 10h24" stroke="#34b56288" stroke-width="2" stroke-dasharray="4 4"/><path d="M28 4l8 6-8 6" fill="none" stroke="#3fc06c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div class="core"><div><b>Murmur</b><span>learns per Topic</span></div></div>
+   <svg class="arr" viewBox="0 0 40 20" aria-hidden="true"><path d="M4 10h24" stroke="#34b56288" stroke-width="2" stroke-dasharray="4 4"/><path d="M28 4l8 6-8 6" fill="none" stroke="#3fc06c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div class="col"><span class="k">You get</span><ul>
+    <li>Sharper scores<span>from your own feedback</span></li>
+    <li>Weekly insights<span>themes and blind spots</span></li>
+    <li>Faster setup, later<span>learned from similar Topics</span></li>
+   </ul></div>
+  </div>
+  <ul class="promise" aria-label="Our promises">
+   <li>Never sold</li><li>Public posts only</li><li>Export or delete anytime</li><li>No tracking outside Murmur</li>
+  </ul>
+ </div></div>
+</section>
+
+<!-- 8 · Posting -->
+<section class="slide" id="s8" data-title="Posting to the right people" data-t="60" aria-label="Slide 8, Posting to the right people">
+ <div class="frame"><div class="wrap">
+  <div class="post">
+   <div class="head" style="gap:18px">
+    <div class="eb"><span class="eyebrow">Posting · after the beta</span><a class="more" href="social%20accuracy.html#s1" target="_blank" rel="noopener" aria-label="More: posting details, opens in a new tab">More <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4l-7.5 7.5"/></svg></a></div>
+    <h2>Right people, right time, without paying for ads.</h2>
+    <p class="lede">The user approves, then Murmur posts through each network's official API, <b>three ways</b>:</p>
+    <div class="ways">
+     <div class="way"><b class="g">Direct</b><p>We set the audience: place, interests, job.<small>Facebook and LinkedIn Pages</small></p></div>
+     <div class="way"><b>Signals</b><p>We add what feeds use: location, hashtags, best time.<small>Instagram, TikTok, X, Bluesky, YouTube</small></p></div>
+     <div class="way"><b style="color:var(--muted)">Community</b><p>We find the right group and draft it. The user posts.<small>Reddit</small></p></div>
+    </div>
+   </div>
+   <div class="shell mock" aria-label="Sample: schedule a post">
+    <div class="bar"><h3 style="font-size:16px">Schedule post</h3><span class="k">Sample</span></div>
+    <div class="in">
+     <q>Offline mode is here. Plan lessons on the bus, sync when you're back online.</q>
+     <svg class="map" viewBox="0 0 540 118" role="img" aria-label="Map: a 40 km circle around Austin; matching people inside are green">
+      <defs><pattern id="g" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#ffffff1c"/></pattern></defs>
+      <rect width="540" height="118" fill="url(#g)"/>
+      <path d="M0 88 C100 72 150 100 260 78 S430 42 540 56" stroke="#ffffff14" stroke-width="6" fill="none"/>
+      <circle cx="250" cy="62" r="46" fill="#34b5621a" stroke="#3fc06c" stroke-dasharray="4 4"/>
+      <g fill="#5d6862" opacity=".7"><circle cx="40" cy="30" r="2.4"/><circle cx="72" cy="78" r="2.4"/><circle cx="96" cy="44" r="2.4"/><circle cx="120" cy="96" r="2.4"/><circle cx="138" cy="24" r="2.4"/><circle cx="160" cy="70" r="2.4"/><circle cx="186" cy="52" r="2.4"/><circle cx="330" cy="70" r="2.4"/><circle cx="376" cy="58" r="2.4"/><circle cx="404" cy="88" r="2.4"/><circle cx="452" cy="100" r="2.4"/><circle cx="476" cy="30" r="2.4"/><circle cx="500" cy="74" r="2.4"/><circle cx="522" cy="44" r="2.4"/></g>
+      <g fill="#3fc06c"><circle cx="222" cy="48" r="3"/><circle cx="232" cy="84" r="3"/><circle cx="268" cy="92" r="3"/><circle cx="282" cy="50" r="3"/><circle cx="276" cy="74" r="3"/><circle cx="238" cy="30" r="3"/><circle cx="262" cy="28" r="3"/><circle cx="214" cy="70" r="3"/></g>
+      <path d="M250 64 c-7-9-11-14-11-19a11 11 0 0 1 22 0c0 5-4 10-11 19z" fill="#e3e8e3"/><circle cx="250" cy="45" r="4" fill="#121312"/>
+      <rect x="302" y="18" width="112" height="20" rx="10" fill="#151615" stroke="#ffffff14"/><text x="310" y="32" fill="#c2cbc4" font-size="11" font-family="Inter,system-ui">Austin, TX · 40 km</text>
+     </svg>
+     <div class="nets">
+      <div><b>Facebook</b><span>Teachers, Austin +40 km</span><em>Direct</em></div>
+      <div><b>Instagram</b><span>Austin tag · #austinteachers</span><em class="s">Signals</em></div>
+      <div><b>Reddit</b><span>r/Teachers · ready for you</span><em class="c">Community</em></div>
+     </div>
+     <div style="display:flex;justify-content:flex-end;gap:8px"><span class="btn">Edit</span><span class="btn p">Schedule for Tue 7:30 AM</span></div>
+    </div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 9 · Organic reach -->
+<section class="slide" id="s9" data-title="Growing reach" data-t="50" aria-label="Slide 9, How organic reach grows">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <div class="eb"><span class="eyebrow">Growing reach</span><a class="more" href="social%20accuracy.html#s4" target="_blank" rel="noopener" aria-label="More: audience warm-up and blue check details, opens in a new tab">More <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4l-7.5 7.5"/></svg></a></div>
+   <h2>Feeds learn your audience over weeks, not in one post.</h2>
+  </div>
+  <div class="reach">
+   <div class="chartbox" aria-label="Sample: audience match by week">
+    <span class="k">Audience match · sample account</span>
+    <div class="kpi"><b>41%</b><span>up from 12% in 3 weeks</span></div>
+    <svg viewBox="0 0 400 150" role="img" aria-label="Audience match: week 1 12%, week 2 24%, week 3 41%; target 60% by week 8">
+     <line x1="0" y1="46" x2="400" y2="46" stroke="#3fc06c" stroke-dasharray="5 5" opacity=".6"/>
+     <text x="400" y="38" text-anchor="end" fill="#8b968f" font-size="12" font-family="Inter,system-ui">target 60%</text>
+     <line x1="0" y1="130" x2="400" y2="130" stroke="#ffffff1a"/>
+     <path d="M20 113 L68 97 L116 74 L116 130 L20 130Z" fill="#34b5621f"/>
+     <polyline points="20,113 68,97 116,74" fill="none" stroke="#3fc06c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+     <polyline points="116,74 356,46" fill="none" stroke="#3fc06c" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".6"/>
+     <g fill="#3fc06c"><circle cx="20" cy="113" r="4.5"/><circle cx="68" cy="97" r="4.5"/><circle cx="116" cy="74" r="5.5"/></g>
+     <g fill="#5d6862" font-size="11.5" font-family="JetBrains Mono,monospace" text-anchor="middle"><text x="20" y="146">W1</text><text x="68" y="146">W2</text><text x="116" y="146">W3</text><text x="164" y="146">W4</text><text x="212" y="146">W5</text><text x="260" y="146">W6</text><text x="308" y="146">W7</text><text x="356" y="146">W8</text></g>
+    </svg>
+   </div>
+   <ul class="rules">
+    <li><span class="m">✓</span><div><b>Same topic for weeks</b><p>Murmur plans posts around one subject.</p></div></li>
+    <li><span class="m x">✕</span><div><b>Never the same post twice</b><p>Meta cuts reach for copies. Murmur flags them.</p></div></li>
+    <li><span class="m">✓</span><div><b>A steady pace</b><p>3 posts a week, rising to 5. No bursts.</p></div></li>
+    <li><span class="m b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z" fill="#1d9bf0"/><path d="M7.8 12.2l2.8 2.8 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>A verified badge builds trust</b><p>Free on LinkedIn. X Premium, $8 a month, lifts replies.</p></div></li>
+   </ul>
+  </div>
+ </div></div>
+</section>
+
+<!-- 10 · Build plan -->
+<section class="slide" id="s10" data-title="Build plan" data-t="60" aria-label="Slide 10, Build plan">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <div class="eb"><span class="eyebrow">Build plan</span><a class="more" href="complete%20system.html" target="_blank" rel="noopener" aria-label="More: complete system details, opens in a new tab">More <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4l-7.5 7.5"/></svg></a></div>
+   <h2>Sixteen weeks. One builder, using Claude Code.</h2>
+   <div class="stack"><span class="chip on">Claude Code builds it</span><span class="chip">Supabase: data and logins</span><span class="chip">Claude API: AI</span><span class="chip">Email and Slack: alerts</span></div>
+  </div>
+  <div class="gantt" aria-label="Sixteen-week plan">
+   <span></span><span class="wk m">W1</span><span class="wk">2</span><span class="wk">3</span><span class="wk">4</span><span class="wk">5</span><span class="wk">6</span><span class="wk">7</span><span class="wk m">8</span><span class="wk">9</span><span class="wk">10</span><span class="wk">11</span><span class="wk">12</span><span class="wk">13</span><span class="wk">14</span><span class="wk">15</span><span class="wk m">16</span>
+   <span class="lab">Foundation<span>W1–2</span></span><div class="gbar a" style="grid-column:2/4">Posts flow in</div>
+   <span class="lab">Scoring<span>W3–4</span></span><div class="gbar a" style="grid-column:4/6">Ranked inbox</div>
+   <span class="lab">Alerts<span>W5–6</span></span><div class="gbar a" style="grid-column:6/8">Email, Slack, trends</div>
+   <span class="lab">Beta<span>W7–8</span></span><div class="gbar a" style="grid-column:8/10">5–10 teams</div>
+   <span class="lab">Posting<span>W9–12</span></span><div class="gbar b" style="grid-column:10/14">Connect accounts, drafts, scheduler</div>
+   <span class="lab">Reach<span>W13–16</span></span><div class="gbar b" style="grid-column:14/18">Targeting, warm-up, beta 2</div>
+  </div>
+  <div class="miles"><span></span><div><b>Week 1</b>Apply to Reddit, Meta, LinkedIn and TikTok</div><div><b>Week 8</b>Listening is live · <b>Week 16</b> Posting is live</div></div>
+ </div></div>
+</section>
+
+<!-- 11 · Cost -->
+<section class="slide" id="s11" data-title="What it costs" data-t="70" aria-label="Slide 11, What it costs">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <div class="eb"><span class="eyebrow">What it costs</span><a class="more" href="price%20table.html" target="_blank" rel="noopener" aria-label="More: full price table, opens in a new tab">More <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4l-7.5 7.5"/></svg></a></div>
+   <h2>$20 a month to build. Under $1 a user to run.</h2>
+  </div>
+  <div class="cost">
+   <div class="stairs" aria-label="Monthly cost by stage">
+    <div class="step"><span>Build</span><b>$20</b><small>Claude Pro</small><i style="height:8%"></i></div>
+    <div class="step"><span>Beta</span><b>$45</b><small>+ Supabase</small><i style="height:14%"></i></div>
+    <div class="step hi"><span>1,000 users</span><b>$870</b><small>$0.87 a user</small><i style="height:30%"></i></div>
+    <div class="step hi"><span>10,000 users</span><b>$8,300</b><small>$0.83 a user</small><i style="height:62%"></i></div>
+   </div>
+   <table class="ctab" aria-label="Monthly cost of each part">
+    <thead><tr><th>Each part, per month</th><th>1,000 users</th><th>10,000 users</th></tr></thead>
+    <tbody>
+     <tr><td>AI labels and "why" lines</td><td>$300</td><td>$2,970</td></tr>
+     <tr><td>Posting: AI drafts, X posts</td><td>$330</td><td>$3,300</td></tr>
+     <tr><td>Reddit data</td><td>$115</td><td>$1,150</td></tr>
+     <tr><td>Database (Supabase)</td><td>$80</td><td>$450</td></tr>
+     <tr><td>Email alerts</td><td>$20</td><td>$350</td></tr>
+     <tr><td>Build tools (Claude Pro)</td><td>$20</td><td>$20</td></tr>
+     <tr><td>HN, news, YouTube, Bluesky, Slack</td><td class="g">Free</td><td class="g">Free</td></tr>
+     <tr class="tot"><td>Total</td><td>≈ $870</td><td>≈ $8,300</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="lede">X, TikTok, Instagram and LinkedIn listening are <b>paid add-ons</b>, priced per Topic.</p>
+ </div></div>
+</section>
+
+<!-- 12 · How we'll know -->
+<section class="slide" id="s12" data-title="How we'll know" data-t="35" aria-label="Slide 12, How we'll know it works">
+ <div class="frame"><div class="wrap">
+  <div class="head">
+   <span class="eyebrow">Success</span>
+   <h2>Four numbers tell us it works.</h2>
+  </div>
+  <div class="nums">
+   <div class="nm"><b>7 / 10</b><p>Act now posts marked useful</p></div>
+   <div class="nm"><b>&lt; 3 h</b><p>From a post going up to the inbox</p></div>
+   <div class="nm"><b>5 min</b><p>To set up a Topic</p></div>
+   <div class="nm"><b>&lt; $1</b><p>Running cost per user, each month</p></div>
+  </div>
+  <div class="close"><p><b>Next step:</b> start the build and send every access request in week 1.</p><span class="btn p">Questions?</span></div>
+ </div></div>
+</section>
+
+<nav class="dock" aria-label="Slides and timer">
+ <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+ <div class="where"><em id="count">01 / 12</em><span id="label">Murmur</span></div>
+ <button id="next" aria-label="Next slide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+ <span class="sep"></span>
+ <button id="play" aria-label="Start timer"><svg id="playIcon" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7.5-4.5z"/></svg></button>
+ <div class="timer" id="timer" aria-live="off">
+  <b class="left" id="left">0:30</b>
+  <div class="meta"><em>This slide</em><span id="total">0:00 of 10:00</span></div>
+  <span class="trk"><i id="bar"></i></span>
+ </div>
+</nav>
+<span class="hint">← → move · T timer · R reset</span>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const slides=[...document.querySelectorAll(".slide")], n=slides.length;
+const budget=slides.map(s=>+s.dataset.t), TOTAL=budget.reduce((a,b)=>a+b,0);
+console.assert(TOTAL===600,"slide timings must add up to 10:00, got "+TOTAL);
+const spent=Array(n).fill(0);
+let cur=0, running=false, last=0;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+
+const render=()=>{
+  const left=budget[cur]-spent[cur];
+  $("#left").textContent=left>=0?fmt(left):"+"+fmt(-left);
+  $("#bar").style.width=Math.min(spent[cur]/budget[cur],1)*100+"%";
+  $("#timer").classList.toggle("warn",left<=10&&left>=0);
+  $("#timer").classList.toggle("over",left<0);
+  $("#total").textContent=fmt(spent.reduce((a,b)=>a+b,0))+" of "+fmt(TOTAL);
+};
+const setRun=on=>{running=on;last=performance.now();
+  $("#playIcon").innerHTML=on?'<path d="M4.5 3.5h2.5v9H4.5zM9 3.5h2.5v9H9z"/>':'<path d="M5 3.5v9l7.5-4.5z"/>';
+  $("#play").setAttribute("aria-label",on?"Pause timer":"Start timer");};
+setInterval(()=>{if(!running)return;const now=performance.now();spent[cur]+=(now-last)/1000;last=now;render();},250);
+
+const show=i=>{
+  i=Math.max(0,Math.min(n-1,i));
+  if(running){const now=performance.now();spent[cur]+=(now-last)/1000;last=now;}
+  slides[cur].classList.remove("on");cur=i;slides[cur].classList.add("on");
+  $("#count").textContent=String(i+1).padStart(2,"0")+" / "+n;$("#label").textContent=slides[i].dataset.title;
+  $("#prog").style.width=(i+1)/n*100+"%";$("#prev").disabled=i===0;$("#next").disabled=i===n-1;
+  try{history.replaceState(null,"","#"+slides[i].id);}catch(e){}
+  render();
+};
+const go=d=>{if(!running&&cur===0&&d>0&&spent[0]===0)setRun(true); /* the clock starts when the talk does */ show(cur+d);};
+$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);
+$("#play").onclick=()=>setRun(!running);
+addEventListener("keydown",e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(1);}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(-1);}
+  else if(e.key==="Home")show(0);else if(e.key==="End")show(n-1);
+  else if(e.key==="t"||e.key==="T")setRun(!running);
+  else if(e.key==="r"||e.key==="R"){spent.fill(0);setRun(false);render();}});
+const start=slides.findIndex(s=>"#"+s.id===location.hash);
+slides[0].classList.add("on");show(start>0?start:0);
+}
+</script>
+</body>
+</html>
