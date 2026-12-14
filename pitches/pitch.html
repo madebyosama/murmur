@@ -1,0 +1,4498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Murmur · Complete pitch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* One scrolling document. Same Kit tokens as the deck pitches it replaces. */
+      :root {
+        --bg: #121312;
+        --ground: #0b0c0b;
+        --panel: #1f201f;
+        --line: #ffffff0f;
+        --line2: #ffffff1a;
+        --text: #e3e8e3;
+        --text2: #c2cbc4;
+        --muted: #8b968f;
+        --faint: #5d6862;
+        --green: #3fc06c;
+        --neg: #e5636a;
+        --amber: #e2b33c;
+        --dot: #ffffff21;
+        --font: "Inter Variable", Inter, -apple-system, system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+        color-scheme: dark;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 20px;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+              circle at 11px 11px,
+              var(--dot) 1px,
+              transparent 1.6px
+            )
+            0 0/22px 22px,
+          var(--ground);
+        color: var(--text);
+        font: 16px/1.55 var(--font);
+        letter-spacing: -0.006em;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: #34b56259;
+      }
+      a {
+        color: var(--text2);
+      }
+      p,
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 2px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        max-width: 1320px;
+        margin: 0 auto;
+        gap: 0;
+      }
+      nav.toc {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        overflow: auto;
+        padding: 28px 18px 28px 24px;
+        font-size: 13px;
+      }
+      nav.toc b {
+        display: block;
+        font: 500 11px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--green);
+        margin-bottom: 14px;
+      }
+      nav.toc a {
+        display: block;
+        padding: 4px 0;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      nav.toc a:hover {
+        color: var(--text);
+      }
+      nav.toc a.part {
+        margin-top: 12px;
+        font: 500 10.5px/1.2 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      main {
+        padding: 20px 20px 60px 0;
+      }
+      section {
+        background: linear-gradient(180deg, #ffffff06, #fff0 50%), var(--bg);
+        border-radius: 24px;
+        box-shadow:
+          0 0 0 1px var(--line2),
+          0 20px 60px -30px #000a;
+        padding: clamp(22px, 4vw, 48px);
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .eyebrow {
+        font: 500 12px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--green);
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-weight: 600;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(36px, 4.6vw, 58px);
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 38px);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+      }
+      h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+      h4 {
+        margin: 0;
+        font: 500 11px/1 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .head {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .lede {
+        color: var(--muted);
+        font-size: clamp(16px, 1.4vw, 18px);
+        max-width: 68ch;
+        text-wrap: pretty;
+      }
+      .lede b,
+      .note b {
+        color: var(--text);
+        font-weight: 550;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 90ch;
+      }
+      .src {
+        font-size: 12px;
+        color: var(--faint);
+        line-height: 1.55;
+      }
+      .src b {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .src a {
+        color: var(--muted);
+      }
+      .g {
+        color: var(--green);
+      }
+      .r {
+        color: var(--neg);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+      }
+      .c2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .c3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .c4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .c5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .box {
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: #181918;
+        box-shadow: inset 0 0 0 1px var(--line2);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .box.on {
+        background:
+          linear-gradient(180deg, #34b56214, transparent 60%), #181918;
+        box-shadow: inset 0 0 0 1px #34b5625c;
+      }
+      .box p {
+        font-size: 14.5px;
+        color: var(--text2);
+      }
+      .box li {
+        font-size: 14.5px;
+        color: var(--text2);
+        padding: 5px 0;
+        border-top: 1px solid var(--line);
+      }
+      .box li small,
+      td small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 550;
+        color: var(--text2);
+        background: #ffffff0d;
+        white-space: nowrap;
+      }
+      .tag.g {
+        background: #34b5622e;
+        color: #6fdc94;
+      }
+      .tag.r {
+        background: #e5636a22;
+        color: #f08a90;
+      }
+      .tag.a {
+        background: #e2b33c22;
+        color: #efc867;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 12px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text2);
+        background: #ffffff0a;
+        box-shadow: inset 0 0 0 1px #ffffff12;
+      }
+      .chip.on {
+        color: var(--text);
+        background: #34b5621f;
+        box-shadow: inset 0 0 0 1px #34b56266;
+      }
+      .chip.off {
+        color: var(--faint);
+        text-decoration: line-through;
+      }
+      .pill {
+        display: inline-grid;
+        place-items: center;
+        min-width: 38px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 13px;
+        font-size: 13px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        background: #ffffff0d;
+        color: var(--text2);
+      }
+      .pill.hi {
+        background: #34b5622e;
+        color: #6fdc94;
+        box-shadow: inset 0 0 0 1px #34b56266;
+      }
+      .pill.mid {
+        background: #e2b33c22;
+        color: #efc867;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        font: 500 11px/1.2 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--faint);
+        text-align: left;
+        padding: 0 10px 8px 0;
+        vertical-align: bottom;
+      }
+      td {
+        padding: 9px 10px 9px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--text2);
+        vertical-align: top;
+      }
+      td:first-child {
+        color: var(--text);
+        font-weight: 550;
+      }
+      td.r,
+      th.r {
+        text-align: right;
+      }
+      tr.tot td {
+        border-top: 1px solid var(--line2);
+        font-weight: 650;
+        color: var(--green);
+      }
+      tr.tot td:first-child {
+        color: var(--text);
+      }
+      .tw {
+        overflow-x: auto;
+      }
+      code {
+        font: 500 12px var(--mono);
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: #ffffff0a;
+        color: var(--text2);
+      }
+      .big {
+        font-size: clamp(34px, 4vw, 54px);
+        font-weight: 650;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        color: var(--green);
+        font-variant-numeric: tabular-nums;
+      }
+      .big.w {
+        color: var(--text);
+      }
+      .steps li {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--line2);
+      }
+      .steps li:last-child {
+        border-bottom: 1px solid var(--line2);
+      }
+      .steps i {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font: 600 12px var(--mono);
+        font-style: normal;
+        color: var(--green);
+        box-shadow: inset 0 0 0 1.5px #3fc06c;
+      }
+      .steps b {
+        display: block;
+        font-size: 15.5px;
+        font-weight: 600;
+      }
+      .steps p {
+        font-size: 14px;
+        color: var(--text2);
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr) 54px;
+        gap: 10px;
+        align-items: center;
+        font-size: 14px;
+        padding: 3px 0;
+      }
+      .bar .t {
+        height: 9px;
+        border-radius: 5px;
+        background: #ffffff0a;
+        overflow: hidden;
+      }
+      .bar .t i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #22994c, #3fc06c);
+      }
+      .bar em {
+        font-style: normal;
+        color: var(--muted);
+        text-align: right;
+      }
+      .bar small {
+        grid-column: 2/4;
+        margin-top: -4px;
+        color: var(--faint);
+        font-size: 12.5px;
+      }
+      .mock {
+        border-radius: 18px;
+        background: #1c1d1c;
+        box-shadow:
+          inset 0 1px 0 #ffffff0d,
+          0 0 0 1px #00000080;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .mock q {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #00000033;
+        font-size: 14.5px;
+      }
+      .map {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 11px;
+        background: #151615;
+        box-shadow: inset 0 0 0 1px #ffffff0d;
+      }
+      .term {
+        border-radius: 14px;
+        background: #0e0f0e;
+        box-shadow: inset 0 0 0 1px var(--line2);
+        overflow: auto;
+      }
+      .term pre {
+        margin: 0;
+        padding: 14px 16px;
+        font: 12.5px/1.7 var(--mono);
+        color: var(--text2);
+      }
+      .term .c {
+        color: var(--faint);
+      }
+      .term .k {
+        color: var(--green);
+      }
+      .term .m {
+        color: var(--text);
+      }
+      .stack {
+        display: flex;
+        height: 42px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px var(--line2);
+      }
+      .stack i {
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        font: 600 13px var(--font);
+        font-style: normal;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .gantt {
+        display: grid;
+        gap: 8px 0;
+        align-items: center;
+      }
+      .gantt .wk {
+        font: 500 10.5px/1 var(--mono);
+        color: var(--faint);
+        padding: 0 0 6px 3px;
+        border-left: 1px solid var(--line2);
+      }
+      .gantt .wk.m {
+        color: var(--green);
+        border-color: #3fc06c;
+      }
+      .gantt .lab {
+        grid-column: 1;
+        font-size: 14px;
+        font-weight: 600;
+        padding-right: 10px;
+      }
+      .gantt .lab span {
+        display: block;
+        font: 500 11.5px var(--mono);
+        color: var(--muted);
+      }
+      .gb {
+        min-height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        padding: 4px 12px;
+        font-size: 13px;
+        line-height: 1.25;
+        margin-right: 4px;
+      }
+      .gb.a {
+        background: #34b56233;
+        box-shadow: inset 0 0 0 1px #34b56266;
+      }
+      .gb.b {
+        background: #ffffff0d;
+        box-shadow: inset 0 0 0 1px #ffffff1c;
+      }
+      .gb.w {
+        background: repeating-linear-gradient(
+          135deg,
+          #e2b33c14 0 8px,
+          transparent 8px 16px
+        );
+        box-shadow: inset 0 0 0 1px #e2b33c55;
+        color: #efc867;
+      }
+      .mini {
+        display: flex;
+        gap: 3px;
+        align-items: flex-end;
+        height: 22px;
+      }
+      .mini i {
+        width: 6px;
+        border-radius: 2px;
+        background: var(--green);
+        display: block;
+      }
+      .cal {
+        display: grid;
+        grid-template-columns: 30px repeat(7, 1fr);
+        gap: 4px;
+        align-items: center;
+        font: 11px var(--mono);
+        color: var(--faint);
+      }
+      .cal i {
+        height: 16px;
+        border-radius: 4px;
+        background: #ffffff08;
+        box-shadow: inset 0 0 0 1px #ffffff10;
+      }
+      .cal i.a,
+      .cal i.b,
+      .cal i.c {
+        box-shadow: inset 0 0 0 1.5px var(--c);
+      }
+      .cal i.a {
+        --c: #3fc06c;
+      }
+      .cal i.b {
+        --c: #2a8a4d;
+      }
+      .cal i.c {
+        --c: #5f7d68;
+      }
+      .cal i.f.a {
+        background: #3fc06c;
+      }
+      .cal i.f.b {
+        background: #2a8a4d;
+      }
+      .cal i.f.c {
+        background: #5f7d68;
+      }
+      .callout {
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: #e2b33c10;
+        box-shadow: inset 0 0 0 1px #e2b33c40;
+        font-size: 14px;
+        color: var(--text2);
+      }
+      .callout b {
+        color: #efc867;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 34px;
+        align-items: center;
+      }
+      .part-h {
+        font: 500 11px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--faint);
+        margin: 26px 0 12px;
+        padding-left: 4px;
+      }
+      @media (max-width: 1000px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav.toc {
+          display: none;
+        }
+        main {
+          padding: 12px;
+        }
+        .c3,
+        .c4,
+        .c5,
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .c2 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media print {
+        nav.toc {
+          display: none;
+        }
+        .layout {
+          display: block;
+        }
+        section {
+          break-inside: avoid-page;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <nav class="toc" aria-label="Contents">
+        <b>Murmur · complete pitch</b>
+        <a href="#top">Overview</a>
+        <a class="part">The product</a>
+        <a href="#listening">What listening is</a
+        ><a href="#questions">Six questions</a
+        ><a href="#topics">Three kinds of Topic</a
+        ><a href="#principles">Principles</a
+        ><a href="#blindspots">Blind spots</a><a href="#niche">Your niche</a
+        ><a href="#freelancers">Freelancers</a>
+        <a class="part">How it decides</a>
+        <a href="#scoring">Six signals</a><a href="#example">Worked example</a
+        ><a href="#buckets">Three buckets</a><a href="#inbox">The inbox</a>
+        <a class="part">How it works</a>
+        <a href="#pipeline">Pipeline</a><a href="#sources">Data sources</a
+        ><a href="#data">Data we collect</a
+        ><a href="#stack">Stack and tables</a>
+        <a class="part">Posting</a>
+        <a href="#post-idea">Right people, right time</a
+        ><a href="#post-how">How Murmur posts</a
+        ><a href="#post-target">Targeting</a
+        ><a href="#post-warmup">Audience warm-up</a
+        ><a href="#post-checks">Blue checks</a>
+        <a class="part">Plan and money</a>
+        <a href="#system">Complete system</a><a href="#plan">Delivery plan</a
+        ><a href="#prompts">Build prompts</a
+        ><a href="#estimate">Build estimate</a><a href="#cost">What it costs</a
+        ><a href="#prices">Price table</a>
+        <a class="part">Close</a>
+        <a href="#design">Design system</a><a href="#success">How we'll know</a
+        ><a href="#risks">Risks</a><a href="#talk">10-minute talk</a
+        ><a href="#reconcile">Where pitches differ</a>
+      </nav>
+
+      <main id="top">
+        <!-- ============ OVERVIEW ============ -->
+        <section>
+          <div class="hero">
+            <div class="head" style="gap: 18px">
+              <span class="eyebrow"
+                >Murmur · social listening · build and delivery plan · December
+                2026</span
+              >
+              <h1>Get to the posts that matter, without reading everything.</h1>
+              <p class="lede">
+                Murmur is a simple social listening tool for brands and
+                freelancers. It reads the web for your brand, your niche, your
+                market or the problems you solve (or your next client),
+                <b>scores every post for importance</b>, and puts the few that
+                need you at the top: complaints to fix, blind spots to learn
+                from, trends to ride, and clients to reply to.
+              </p>
+              <p class="lede">
+                After the beta, it also <b>posts for you</b>, to the right
+                people at the right time, through each network's official API.
+              </p>
+            </div>
+            <div class="mock" aria-label="Sample inbox">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                "
+              >
+                <span class="chip on">Act now · 3</span>
+                <h4>Sample data</h4>
+              </div>
+              <div class="box" style="gap: 0">
+                <div style="display: flex; gap: 12px; padding: 10px 0">
+                  <span class="pill hi">93</span>
+                  <div>
+                    <p style="color: var(--text)">
+                      "Need someone to fix our checkout. Conversions dropped
+                      after an app update. Paid gig, this week."
+                    </p>
+                    <p class="note">
+                      Reddit · r/shopify · 40 minutes ago · a client asking for
+                      help
+                    </p>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 12px;
+                    padding: 10px 0;
+                    border-top: 1px solid var(--line);
+                  "
+                >
+                  <span class="pill hi">91</span>
+                  <div>
+                    <p style="color: var(--text)">
+                      "Moving our team off Fieldnote after the export bug ate a
+                      week of notes. What are people switching to?"
+                    </p>
+                    <p class="note">
+                      Reddit · r/SaaS · 1 hour ago · a customer about to leave
+                    </p>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 12px;
+                    padding: 10px 0;
+                    border-top: 1px solid var(--line);
+                  "
+                >
+                  <span class="pill hi">84</span>
+                  <div>
+                    <p style="color: var(--text)">
+                      "Show HN: I built an open-source Fieldnote alternative"
+                    </p>
+                    <p class="note">
+                      Hacker News · 3 hours ago · a competitor launch
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="grid c4">
+            <div class="box on">
+              <span class="big">16 wks</span>
+              <p>
+                <b>Plan:</b> one builder with Claude Code. Listening live in
+                week 8, posting in week 16. Measured estimate: about 40 days on
+                Claude Pro.
+              </p>
+            </div>
+            <div class="box on">
+              <span class="big">$20</span>
+              <p>
+                <b>To build:</b> one Claude Pro plan a month. $45 a month at
+                beta.
+              </p>
+            </div>
+            <div class="box on">
+              <span class="big">&lt; $1</span>
+              <p>
+                <b>To run:</b> per user per month: about $0.87 at 1,000 users,
+                $0.83 at 10,000.
+              </p>
+            </div>
+            <div class="box on">
+              <span class="big">7 / 10</span>
+              <p>
+                <b>To prove it:</b> Act now posts marked useful, in the beta.
+              </p>
+            </div>
+          </div>
+          <p class="note">
+            This one document combines every Murmur pitch: the first build plan,
+            the 10-minute pitch, the complete-system page, data collection,
+            price table, build estimate and the five-part social accuracy pitch.
+            The sample brand is fictional (Fieldnote, a note-taking app) and the
+            sample freelancer is a Shopify developer. All sample data is
+            invented.
+          </p>
+        </section>
+
+        <div class="part-h">Part 1 · The product</div>
+
+        <!-- ============ WHAT LISTENING IS ============ -->
+        <section id="listening">
+          <div class="head">
+            <span class="eyebrow">The problem</span>
+            <h2>Most of what people say about you never tags you.</h2>
+            <p class="lede">
+              Social listening is keeping track of what people say about you
+              online, <b>including the posts that never tag you</b>. A listening
+              tool searches public posts, news, forums and blogs for words you
+              choose, then sums up what it finds.
+            </p>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <h3>A normal social inbox · sees 2 of 7 places</h3>
+              <div class="chips">
+                <span class="chip">@mention on X</span
+                ><span class="chip">Comment on your page</span
+                ><span class="chip off">Reddit review</span
+                ><span class="chip off">News story</span
+                ><span class="chip off">Forum thread</span
+                ><span class="chip off">YouTube comment</span
+                ><span class="chip off">Blog post</span>
+              </div>
+            </div>
+            <div class="box on">
+              <h3>Murmur, a listening tool · sees 7 of 7 places</h3>
+              <div class="chips">
+                <span class="chip on">@mention on X</span
+                ><span class="chip on">Comment on your page</span
+                ><span class="chip on">Reddit review</span
+                ><span class="chip on">News story</span
+                ><span class="chip on">Forum thread</span
+                ><span class="chip on">YouTube comment</span
+                ><span class="chip on">Blog post</span>
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            A normal social inbox only shows posts that @mention you or comment
+            on your pages. Listening looks everywhere else,
+            <b>which is where most honest opinions live.</b>
+          </p>
+          <p class="note">
+            <b>Monitoring vs listening.</b> Monitoring collects the mentions.
+            Listening asks what they mean and what to do next. Murmur does both.
+          </p>
+        </section>
+
+        <section id="questions">
+          <div class="head">
+            <span class="eyebrow">What teams use it for</span>
+            <h2>Six questions it answers.</h2>
+            <p class="lede">
+              You set up a <b>Topic</b>: a list of words to watch, such as your
+              brand, your products, competitors or an industry phrase. The tool
+              tracks them and answers these questions.
+            </p>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>What you learn</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>What do people think of us?</td>
+                  <td>
+                    How much people talk about you, whether it's positive or
+                    negative, and what they say that you didn't know
+                  </td>
+                  <td>Teachers are using you for lesson plans</td>
+                </tr>
+                <tr>
+                  <td>What are competitors doing?</td>
+                  <td>
+                    What people say about them and which of their posts land
+                  </td>
+                  <td>A rival's launch tops Hacker News</td>
+                </tr>
+                <tr>
+                  <td>What's trending?</td>
+                  <td>
+                    Topics suddenly getting attention, so you can join early
+                  </td>
+                  <td>"Holiday menu" posts up 4× this week</td>
+                </tr>
+                <tr>
+                  <td>Is something going wrong?</td>
+                  <td>Complaints and angry threads, before they grow</td>
+                  <td>A bug report thread gains 100 upvotes in an hour</td>
+                </tr>
+                <tr>
+                  <td>Where is my next client?</td>
+                  <td>
+                    People asking for help or a hire, in your niche, right now
+                  </td>
+                  <td>"Looking for a Shopify dev, paid, this week"</td>
+                </tr>
+                <tr>
+                  <td>What should we post?</td>
+                  <td>
+                    The questions and topics your audience cares about now
+                  </td>
+                  <td>People keep asking if it works offline</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Big tools such as Sprout Social, Brand24 and Talkwalker answer these
+            with charts and long feeds. Murmur answers them with a short, ranked
+            list of posts.
+          </p>
+        </section>
+
+        <section id="topics">
+          <div class="head">
+            <span class="eyebrow">Who it's for</span>
+            <h2>
+              One engine, three ways to use it: your brand, your market, your
+              next client.
+            </h2>
+            <p class="lede">
+              The same engine works three ways. What changes is which words you
+              watch and which posts count as important. Each is a <b>Topic</b>:
+              a few words to watch. Setup takes five minutes.
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">01 · Brand</span>
+              <h3>Know your name</h3>
+              <p>
+                Complaints to fix, praise to share, and what people say that you
+                didn't know, so you can improve or pivot.
+              </p>
+              <div class="chips">
+                <span class="chip">Fieldnote</span
+                ><span class="chip">Fieldnote export</span
+                ><span class="chip">-fieldnotes.com</span>
+              </div>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >02 · Niche / market</span
+              >
+              <h3>Follow your market</h3>
+              <p>
+                What's rising, hot and cooling in your space, so you know where
+                attention is going and join early.
+              </p>
+              <div class="chips">
+                <span class="chip">Shopify</span
+                ><span class="chip">checkout</span
+                ><span class="chip">store speed</span>
+              </div>
+            </div>
+            <div class="box on">
+              <span class="tag g" style="align-self: flex-start"
+                >03 · Client hunting</span
+              >
+              <h3>Find your next client</h3>
+              <p>
+                Freelancers find people describing a problem they solve, or
+                asking who to hire, while the thread is still fresh.
+              </p>
+              <div class="chips">
+                <span class="chip on">need a Shopify dev</span
+                ><span class="chip on">checkout broken</span
+                ><span class="chip on">can anyone recommend</span>
+              </div>
+            </div>
+          </div>
+          <p class="src">
+            Example words for a fictional brand and a freelance Shopify
+            developer.
+          </p>
+        </section>
+
+        <section id="principles">
+          <div class="head">
+            <span class="eyebrow">Principles</span>
+            <h2>Simple on the surface, smart underneath.</h2>
+            <p class="lede">
+              Most listening tools show you everything and leave the sorting to
+              you. Murmur does the sorting. Three rules keep it simple.
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box">
+              <h3>One setup</h3>
+              <p>
+                A Topic is your brand name, a few product words, competitors,
+                and words to exclude. Five minutes, no query language.
+              </p>
+            </div>
+            <div class="box">
+              <h3>One ranked inbox</h3>
+              <p>
+                Not a feed of every mention. Posts are sorted by an importance
+                score into Act now, Review and FYI.
+              </p>
+            </div>
+            <div class="box">
+              <h3>One next step</h3>
+              <p>
+                Every important post says why it matters and what to do: reply,
+                fix, share, or ignore.
+              </p>
+            </div>
+          </div>
+          <div class="box">
+            <h3>What we leave out of version one</h3>
+            <p>
+              Twenty networks, a Boolean query builder, custom report designers,
+              and charts nobody reads. Each can come later if users ask for it.
+            </p>
+          </div>
+        </section>
+
+        <section id="blindspots">
+          <div class="head">
+            <span class="eyebrow">Insights for companies</span>
+            <h2>Hear what people say about you that you didn't know.</h2>
+            <p class="lede">
+              Support tickets and surveys only reach people who contact you.
+              Listening hears everyone else. Each week Murmur groups what people
+              say into themes and points out the ones you've never seen.
+            </p>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >Who's talking</span
+              >
+              <p>
+                Which kinds of people mention you, and which groups are new or
+                growing.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag r" style="align-self: flex-start"
+                >Blind spots</span
+              >
+              <p>
+                Complaints and requests that aren't in your support tickets or
+                roadmap.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Fix list</span>
+              <p>
+                Problems ranked by how often they come up, how angry people are,
+                and how fast they're growing.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >Pivot signals</span
+              >
+              <p>
+                Uses and audiences you didn't plan for that are growing fast.
+                That's where a new plan or product might be.
+              </p>
+            </div>
+          </div>
+          <div class="box on">
+            <h4>Weekly insights · Fieldnote · sample data</h4>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Theme</th>
+                    <th class="r">Mentions</th>
+                    <th class="r">Trend</th>
+                    <th>Read</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Used for lesson plans</td>
+                    <td class="r">140</td>
+                    <td class="r g">+120%</td>
+                    <td><span class="tag g">Pivot signal</span></td>
+                  </tr>
+                  <tr>
+                    <td>Wants offline mode</td>
+                    <td class="r">212</td>
+                    <td class="r g">+45%</td>
+                    <td><span class="tag r">Blind spot</span></td>
+                  </tr>
+                  <tr>
+                    <td>Export bug</td>
+                    <td class="r">96</td>
+                    <td class="r g">+300%</td>
+                    <td><span class="tag r">Fix now</span></td>
+                  </tr>
+                  <tr>
+                    <td>Compared with Inkwell</td>
+                    <td class="r">88</td>
+                    <td class="r">+8%</td>
+                    <td><span class="tag">Watch</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h4 style="margin-top: 8px">Who's talking</h4>
+            <div
+              class="stack"
+              role="img"
+              aria-label="Freelance writers 38%, teachers 27%, small agencies 21%, students 14%"
+            >
+              <i style="flex: 38; background: #3fc06c; color: #06210f"
+                >Freelance writers 38%</i
+              ><i style="flex: 27; background: #2f8f55">Teachers 27% · new</i
+              ><i style="flex: 21; background: #5d6862">Small agencies 21%</i
+              ><i style="flex: 14; background: #3a413d">Students 14%</i>
+            </div>
+            <p class="note">
+              <b>Suggested moves this week.</b> Fix the export bug first. Put
+              offline mode on the roadmap. Teachers are a fast-growing group you
+              never marketed to, so test a classroom plan.
+            </p>
+          </div>
+        </section>
+
+        <section id="niche">
+          <div class="head">
+            <span class="eyebrow">Niche trends</span>
+            <h2>See where your market is moving.</h2>
+            <p class="lede">
+              For a niche Topic, Murmur groups posts into themes and compares
+              each theme with its own recent past.
+            </p>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start">Rising</span>
+              <p>
+                This week's posts are at least 1.5× the 4-week average, and
+                still climbing. Get in early.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Hot</span>
+              <p>
+                The most posts and replies right now. Big audience, more
+                competition for attention.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag r" style="align-self: flex-start">Cooling</span>
+              <p>
+                Down 30% or more for two weeks running. Think twice before
+                betting content or services on it.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start">Join in</span>
+              <p>
+                Open threads from the last 24 hours, with few replies, where
+                your skill fits.
+              </p>
+            </div>
+          </div>
+          <div class="box on">
+            <h4>Niche · Shopify · this week · sample data</h4>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Theme</th>
+                    <th class="r">Change</th>
+                    <th>Last 7 periods</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="tag g">Rising</span></td>
+                    <td>Checkout extensions</td>
+                    <td class="r">+180%</td>
+                    <td>3, 4, 4, 6, 9, 14, 22</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag g">Rising</span></td>
+                    <td>AI product descriptions</td>
+                    <td class="r">+95%</td>
+                    <td>5, 5, 6, 7, 8, 10, 12</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag">Hot</span></td>
+                    <td>Store speed</td>
+                    <td class="r">1,240 posts</td>
+                    <td>30, 32, 31, 33, 32, 34, 33</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag">Hot</span></td>
+                    <td>Abandoned carts</td>
+                    <td class="r">980 posts</td>
+                    <td>26, 25, 27, 26, 28, 27, 27</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag r">Cooling</span></td>
+                    <td>Theme customisation</td>
+                    <td class="r">−42%</td>
+                    <td>20, 19, 17, 15, 13, 12, 11</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag r">Cooling</span></td>
+                    <td>Dropshipping apps</td>
+                    <td class="r">−35%</td>
+                    <td>16, 15, 15, 13, 12, 11, 10</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note">
+              <b>14 open threads to join today</b> (leads to the inbox).
+            </p>
+          </div>
+        </section>
+
+        <section id="freelancers">
+          <div class="head">
+            <span class="eyebrow">For freelancers</span>
+            <h2>Find clients where they're already asking.</h2>
+            <p class="lede">
+              Instead of cold pitching, Murmur finds people who have just
+              described the problem you fix, and tells you which ones to answer
+              first.
+            </p>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <h3>What makes a post a good lead</h3>
+              <ul>
+                <li>Asks for help, a recommendation, or says they're hiring</li>
+                <li>Describes a problem you solve, in your niche</li>
+                <li>Posted in the last 24 hours, with few replies so far</li>
+                <li>Mentions a budget, a deadline, or "paid"</li>
+                <li>
+                  In a place that allows offers, such as the monthly Hacker News
+                  freelancer thread
+                </li>
+              </ul>
+            </div>
+            <div class="box on">
+              <div style="display: flex; gap: 12px; align-items: flex-start">
+                <span class="pill hi">93</span>
+                <div>
+                  <h3>Reply today · r/shopify · 40 minutes ago</h3>
+                  <p>
+                    "Need someone to fix our checkout. Conversions dropped after
+                    an app update. Paid gig, this week."
+                  </p>
+                </div>
+              </div>
+              <h4 style="margin-top: 6px">Why it's a lead</h4>
+              <p>
+                Hiring intent, says "paid", needs it this week, and only 2
+                replies so far.
+              </p>
+              <h4 style="margin-top: 6px">Suggested opening</h4>
+              <p>
+                "An app update breaking checkout is often a script conflict.
+                Disable the newest app in a duplicate theme first to confirm.
+                Happy to take a look this week if it isn't that."
+              </p>
+              <div class="chips">
+                <span class="chip">Open thread</span
+                ><span class="chip">Copy opening</span>
+              </div>
+              <p class="src">Sample lead.</p>
+            </div>
+          </div>
+          <p class="note">
+            <b>Helpful, never spammy.</b> Murmur suggests a reply; you post it
+            yourself. It shows each community's rules on self-promotion, and
+            never auto-posts. (Posting to your own accounts, covered later, is
+            separate from replying to strangers' threads: Murmur never posts
+            those for you.)
+          </p>
+        </section>
+
+        <div class="part-h">Part 2 · How it decides</div>
+
+        <section id="scoring">
+          <div class="head">
+            <span class="eyebrow">How it decides</span>
+            <h2>Six signals give every post a score from 0 to 100.</h2>
+            <p class="lede">
+              The weights are a starting point. They are tuned per Topic from
+              the <b>Useful / Not useful</b> buttons on every post: every click
+              retunes the weights for that Topic.
+            </p>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <h4>Starting weights</h4>
+              <div class="bar">
+                <b>Relevance</b
+                ><span class="t"><i style="width: 100%"></i></span><em>25</em
+                ><small
+                  >Really about you? Keywords, excludes and an AI check</small
+                >
+              </div>
+              <div class="bar">
+                <b>Reach</b><span class="t"><i style="width: 80%"></i></span
+                ><em>20</em
+                ><small
+                  >Likes, comments and followers, against that source's
+                  normal</small
+                >
+              </div>
+              <div class="bar">
+                <b>Speed</b><span class="t"><i style="width: 80%"></i></span
+                ><em>20</em
+                ><small
+                  >How fast it's gaining attention in its first hours</small
+                >
+              </div>
+              <div class="bar">
+                <b>Intent</b><span class="t"><i style="width: 80%"></i></span
+                ><em>20</em
+                ><small
+                  >Complaint, churn risk, buying, asking for help or
+                  hiring</small
+                >
+              </div>
+              <div class="bar">
+                <b>Sentiment</b><span class="t"><i style="width: 40%"></i></span
+                ><em>10</em><small>How strongly positive or negative</small>
+              </div>
+              <div class="bar">
+                <b>Source</b><span class="t"><i style="width: 20%"></i></span
+                ><em>5</em
+                ><small>News and busy forums count a little more</small>
+              </div>
+            </div>
+            <div class="grid" style="align-content: start">
+              <div class="box">
+                <h3>For client hunting the weights shift</h3>
+                <p>
+                  Intent and freshness count more and reach counts less, because
+                  a small post asking for help can be the best lead of the day.
+                </p>
+              </div>
+              <div class="box">
+                <h3>Rules first, then AI</h3>
+                <p>
+                  Rules handle the cheap signals on every post. AI only reads
+                  the posts that pass the relevance check, for intent and
+                  sentiment.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="example">
+          <div class="head">
+            <span class="eyebrow">Worked example</span>
+            <h2>One post, scored.</h2>
+          </div>
+          <div class="grid c2">
+            <div class="grid" style="align-content: start">
+              <div class="box">
+                <span class="tag" style="align-self: flex-start"
+                  >Reddit · r/SaaS · 1 hour ago · 140 upvotes · 38
+                  comments</span
+                >
+                <p style="font-size: 18px; color: var(--text)">
+                  "Moving our team off Fieldnote after the export bug ate a week
+                  of notes. What are people switching to?"
+                </p>
+              </div>
+              <div class="box on">
+                <div style="display: flex; gap: 12px; align-items: flex-start">
+                  <span class="pill hi">91</span>
+                  <div>
+                    <h3>Act now: churn risk, and it's spreading fast</h3>
+                    <p>
+                      A paying team is leaving and asking for alternatives in a
+                      busy thread, and 140 people upvoted it in an hour. Reply
+                      with the fix date, and offer a manual export today.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <p class="src">Sample post for a fictional brand, Fieldnote.</p>
+            </div>
+            <div class="box">
+              <h4>Score breakdown</h4>
+              <div class="bar">
+                <b>Relevance</b
+                ><span class="t"><i style="width: 100%"></i></span
+                ><em>25/25</em>
+              </div>
+              <div class="bar">
+                <b>Reach</b><span class="t"><i style="width: 90%"></i></span
+                ><em>18/20</em>
+              </div>
+              <div class="bar">
+                <b>Speed</b><span class="t"><i style="width: 95%"></i></span
+                ><em>19/20</em>
+              </div>
+              <div class="bar">
+                <b>Intent</b><span class="t"><i style="width: 100%"></i></span
+                ><em>20/20</em>
+              </div>
+              <div class="bar">
+                <b>Sentiment</b><span class="t"><i style="width: 60%"></i></span
+                ><em>6/10</em>
+              </div>
+              <div class="bar">
+                <b>Source</b><span class="t"><i style="width: 60%"></i></span
+                ><em>3/5</em>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  border-top: 1px solid var(--line2);
+                  padding-top: 10px;
+                "
+              >
+                <b>Total</b><span class="pill hi">91</span
+                ><span class="tag g">Act now</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="buckets">
+          <div class="head">
+            <span class="eyebrow">Three buckets, three speeds</span>
+            <h2>
+              The score decides where a post goes and how loudly Murmur tells
+              you.
+            </h2>
+            <p class="lede">Only Act now is allowed to interrupt you.</p>
+          </div>
+          <div class="grid c3">
+            <div class="box on">
+              <span class="tag g" style="align-self: flex-start">Act now</span
+              ><span class="big">75+</span>
+              <ul>
+                <li>Top of the inbox</li>
+                <li>Instant email or Slack alert</li>
+                <li>Why it matters, and a suggested reply</li>
+              </ul>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Review</span
+              ><span class="big w">50–74</span>
+              <ul>
+                <li>In the inbox, below Act now</li>
+                <li>One daily digest, no pings</li>
+                <li>Questions, praise, comparisons</li>
+              </ul>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">FYI</span
+              ><span class="big w">&lt;50</span>
+              <ul>
+                <li>Kept out of the inbox</li>
+                <li>Counted in trends and spikes</li>
+                <li>Promoted if it starts rising</li>
+              </ul>
+            </div>
+          </div>
+          <p class="note">
+            A post is re-scored as it gains likes and comments for its first 24
+            hours, so a quiet post that takes off moves up a bucket. For client
+            hunting, Act now means <b>reply today</b>: fresh posts asking for
+            help, with few replies.
+          </p>
+        </section>
+
+        <section id="inbox">
+          <div class="head">
+            <span class="eyebrow">The product</span>
+            <h2>The whole product is one screen.</h2>
+            <p class="lede">
+              Switch between a brand Topic and a client-hunting Topic, pick a
+              bucket, and click a post to see why it ranks. Every post has
+              <b>Useful</b> and <b>Not useful</b> buttons; the click is noted
+              ("posts like this will rank a little higher / lower for this
+              Topic"). Below, every sample post from both Topics, with its
+              signal breakdown (Relevance / Reach / Speed / Intent / Sentiment /
+              Source).
+            </p>
+          </div>
+          <div class="box">
+            <h3>Fieldnote · brand</h3>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="r">Score</th>
+                    <th>Bucket</th>
+                    <th>Post</th>
+                    <th>Why it matters</th>
+                    <th>Next step</th>
+                    <th>Signals</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="r"><span class="pill hi">91</span></td>
+                    <td>Act now</td>
+                    <td>
+                      "Moving our team off Fieldnote after the export bug ate a
+                      week of notes. What are people switching to?"<small
+                        >Reddit · r/SaaS · 1h</small
+                      >
+                    </td>
+                    <td>
+                      Churn risk from a paying team, 140 upvotes in the first
+                      hour, and people are naming alternatives.
+                    </td>
+                    <td>
+                      Reply with the fix date and offer a manual export today.
+                    </td>
+                    <td>25 · 18 · 19 · 20 · 6 · 3</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill hi">84</span></td>
+                    <td>Act now</td>
+                    <td>
+                      "Show HN: I built an open-source Fieldnote
+                      alternative"<small>Hacker News · 3h</small>
+                    </td>
+                    <td>
+                      A competitor launch on the front page, 310 points and
+                      still rising.
+                    </td>
+                    <td>
+                      Read the thread for missing features. Don't argue in the
+                      comments.
+                    </td>
+                    <td>24 · 19 · 18 · 14 · 5 · 4</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill mid">68</span></td>
+                    <td>Review</td>
+                    <td>
+                      "Does Fieldnote work offline? Thinking of buying the team
+                      plan."<small>YouTube comment · 5h</small>
+                    </td>
+                    <td>Someone about to buy has an unanswered question.</td>
+                    <td>Answer under the video and link the offline guide.</td>
+                    <td>23 · 7 · 9 · 20 · 6 · 3</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill mid">61</span></td>
+                    <td>Review</td>
+                    <td>
+                      "Fieldnote's new dark mode is so good. Finally."<small
+                        >Bluesky · 6h</small
+                      >
+                    </td>
+                    <td>Praise from an account with 22k followers.</td>
+                    <td>Thank them and reshare it.</td>
+                    <td>22 · 14 · 9 · 6 · 8 · 2</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill">38</span></td>
+                    <td>FYI</td>
+                    <td>
+                      "Five note-taking apps compared for 2027"<small
+                        >Google News · 9h</small
+                      >
+                    </td>
+                    <td>
+                      You're listed with a neutral mention, and it's getting
+                      little attention so far.
+                    </td>
+                    <td>Nothing yet. Murmur re-checks it tomorrow.</td>
+                    <td>18 · 8 · 2 · 4 · 3 · 3</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill">22</span></td>
+                    <td>FYI</td>
+                    <td>
+                      "My writing setup, with Fieldnote for drafts"<small
+                        >Blog RSS · 1d</small
+                      >
+                    </td>
+                    <td>A small personal blog, mildly positive.</td>
+                    <td>No action needed.</td>
+                    <td>14 · 2 · 1 · 2 · 2 · 1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="box">
+            <h3>Shopify · client hunting</h3>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="r">Score</th>
+                    <th>Bucket</th>
+                    <th>Post</th>
+                    <th>Why it matters</th>
+                    <th>Next step</th>
+                    <th>Signals</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="r"><span class="pill hi">93</span></td>
+                    <td>Act now</td>
+                    <td>
+                      "Need someone to fix our checkout. Conversions dropped
+                      after an app update. Paid gig, this week."<small
+                        >Reddit · r/shopify · 40m</small
+                      >
+                    </td>
+                    <td>
+                      Hiring intent, says paid, needs it this week, and only 2
+                      replies so far.
+                    </td>
+                    <td>
+                      Reply with one specific fix idea, then offer to take a
+                      look. Check the sub's self-promotion rules first.
+                    </td>
+                    <td>25 · 14 · 20 · 20 · 9 · 5</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill hi">86</span></td>
+                    <td>Act now</td>
+                    <td>
+                      "SEEKING FREELANCER | Shopify developer for a 6-week store
+                      rebuild | Remote"<small>Hacker News · 2h</small>
+                    </td>
+                    <td>
+                      A direct hire post in the monthly freelancer thread, still
+                      early.
+                    </td>
+                    <td>
+                      Reply in the thread's format with one similar project and
+                      your availability.
+                    </td>
+                    <td>24 · 12 · 15 · 20 · 10 · 5</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill mid">71</span></td>
+                    <td>Review</td>
+                    <td>
+                      "Anyone know a good dev for Shopify speed issues? Our
+                      store takes 6 seconds to load."<small>Bluesky · 3h</small>
+                    </td>
+                    <td>
+                      Asking for a recommendation, 8 replies and no developers
+                      yet.
+                    </td>
+                    <td>
+                      Share two quick checks they can run now, then offer a
+                      deeper look.
+                    </td>
+                    <td>23 · 9 · 12 · 18 · 6 · 3</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill mid">58</span></td>
+                    <td>Review</td>
+                    <td>
+                      "How do you add a custom field to checkout without
+                      breaking the theme?"<small>YouTube comment · 5h</small>
+                    </td>
+                    <td>
+                      A how-to question in your niche: a chance to be helpful in
+                      public.
+                    </td>
+                    <td>Answer it, and save it as a content idea.</td>
+                    <td>22 · 6 · 8 · 14 · 5 · 3</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill">41</span></td>
+                    <td>FYI</td>
+                    <td>
+                      "Ecommerce platforms race to add new checkout
+                      features"<small>Google News · 8h</small>
+                    </td>
+                    <td>Niche news, useful context, not a lead.</td>
+                    <td>Note it for your next post.</td>
+                    <td>20 · 8 · 4 · 2 · 4 · 3</td>
+                  </tr>
+                  <tr>
+                    <td class="r"><span class="pill">27</span></td>
+                    <td>FYI</td>
+                    <td>
+                      "Why I moved my store off dropshipping apps"<small
+                        >Blog RSS · 1d</small
+                      >
+                    </td>
+                    <td>
+                      A personal blog that fits the Cooling trend. No ask.
+                    </td>
+                    <td>No action needed.</td>
+                    <td>15 · 3 · 2 · 3 · 3 · 1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="src">
+            Sample data for a fictional brand. Detail view for a selected post:
+            why it matters, next step, a signal mini-chart, Useful / Not useful.
+          </p>
+        </section>
+
+        <div class="part-h">Part 3 · How it works</div>
+
+        <section id="pipeline">
+          <div class="head">
+            <span class="eyebrow">How it works</span>
+            <h2>
+              Cheap rules check every post. AI reads only the few that pass.
+            </h2>
+            <p class="lede">
+              Four stages, with AI only where it pays. Cheap rules run on every
+              post. The AI step only sees posts that pass them. That keeps the
+              tool fast and the bill small.
+            </p>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >01 · Collect</span
+              >
+              <h3>Pull new posts</h3>
+              <p>
+                Every 3 hours per source, plus a fast lane that re-checks rising
+                posts hourly. Sources: Hacker News, news, blogs, YouTube,
+                Bluesky and Reddit.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >02 · Clean</span
+              >
+              <h3>Dedupe and group</h3>
+              <p>
+                Drop repeats by link. Group near-duplicates into one story, so
+                ten reposts read as one item.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >03 · Score</span
+              >
+              <h3>Rules, then AI</h3>
+              <p>
+                Rules score relevance, reach and speed. A small Claude model
+                labels intent and sentiment in batches, and the larger one gives
+                the "why".
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >04 · Deliver</span
+              >
+              <h3>Inbox and alerts</h3>
+              <p>
+                Sort into buckets, write the "why it matters" line, then alert
+                or add to the digest. Ranked inbox, alerts and a weekly insights
+                report.
+              </p>
+            </div>
+          </div>
+          <div class="box">
+            <h4>Share of posts each step reads</h4>
+            <div
+              class="bar"
+              style="grid-template-columns: 150px minmax(0, 1fr) 280px"
+            >
+              <b>Rules · 100%</b
+              ><span class="t" style="height: 20px"
+                ><i style="width: 100%; background: #ffffff26"></i></span
+              ><em style="text-align: left"
+                ><b style="color: var(--text)">Free.</b> Words, likes, speed</em
+              >
+            </div>
+            <div
+              class="bar"
+              style="grid-template-columns: 150px minmax(0, 1fr) 280px"
+            >
+              <b>AI label · 30%</b
+              ><span class="t" style="height: 20px"
+                ><i style="width: 30%"></i></span
+              ><em style="text-align: left"
+                ><b style="color: var(--text)">Claude Haiku.</b> Intent,
+                feeling</em
+              >
+            </div>
+            <div
+              class="bar"
+              style="grid-template-columns: 150px minmax(0, 1fr) 280px"
+            >
+              <b>AI why · 3%</b
+              ><span class="t" style="height: 20px"
+                ><i style="width: 3%; min-width: 6px"></i></span
+              ><em style="text-align: left"
+                ><b style="color: var(--text)">Claude Sonnet.</b> Act now
+                posts</em
+              >
+            </div>
+          </div>
+          <p class="note">
+            The first pitch had the larger model write the "why" line for Act
+            now <i>and</i> Review. The later cost model assumes
+            <b>Act now only</b> (about $1,600 a month at 1,000 users and $15,500
+            at 10,000 without that limit, in place of ≈ $550 and ≈ $5,000).
+          </p>
+        </section>
+
+        <section id="sources">
+          <div class="head">
+            <span class="eyebrow">Data sources</span>
+            <h2>Start with sources we can use today.</h2>
+            <p class="lede">
+              Reddit is no longer the easy first source. We apply for access in
+              week one and launch without waiting on it.
+            </p>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>How we get it</th>
+                  <th>What to plan for</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Hacker News</td>
+                  <td>Free search API and the monthly freelancer thread</td>
+                  <td>Tech audiences; a steady source of freelance leads</td>
+                  <td>Week 1</td>
+                </tr>
+                <tr>
+                  <td>News and blogs</td>
+                  <td>Google News and blog RSS feeds</td>
+                  <td>Headlines, no like or comment counts</td>
+                  <td>Week 1</td>
+                </tr>
+                <tr>
+                  <td>YouTube</td>
+                  <td>YouTube Data API</td>
+                  <td>
+                    10,000 free units a day, and a search costs 100, so about
+                    100 searches a day
+                  </td>
+                  <td>Week 5</td>
+                </tr>
+                <tr>
+                  <td>Bluesky</td>
+                  <td>Open AT Protocol API</td>
+                  <td>
+                    Post search needs a free app password; some cloud servers
+                    get blocked
+                  </td>
+                  <td>Week 5</td>
+                </tr>
+                <tr>
+                  <td>Reddit</td>
+                  <td>Official Data API</td>
+                  <td>
+                    Business use needs Reddit's written approval and a contract;
+                    approval reportedly takes 2–4 weeks. Key for client hunting
+                  </td>
+                  <td>Apply week 1</td>
+                </tr>
+                <tr>
+                  <td>X, Instagram, TikTok, LinkedIn</td>
+                  <td>Paid or closed</td>
+                  <td>
+                    Costly or locked down. Later pitches make these
+                    <b>paid add-ons, priced per Topic</b> (see the price table:
+                    X pay-per-use; Instagram official hashtag search limited to
+                    30 hashtags a week; TikTok and LinkedIn through a data
+                    provider)
+                  </td>
+                  <td>Later, as add-ons</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="src">
+            Sources:
+            <a
+              href="https://developers.google.com/youtube/v3/determine_quota_cost"
+              >YouTube quota costs</a
+            >,
+            <a href="https://data365.co/blog/reddit-api-pricing"
+              >Data365 on Reddit's API</a
+            >,
+            <a href="https://octolens.com/blog/reddit-api-pricing">Octolens</a>,
+            <a
+              href="https://dev.to/danielainsworth/how-i-built-a-bluesky-scraper-using-the-at-protocol-api-and-published-it-on-apify-5g26"
+              >Bluesky API notes</a
+            >. Rules change often, so we re-check each source's terms before
+            launch.
+          </p>
+        </section>
+
+        <section id="data">
+          <div class="head">
+            <span class="eyebrow">Data collection · December 2026</span>
+            <h2>What we collect, and how it helps users later.</h2>
+            <p class="lede">
+              Murmur learns from public posts and from how teams use the inbox.
+              <b>All of it has one job: a more useful inbox.</b> Everything we
+              collect has one job.
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box">
+              <h3>From the web</h3>
+              <ul>
+                <li>
+                  <b>Public posts</b
+                  ><small>text, link, source, author, likes, comments</small>
+                </li>
+                <li>
+                  <b>Engagement</b><small>likes and comments, first 24 h</small>
+                </li>
+                <li>
+                  <b>Scores and labels</b
+                  ><small>six signals, bucket, why</small>
+                </li>
+              </ul>
+              <h3 style="margin-top: 8px">From our users</h3>
+              <ul>
+                <li>
+                  <b>Topics</b><small>keywords, competitors, excludes</small>
+                </li>
+                <li><b>Feedback</b><small>Useful / Not useful</small></li>
+                <li>
+                  <b>Actions</b><small>opened, replied, ignored, outcome</small>
+                </li>
+              </ul>
+            </div>
+            <div
+              class="box on"
+              style="text-align: center; justify-content: center"
+            >
+              <h3 style="font-size: 22px">Murmur</h3>
+              <p>learns per Topic and stores it in seven tables</p>
+              <div class="chips" style="justify-content: center">
+                <code>posts</code><code>scores</code><code>stories</code
+                ><code>themes</code><code>topics</code><code>feedback</code
+                ><code class="g">events · new</code>
+              </div>
+            </div>
+            <div class="box">
+              <h3>How it helps users</h3>
+              <ul>
+                <li>
+                  <span class="tag g">Now</span> <b>Scoring that learns</b> from
+                  feedback
+                </li>
+                <li>
+                  <span class="tag g">Now</span> <b>Weekly insights</b>: themes,
+                  blind spots
+                </li>
+                <li>
+                  <span class="tag">Later</span> <b>Smart start</b> from similar
+                  Topics (faster setup)
+                </li>
+                <li>
+                  <span class="tag">Later</span> <b>Better leads</b>: openings
+                  that work
+                </li>
+                <li>
+                  <span class="tag">Later</span> <b>Trend history</b>: sharper
+                  Rising, Cooling
+                </li>
+                <li>
+                  <span class="tag">Later</span> <b>Benchmarks</b>: you vs.
+                  similar brands
+                </li>
+                <li>
+                  <span class="tag">Later</span> <b>Quieter sources</b>: skip
+                  noise, cut cost
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="box on">
+            <h3>Our promises · rules we keep from day one</h3>
+            <div class="grid c4" style="gap: 8px 18px">
+              <p>✓ Never sold, never shared raw</p>
+              <p>
+                ✓ Shared learning only from totals of 10+ teams, with opt-out
+              </p>
+              <p>✓ Only post text goes to the AI</p>
+              <p>✓ Posts kept 90 days, totals 2 years</p>
+              <p>✓ Users can export or delete anytime</p>
+              <p>✓ Deleted at the source, deleted here</p>
+              <p>✓ Public posts only: no DMs or private profiles</p>
+              <p>✓ No tracking outside Murmur</p>
+            </div>
+          </div>
+          <p class="note">
+            <b>One new table, events,</b> joins the six in the build plan.
+            Before launch: a privacy policy, a consent screen for shared
+            learning, and a GDPR check.
+          </p>
+        </section>
+
+        <section id="stack">
+          <div class="head">
+            <span class="eyebrow">Stack</span>
+            <h2>A small stack and a handful of tables.</h2>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Build</span>
+              <h3>Claude Code · Cursor</h3>
+              <p>
+                Describe a step, the AI writes it, we test it. (Later pitches
+                build with Claude Code on Claude Pro.)
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >Data, logins, jobs</span
+              >
+              <h3>Supabase</h3>
+              <p>
+                Postgres, user accounts and scheduled functions in one place.
+                Encrypted tokens.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">AI</span>
+              <h3>Claude API</h3>
+              <p>
+                A small model (Haiku) for labels, a larger one (Sonnet) for the
+                "why" lines.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Alerts</span>
+              <h3>Email · Slack</h3>
+              <p>
+                Instant for Act now, one digest a day for Review. Resend for
+                email, Slack webhooks.
+              </p>
+            </div>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Table</th>
+                  <th>Holds</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>topics</code></td>
+                  <td>
+                    Name, kind (brand, niche or client hunting), keywords,
+                    exclude words, competitors, alert settings
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>posts</code></td>
+                  <td>
+                    Source, link, text, author, likes and comments over time
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>scores</code></td>
+                  <td>
+                    The six signal scores, total, bucket, why line, suggested
+                    action
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>stories</code></td>
+                  <td>Groups of near-duplicate posts shown as one item</td>
+                </tr>
+                <tr>
+                  <td><code>themes</code></td>
+                  <td>
+                    Grouped themes with weekly counts: niche trends, blind
+                    spots, fix list and pivot signals
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>feedback</code></td>
+                  <td>
+                    Useful / Not useful clicks, used to retune each Topic's
+                    weights
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>events</code></td>
+                  <td>
+                    New (data collection pitch): what users open, reply to,
+                    ignore, and the outcome
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>accounts</code>, <code>scheduled posts</code>,
+                    <code>post results</code>
+                  </td>
+                  <td>
+                    Three new tables for posting (social accuracy pitch).
+                    Warm-up plans live in scheduled posts, audience match in
+                    post results. The complete-system page counts 10 tables in
+                    all.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="part-h">Part 4 · Posting, after the beta</div>
+
+        <section id="post-idea">
+          <div class="head">
+            <span class="eyebrow"
+              >Social accuracy · 1 of 5 · after the beta</span
+            >
+            <h2>Right people, right time, without paying for ads.</h2>
+            <p class="lede">
+              Networks decide who sees unpaid posts.
+              <b>Murmur improves the odds:</b> it picks the time, place and
+              words from what it already hears, then posts through official
+              APIs. The user approves, then Murmur posts, <b>three ways</b>:
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box on">
+              <span class="tag g" style="align-self: flex-start">Direct</span>
+              <p>
+                We set the audience: place, interests, job.
+                <small>Facebook and LinkedIn Pages</small>
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Signals</span>
+              <p>
+                We add what feeds use: location, hashtags, best time.
+                <small>Instagram, TikTok, X, Bluesky, YouTube</small>
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start">Community</span>
+              <p>
+                We find the right group and draft it. The user posts.
+                <small>Reddit</small>
+              </p>
+            </div>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <h3>Five levers</h3>
+              <ol class="steps" style="margin-top: 4px">
+                <li>
+                  <i>01</i>
+                  <div>
+                    <b>Right time</b>
+                    <p>
+                      When your audience posts and replies, per network.
+                      <span class="g">Murmur data</span>
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <i>02</i>
+                  <div>
+                    <b>Right place</b>
+                    <p>
+                      Subreddits, hashtags and threads busy this week.
+                      <span class="g">Murmur data</span>
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <i>03</i>
+                  <div>
+                    <b>Right words</b>
+                    <p>
+                      Rising themes and the questions people keep asking.
+                      <span class="g">Murmur data</span>
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <i>04</i>
+                  <div>
+                    <b>Right audience</b>
+                    <p>
+                      Unpaid targeting on Facebook and LinkedIn Pages.
+                      <span>Network</span>
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <i>05</i>
+                  <div>
+                    <b>Learn from each post</b>
+                    <p>
+                      Reach and replies tune the next best time.
+                      <span>Network</span>
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <div class="grid" style="align-content: start">
+              <div class="box">
+                <h3>What we won't do</h3>
+                <ul>
+                  <li>
+                    <b>No fake reach</b
+                    ><small>bots, bought likes, engagement groups</small>
+                  </li>
+                  <li>
+                    <b>No copy-paste blasts</b
+                    ><small>each network gets its own version</small>
+                  </li>
+                  <li>
+                    <b>Nothing posts without approval</b
+                    ><small>the user signs off on every post</small>
+                  </li>
+                  <li>
+                    <b>No promises of reach</b
+                    ><small>likely best times, not guarantees</small>
+                  </li>
+                </ul>
+              </div>
+              <div class="box">
+                <h3>Where we can post</h3>
+                <div class="grid c2" style="gap: 8px">
+                  <div
+                    class="chip on"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>Facebook Page</b
+                    ><span style="color: var(--muted)">Free, can target</span>
+                  </div>
+                  <div
+                    class="chip on"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>LinkedIn Page</b
+                    ><span style="color: var(--muted)"
+                      >Can target, 300+ followers</span
+                    >
+                  </div>
+                  <div
+                    class="chip on"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>Instagram</b
+                    ><span style="color: var(--muted)">50 posts a day</span>
+                  </div>
+                  <div
+                    class="chip on"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>Bluesky</b><span style="color: var(--muted)">Free</span>
+                  </div>
+                  <div
+                    class="chip"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>X</b
+                    ><span style="color: var(--muted)">$0.015 a post</span>
+                  </div>
+                  <div
+                    class="chip"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>TikTok</b
+                    ><span style="color: var(--muted)"
+                      >Private until audited</span
+                    >
+                  </div>
+                  <div
+                    class="chip"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>YouTube</b
+                    ><span style="color: var(--muted)">~6 uploads a day</span>
+                  </div>
+                  <div
+                    class="chip"
+                    style="
+                      height: auto;
+                      padding: 8px 12px;
+                      flex-direction: column;
+                      align-items: flex-start;
+                      border-radius: 12px;
+                    "
+                  >
+                    <b>Reddit, forums</b
+                    ><span style="color: var(--muted)">User posts it</span>
+                  </div>
+                </div>
+                <p class="src">
+                  <b>Green: ready at launch.</b> Grey: needs an audit, a fee, or
+                  the user.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="src">
+            Sources:
+            <a href="https://www.linkedin.com/help/linkedin/answer/a567091"
+              >LinkedIn</a
+            >,
+            <a
+              href="https://developers.facebook.com/docs/instagram-platform/content-publishing/"
+              >Instagram</a
+            >,
+            <a
+              href="https://developers.tiktok.com/doc/content-sharing-guidelines"
+              >TikTok</a
+            >,
+            <a
+              href="https://developers.google.com/youtube/v3/determine_quota_cost"
+              >YouTube</a
+            >, <a href="https://docs.x.com/x-api/getting-started/pricing">X</a>.
+          </p>
+        </section>
+
+        <section id="post-how">
+          <div class="head">
+            <span class="eyebrow"
+              >Social accuracy · 2 of 5 · how Murmur posts</span
+            >
+            <h2>The user signs in once. Murmur posts for them, on time.</h2>
+          </div>
+          <ol class="steps">
+            <li>
+              <i>1</i>
+              <div>
+                <b>Connect</b>
+                <p>
+                  The user signs in to each network. We keep an encrypted access
+                  token, never a password.
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>2</i>
+              <div>
+                <b>Draft</b>
+                <p>Claude writes a version per network; the user edits it.</p>
+              </div>
+            </li>
+            <li>
+              <i>3</i>
+              <div>
+                <b>Approve</b>
+                <p>Saved to a queue with network, time and audience.</p>
+              </div>
+            </li>
+            <li>
+              <i>4</i>
+              <div>
+                <b>Publish</b>
+                <p>
+                  A job runs every minute and calls each network's API as the
+                  user's Page or account.
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>5</i>
+              <div>
+                <b>Track</b>
+                <p>
+                  Saves the post's ID; pulls likes and replies after 1 h, 1 day,
+                  1 week.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <div class="grid c2">
+            <div
+              class="term"
+              aria-label="What the publisher sends to each network"
+            >
+              <pre><span class="c"># publisher · what it sends at 7:30</span>
+<span class="m">Facebook </span> <span class="k">POST</span> /{page-id}/feed            <span class="c"># text + audience</span>
+<span class="m">Instagram</span> <span class="k">POST</span> /{ig-id}/media → media_publish
+<span class="m">LinkedIn </span> <span class="k">POST</span> /rest/posts                 <span class="c"># + target audience</span>
+<span class="m">X        </span> <span class="k">POST</span> /2/tweets
+<span class="m">Bluesky  </span> <span class="k">call</span> com.atproto.repo.createRecord
+<span class="m">TikTok   </span> <span class="k">POST</span> /v2/post/publish/video/init/
+<span class="m">YouTube  </span> <span class="k">call</span> videos.insert
+<span class="m">Reddit   </span> <span class="c"># no API post: we open the thread, the user posts</span>
+<span class="c">on failure: retry 3×, then ask the user to reconnect</span></pre>
+            </div>
+            <div class="box on">
+              <h3>Cost per month, on top of the core app</h3>
+              <div class="grid c2">
+                <div>
+                  <p class="note">1,000 users</p>
+                  <span class="big"
+                    >$330<small
+                      style="
+                        display: inline;
+                        font-size: 14px;
+                        color: var(--muted);
+                      "
+                    >
+                      / mo</small
+                    ></span
+                  >
+                </div>
+                <div>
+                  <p class="note">10,000 users</p>
+                  <span class="big"
+                    >$3,300<small
+                      style="
+                        display: inline;
+                        font-size: 14px;
+                        color: var(--muted);
+                      "
+                    >
+                      / mo</small
+                    ></span
+                  >
+                </div>
+              </div>
+              <ul>
+                <li>
+                  Posting to Facebook, Instagram, LinkedIn, Bluesky, TikTok
+                  <b class="g">Free</b>
+                </li>
+                <li>AI draft, Claude Sonnet 5.5 <b>$0.008 a post</b></li>
+                <li>X, posting plus three stat checks <b>$0.03 a post</b></li>
+                <li>
+                  YouTube, needs Google's audit at scale <b class="g">Free</b>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="box">
+            <h3>Eight weeks after the beta (original posting plan)</h3>
+            <div class="grid c4">
+              <div>
+                <h4>Weeks 1–2</h4>
+                <p>Connect; apply to Meta, LinkedIn, TikTok</p>
+              </div>
+              <div>
+                <h4>Weeks 3–4</h4>
+                <p>Best-time map, drafts, queue, publisher</p>
+              </div>
+              <div>
+                <h4>Weeks 5–6</h4>
+                <p>Audience targeting, results, retuning</p>
+              </div>
+              <div>
+                <h4>Weeks 7–8</h4>
+                <p>X, YouTube, TikTok; beta with 10 teams</p>
+              </div>
+            </div>
+          </div>
+          <p class="src">
+            <b>Assumes</b> 20 posts a user a month, a quarter on X, ~$20 of
+            media storage per 1,000 users. Three new tables: accounts, scheduled
+            posts, post results. Built with the same Claude Pro plan.
+          </p>
+        </section>
+
+        <section id="post-target">
+          <div class="head">
+            <span class="eyebrow"
+              >Social accuracy · 3 of 5 · right person, right place</span
+            >
+            <h2>How a post finds the right people and place.</h2>
+            <p class="lede">
+              Where a network lets us pick the audience, we set it.
+              <b>Where it doesn't, we send the signals its feed uses.</b>
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start">1 · Who</span>
+              <p>
+                Roles, interests and language of people already talking about
+                the Topic.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >2 · Where</span
+              >
+              <p>A city, region or radius the user picks on a map.</p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start">3 · When</span>
+              <p>The best hour in that area's time zone.</p>
+            </div>
+          </div>
+          <div class="grid c2">
+            <div>
+              <div class="tw">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Network</th>
+                      <th>How the audience is set</th>
+                      <th>Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Facebook Page</td>
+                      <td>Preferred audience: location, age, interests</td>
+                      <td><span class="tag g">Direct</span></td>
+                    </tr>
+                    <tr>
+                      <td>LinkedIn Page</td>
+                      <td>Location, industry, job, seniority, company size</td>
+                      <td><span class="tag g">Direct</span></td>
+                    </tr>
+                    <tr>
+                      <td>Instagram, TikTok</td>
+                      <td>Location tag, local hashtags, language</td>
+                      <td><span class="tag">Signals</span></td>
+                    </tr>
+                    <tr>
+                      <td>X, Bluesky</td>
+                      <td>
+                        Local-time posting, keywords, replies in live threads
+                      </td>
+                      <td><span class="tag">Signals</span></td>
+                    </tr>
+                    <tr>
+                      <td>YouTube</td>
+                      <td>
+                        Title, tags and language matching what the area searches
+                      </td>
+                      <td><span class="tag">Signals</span></td>
+                    </tr>
+                    <tr>
+                      <td>Reddit</td>
+                      <td>The right city or niche community; the user posts</td>
+                      <td><span class="tag">Community</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="grid" style="margin-top: 12px; gap: 8px">
+                <div class="box">
+                  <p>
+                    <b class="g">Direct.</b> The network lets us choose who sees
+                    the post. Murmur sets the audience (place, interests, job)
+                    on the post itself. Facebook and LinkedIn Pages only.
+                  </p>
+                </div>
+                <div class="box">
+                  <p>
+                    <b>Signals.</b> The network won't let us choose. Murmur adds
+                    what its feed uses to pick viewers: location tag, hashtags,
+                    language, local posting time, replies in live threads.
+                    Raises the odds; no guarantee.
+                  </p>
+                </div>
+                <div class="box">
+                  <p>
+                    <b>Community.</b> No targeting and no auto-posting. Murmur
+                    picks the right community and drafts the post; the user
+                    posts it, following that community's rules.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="mock" aria-label="Sample: schedule a post">
+              <div style="display: flex; justify-content: space-between">
+                <h3>Schedule post</h3>
+                <h4>Fieldnote · sample</h4>
+              </div>
+              <q
+                >"Offline mode is here. Plan lessons on the bus, sync when
+                you're back online."</q
+              >
+              <svg
+                class="map"
+                viewBox="0 0 540 118"
+                role="img"
+                aria-label="Map: a 40 km circle around Austin; people inside who match the audience are green"
+              >
+                <defs>
+                  <pattern
+                    id="g"
+                    width="12"
+                    height="12"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <circle cx="1" cy="1" r=".8" fill="#ffffff1c" />
+                  </pattern>
+                </defs>
+                <rect width="540" height="118" fill="url(#g)" />
+                <path
+                  d="M0 88 C100 72 150 100 260 78 S430 42 540 56"
+                  stroke="#ffffff14"
+                  stroke-width="6"
+                  fill="none"
+                />
+                <path
+                  d="M180 0 C200 40 190 84 222 118"
+                  stroke="#ffffff10"
+                  stroke-width="4"
+                  fill="none"
+                />
+                <circle
+                  cx="250"
+                  cy="62"
+                  r="46"
+                  fill="#34b5621a"
+                  stroke="#3fc06c"
+                  stroke-dasharray="4 4"
+                />
+                <g fill="#5d6862" opacity=".7">
+                  <circle cx="40" cy="30" r="2.4" />
+                  <circle cx="72" cy="78" r="2.4" />
+                  <circle cx="96" cy="44" r="2.4" />
+                  <circle cx="120" cy="96" r="2.4" />
+                  <circle cx="138" cy="24" r="2.4" />
+                  <circle cx="160" cy="70" r="2.4" />
+                  <circle cx="58" cy="104" r="2.4" />
+                  <circle cx="186" cy="52" r="2.4" />
+                  <circle cx="20" cy="66" r="2.4" />
+                  <circle cx="330" cy="70" r="2.4" />
+                  <circle cx="352" cy="98" r="2.4" />
+                  <circle cx="376" cy="58" r="2.4" />
+                  <circle cx="404" cy="88" r="2.4" />
+                  <circle cx="430" cy="60" r="2.4" />
+                  <circle cx="452" cy="100" r="2.4" />
+                  <circle cx="476" cy="30" r="2.4" />
+                  <circle cx="500" cy="74" r="2.4" />
+                  <circle cx="522" cy="44" r="2.4" />
+                  <circle cx="318" cy="104" r="2.4" />
+                  <circle cx="110" cy="14" r="2.4" />
+                  <circle cx="200" cy="108" r="2.4" />
+                  <circle cx="460" cy="14" r="2.4" />
+                </g>
+                <g fill="#3fc06c">
+                  <circle cx="222" cy="48" r="3" />
+                  <circle cx="232" cy="84" r="3" />
+                  <circle cx="268" cy="92" r="3" />
+                  <circle cx="282" cy="50" r="3" />
+                  <circle cx="276" cy="74" r="3" />
+                  <circle cx="238" cy="30" r="3" />
+                  <circle cx="262" cy="28" r="3" />
+                  <circle cx="214" cy="70" r="3" />
+                  <circle cx="290" cy="64" r="3" />
+                  <circle cx="248" cy="100" r="3" />
+                </g>
+                <path
+                  d="M250 64 c-7-9-11-14-11-19a11 11 0 0 1 22 0c0 5-4 10-11 19z"
+                  fill="#e3e8e3"
+                />
+                <circle cx="250" cy="45" r="4" fill="#121312" />
+                <rect
+                  x="302"
+                  y="18"
+                  width="112"
+                  height="20"
+                  rx="10"
+                  fill="#151615"
+                  stroke="#ffffff14"
+                />
+                <text
+                  x="310"
+                  y="32"
+                  fill="#c2cbc4"
+                  font-size="11"
+                  font-family="Inter,system-ui"
+                >
+                  Austin, TX · 40 km
+                </text>
+              </svg>
+              <div class="chips">
+                <span class="chip on">Teachers</span
+                ><span class="chip on">Lesson planning</span
+                ><span class="chip">Education</span
+                ><span class="chip">English</span
+                ><span class="chip on">Tue 7:30 AM CT · best time</span>
+              </div>
+              <table>
+                <tbody>
+                  <tr>
+                    <td>Facebook</td>
+                    <td>Preferred audience: teachers, Austin +40 km</td>
+                    <td><span class="tag g">Direct</span></td>
+                  </tr>
+                  <tr>
+                    <td>LinkedIn</td>
+                    <td>Industry: Education · Location: Austin</td>
+                    <td><span class="tag g">Direct</span></td>
+                  </tr>
+                  <tr>
+                    <td>Instagram</td>
+                    <td>
+                      Austin, TX tag · #teachersofinstagram #austinteachers
+                    </td>
+                    <td><span class="tag">Signals</span></td>
+                  </tr>
+                  <tr>
+                    <td>X</td>
+                    <td>7:30 AM CT · reply to 3 open teacher threads</td>
+                    <td><span class="tag">Signals</span></td>
+                  </tr>
+                  <tr>
+                    <td>Reddit</td>
+                    <td>r/Teachers · ready for you to post</td>
+                    <td><span class="tag">Community</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chips" style="justify-content: flex-end">
+                <span class="chip">Edit</span
+                ><span class="chip on">Schedule for Tue 7:30 AM</span>
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            <b>Signals raise the odds; they don't guarantee reach.</b> Facebook
+            targeting needs "Audience optimization" turned on; LinkedIn needs
+            300+ followers. Audiences come from totals, never from individual
+            profiles.
+          </p>
+        </section>
+
+        <section id="post-warmup">
+          <div class="head">
+            <span class="eyebrow"
+              >Social accuracy · 4 of 5 · audience warm-up · growing reach</span
+            >
+            <h2>
+              Feeds learn your audience over weeks, not in one post. Same topic,
+              new posts, steady pace.
+            </h2>
+          </div>
+          <div class="grid c3">
+            <div class="box on">
+              <h3>
+                <span class="g">✓</span> Right: stay on one topic for weeks
+              </h3>
+              <p>
+                Feeds learn from who engages. A clear niche helps Instagram
+                match posts to people. Murmur plans posts around one subject.
+              </p>
+            </div>
+            <div class="box">
+              <h3><span class="r">✕</span> Wrong: the same content again</h3>
+              <p>
+                Meta now cuts reach for duplicate posts. Same topic, never the
+                same post. Murmur flags copies.
+              </p>
+            </div>
+            <div class="box">
+              <h3>
+                <span style="color: var(--amber)">~</span> Observation: the
+                "warm-up"
+              </h3>
+              <p>
+                No network documents one. What's real: steady, human pace avoids
+                spam flags. A steady pace: 3 posts a week, rising to 5. No
+                bursts.
+              </p>
+            </div>
+          </div>
+          <div class="mock">
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                align-items: center;
+              "
+            >
+              <h3>Audience warm-up</h3>
+              <span class="chip">Instagram · @fieldnote</span
+              ><span class="chip">Teachers · Austin +40 km</span
+              ><span class="chip on">Week 3 of 8</span>
+            </div>
+            <div class="grid c3">
+              <div class="box">
+                <h3><span class="tag g">1</span> Audience match</h3>
+                <span class="big">41%</span>
+                <p class="note">
+                  +29 pts since week 1 (12% week 1, 24% week 2, 41% week 3;
+                  target 60% by week 8)
+                </p>
+                <svg
+                  viewBox="0 0 400 150"
+                  role="img"
+                  aria-label="Audience match: week 1 12%, week 2 24%, week 3 41%; target 60% by week 8"
+                >
+                  <line
+                    x1="0"
+                    y1="46"
+                    x2="400"
+                    y2="46"
+                    stroke="#3fc06c"
+                    stroke-dasharray="5 5"
+                    opacity=".6"
+                  />
+                  <text
+                    x="400"
+                    y="38"
+                    text-anchor="end"
+                    fill="#8b968f"
+                    font-size="12"
+                    font-family="Inter,system-ui"
+                  >
+                    target 60%
+                  </text>
+                  <line x1="0" y1="130" x2="400" y2="130" stroke="#ffffff1a" />
+                  <path
+                    d="M20 113 L68 97 L116 74 L116 130 L20 130Z"
+                    fill="#34b5621f"
+                  />
+                  <polyline
+                    points="20,113 68,97 116,74"
+                    fill="none"
+                    stroke="#3fc06c"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline
+                    points="116,74 356,46"
+                    fill="none"
+                    stroke="#3fc06c"
+                    stroke-width="2"
+                    stroke-dasharray="2 6"
+                    stroke-linecap="round"
+                    opacity=".6"
+                  />
+                  <g fill="#3fc06c">
+                    <circle cx="20" cy="113" r="4.5" />
+                    <circle cx="68" cy="97" r="4.5" />
+                    <circle cx="116" cy="74" r="5.5" />
+                  </g>
+                  <g
+                    fill="#5d6862"
+                    font-size="11.5"
+                    font-family="JetBrains Mono,monospace"
+                    text-anchor="middle"
+                  >
+                    <text x="20" y="146">W1</text>
+                    <text x="68" y="146">W2</text>
+                    <text x="116" y="146">W3</text>
+                    <text x="164" y="146">W4</text>
+                    <text x="212" y="146">W5</text>
+                    <text x="260" y="146">W6</text>
+                    <text x="308" y="146">W7</text>
+                    <text x="356" y="146">W8</text>
+                  </g>
+                </svg>
+                <p class="note">
+                  Share of people engaging who fit the target audience
+                </p>
+              </div>
+              <div class="box">
+                <h3>
+                  <span class="tag g">2</span> Content plan · 3 pillars, one
+                  topic
+                </h3>
+                <div
+                  class="cal"
+                  aria-label="Four-week plan: filled = posted, outlined = planned"
+                >
+                  <span></span><span>M</span><span>T</span><span>W</span
+                  ><span>T</span><span>F</span><span>S</span><span>S</span
+                  ><span>W1</span><i></i><i class="a"></i><i></i
+                  ><i class="b"></i><i></i><i class="c"></i><i></i
+                  ><span>W2</span><i></i><i class="b"></i><i></i
+                  ><i class="a"></i><i></i><i class="c"></i><i></i
+                  ><span>W3</span><i class="a"></i><i class="c"></i><i></i
+                  ><i class="f b"></i><i></i><i class="f a"></i><i></i
+                  ><span>W4</span><i class="f c"></i><i class="f a"></i><i></i
+                  ><i class="f b"></i><i class="f a"></i><i class="f c"></i
+                  ><i></i>
+                </div>
+                <div class="chips">
+                  <span class="chip">Offline mode</span
+                  ><span class="chip">Lesson tips</span
+                  ><span class="chip">Teacher stories</span>
+                </div>
+                <p class="note">Pace: 3 a week, rising to 5 by week 4.</p>
+              </div>
+              <div class="box">
+                <h3>Next post · Thu 7:30 AM CT</h3>
+                <p>"3 ways to plan a week of lessons with no Wi-Fi."</p>
+                <ul>
+                  <li>On topic: Lesson tips</li>
+                  <li>Inside this week's pace (3 of 4)</li>
+                  <li class="r">
+                    <span class="tag a">4</span> 82% like your Mar 4 post:
+                    rewrite
+                  </li>
+                </ul>
+                <div class="chips">
+                  <span class="chip">Rewrite</span
+                  ><span class="chip on">Approve</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <p>
+                <b class="g">1 · Same topic, new posts.</b> Pillars keep the
+                subject steady; every post is new.
+              </p>
+            </div>
+            <div class="box">
+              <p>
+                <b class="g">2 · Steady pace.</b> Start slow, ramp up, no
+                bursts.
+              </p>
+            </div>
+            <div class="box">
+              <p>
+                <b class="g">3 · Measure who engages.</b> From Instagram and
+                LinkedIn audience data.
+              </p>
+            </div>
+            <div class="box">
+              <p>
+                <b class="g">4 · Originality guard.</b> Flags near-copies before
+                they cost reach.
+              </p>
+            </div>
+          </div>
+          <p class="src">
+            <b>Naming:</b> tools like Sprout and Hootsuite use "organic
+            targeting" for the audience settings on Facebook and LinkedIn Pages.
+            This is audience training. No new tables: plans live in scheduled
+            posts, audience match in post results. Sources:
+            <a
+              href="https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/"
+              >Meta on original content</a
+            >,
+            <a href="https://buffer.com/resources/instagram-algorithms/"
+              >Buffer on Instagram</a
+            >. All figures in the sample screen are invented.
+          </p>
+        </section>
+
+        <section id="post-checks">
+          <div class="head">
+            <span class="eyebrow">Social accuracy · 5 of 5 · blue checks</span>
+            <h2>A blue check proves who you are, not who sees you.</h2>
+            <p class="lede">
+              A blue check is a network's badge that an account is real.
+              <b
+                >It helps reach through trust, and on X through a reply
+                boost.</b
+              >
+              A verified badge builds trust: free on LinkedIn; X Premium, $8 a
+              month, lifts replies.
+            </p>
+          </div>
+          <div class="grid c2">
+            <div class="box on">
+              <h3>What it does</h3>
+              <ul>
+                <li>
+                  People trust, click and reply more, and that engagement trains
+                  the feed (warm-up)
+                </li>
+                <li>On X, Premium replies rank higher in threads</li>
+                <li>Stops impersonators taking your audience</li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>What it doesn't</h3>
+              <ul>
+                <li>Choose the audience: no network targets by badge</li>
+                <li>Guarantee reach on Meta, TikTok or YouTube</li>
+                <li>Fix off-topic or copied posts</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Network</th>
+                  <th>How to get it</th>
+                  <th>Price</th>
+                  <th>Effect</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>X</td>
+                  <td>Premium, or Business for a gold check</td>
+                  <td>$8 / mo</td>
+                  <td>Reply boost (2 of 3)</td>
+                  <td>
+                    Business is $200 a month. X doesn't publish the boost size
+                  </td>
+                </tr>
+                <tr>
+                  <td>Meta · FB, IG</td>
+                  <td>Meta Verified for business</td>
+                  <td>~$15 / mo</td>
+                  <td>Protection (1 of 3)</td>
+                  <td>Price varies by region. No confirmed reach boost</td>
+                </tr>
+                <tr>
+                  <td>LinkedIn</td>
+                  <td>Members: free ID check. Pages: Premium Company Page</td>
+                  <td>Free for members</td>
+                  <td>Engagement (2 of 3)</td>
+                  <td>Verified members get 50% more post engagement</td>
+                </tr>
+                <tr>
+                  <td>TikTok</td>
+                  <td>Apply in the app: active, authentic, notable</td>
+                  <td>Free, by approval</td>
+                  <td>Trust (1 of 3)</td>
+                  <td>Can't be bought; followers don't count</td>
+                </tr>
+                <tr>
+                  <td>YouTube</td>
+                  <td>Request at 100,000 subscribers</td>
+                  <td>Free, at 100k</td>
+                  <td>Trust (1 of 3)</td>
+                  <td>Badge proves identity only</td>
+                </tr>
+                <tr>
+                  <td>Bluesky</td>
+                  <td>Your website as your handle, e.g. @fieldnote.com</td>
+                  <td>Free, anyone</td>
+                  <td>Trust (1 of 3)</td>
+                  <td>Blue checks go to notable accounts</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="box on">
+            <h3>Murmur's part</h3>
+            <div class="grid c3">
+              <p>
+                <b class="g">01</b> <b>Shows each account's badge status</b> and
+                the free steps first.
+              </p>
+              <p>
+                <b class="g">02</b> <b>Suggests X Premium only if X</b> is where
+                the user's audience talks.
+              </p>
+              <p>
+                <b class="g">03</b> <b>Sends live-thread replies</b> from the
+                verified account, where the boost counts.
+              </p>
+            </div>
+          </div>
+          <p class="src">
+            <b>Starter set: $0–8 a month.</b> Free checks first (LinkedIn,
+            Bluesky handle), X Premium if X matters, Meta Verified only against
+            impersonation. Sources:
+            <a href="https://help.x.com/en/using-x/x-premium">X Premium</a>,
+            <a
+              href="https://techcrunch.com/2025/10/07/x-splits-verified-organizations-into-premium-business-and-premium-organizations"
+              >X business tiers</a
+            >,
+            <a href="https://about.meta.com/technologies/meta-verified"
+              >Meta Verified</a
+            >,
+            <a href="https://news.linkedin.com/2025/Verified_on_LinkedIn"
+              >LinkedIn</a
+            >,
+            <a href="https://support.google.com/youtube/answer/3046484"
+              >YouTube</a
+            >,
+            <a href="https://bsky.social/about/blog/04-21-2025-verification"
+              >Bluesky</a
+            >.
+          </p>
+        </section>
+
+        <div class="part-h">Part 5 · Plan and money</div>
+
+        <section id="system">
+          <div class="head">
+            <span class="eyebrow">The complete system · one page</span>
+            <h2>Listen first, then post. One builder, sixteen weeks.</h2>
+            <p class="lede">
+              <b>Built with</b> Claude Code · <b>Runs on</b> Supabase and the
+              Claude API · <b>Tables</b> 10.
+            </p>
+          </div>
+          <div class="grid c5">
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >01 · Sources</span
+              >
+              <h3>Public posts</h3>
+              <p>
+                HN, news, YouTube, Bluesky, Reddit. Add-ons: X, TikTok,
+                Instagram, LinkedIn.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >02 · Collect</span
+              >
+              <h3>Every 3 hours</h3>
+              <p>Drop repeats, group near-duplicates into stories.</p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >03 · Score</span
+              >
+              <h3>Rules, then AI</h3>
+              <p>Six signals; Haiku labels, Sonnet writes the "why".</p>
+            </div>
+            <div class="box">
+              <span class="tag g" style="align-self: flex-start"
+                >04 · Deliver</span
+              >
+              <h3>Ranked inbox</h3>
+              <p>
+                Act now, Review, FYI. Email and Slack alerts, weekly insights.
+              </p>
+            </div>
+            <div class="box on">
+              <span class="tag g" style="align-self: flex-start"
+                >05 · Post</span
+              >
+              <h3>Post and learn</h3>
+              <p>
+                Best time, drafts, approval, publish through official APIs.
+                Results feed back in.
+              </p>
+            </div>
+          </div>
+          <div class="grid c4">
+            <p class="note">
+              <b>Learning loop:</b> Useful clicks and post results retune each
+              Topic.
+            </p>
+            <p class="note"><b>Database:</b> Supabase, encrypted tokens.</p>
+            <p class="note"><b>Alerts:</b> Resend, Slack.</p>
+            <p class="note"><b>Rules:</b> public posts only, never sold.</p>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <h3>Weeks 1–8 · Listen</h3>
+              <p>
+                Topics, collectors, scoring, inbox, alerts, insights. Week 1:
+                apply to Reddit, Meta, LinkedIn, TikTok, YouTube. Week 8: beta
+                with 5–10 teams.
+              </p>
+            </div>
+            <div class="box">
+              <h3>Weeks 9–16 · Post</h3>
+              <p>
+                Connect accounts, drafts, publisher, audience targeting,
+                warm-up, badges. Week 16: beta with 10 teams.
+              </p>
+            </div>
+          </div>
+          <p class="note">
+            <b>Then: scale.</b> Add-on networks, benchmarks, smarter starts.
+          </p>
+          <div class="grid c4">
+            <div class="box">
+              <p class="note">While building</p>
+              <span class="big w"
+                >$20<small style="font-size: 13px; color: var(--muted)">
+                  / mo</small
+                ></span
+              >
+              <p class="note">Claude Pro</p>
+            </div>
+            <div class="box">
+              <p class="note">Beta</p>
+              <span class="big w"
+                >$45<small style="font-size: 13px; color: var(--muted)">
+                  / mo</small
+                ></span
+              >
+              <p class="note">+ Supabase Pro</p>
+            </div>
+            <div class="box">
+              <p class="note">1,000 users</p>
+              <span class="big w"
+                >≈ $880<small style="font-size: 13px; color: var(--muted)">
+                  / mo</small
+                ></span
+              >
+              <p class="note">$550 listening + $330 posting</p>
+            </div>
+            <div class="box">
+              <p class="note">10,000 users</p>
+              <span class="big w"
+                >≈ $8,300<small style="font-size: 13px; color: var(--muted)">
+                  / mo</small
+                ></span
+              >
+              <p class="note">$5,000 listening + $3,300 posting</p>
+            </div>
+          </div>
+          <p class="note">
+            <b>Biggest risk is waiting on approvals,</b> so every application
+            goes in during week 1 and the app launches on sources that need
+            none. Costs assume AI through the Batch API and "why" lines on Act
+            now posts only; add-on networks are extra.
+          </p>
+        </section>
+
+        <section id="plan">
+          <div class="head">
+            <span class="eyebrow">Delivery plan · build plan</span>
+            <h2>Sixteen weeks. One builder, using Claude Code.</h2>
+            <div class="chips">
+              <span class="chip on">Claude Code builds it</span
+              ><span class="chip">Supabase: data and logins</span
+              ><span class="chip">Claude API: AI</span
+              ><span class="chip">Email and Slack: alerts</span>
+            </div>
+          </div>
+          <div class="tw">
+            <div
+              class="gantt"
+              style="
+                grid-template-columns: 150px repeat(16, minmax(34px, 1fr));
+                min-width: 760px;
+              "
+              aria-label="Sixteen-week plan"
+            >
+              <span></span><span class="wk m">W1</span><span class="wk">2</span
+              ><span class="wk">3</span><span class="wk">4</span
+              ><span class="wk">5</span><span class="wk">6</span
+              ><span class="wk">7</span><span class="wk m">8</span
+              ><span class="wk">9</span><span class="wk">10</span
+              ><span class="wk">11</span><span class="wk">12</span
+              ><span class="wk">13</span><span class="wk">14</span
+              ><span class="wk">15</span><span class="wk m">16</span>
+              <span class="lab">Foundation<span>W1–2</span></span>
+              <div class="gb a" style="grid-column: 2/4">Posts flow in</div>
+              <span class="lab">Scoring<span>W3–4</span></span>
+              <div class="gb a" style="grid-column: 4/6">Ranked inbox</div>
+              <span class="lab">Alerts<span>W5–6</span></span>
+              <div class="gb a" style="grid-column: 6/8">
+                Email, Slack, trends
+              </div>
+              <span class="lab">Beta<span>W7–8</span></span>
+              <div class="gb a" style="grid-column: 8/10">5–10 teams</div>
+              <span class="lab">Posting<span>W9–12</span></span>
+              <div class="gb b" style="grid-column: 10/14">
+                Connect accounts, drafts, scheduler
+              </div>
+              <span class="lab">Reach<span>W13–16</span></span>
+              <div class="gb b" style="grid-column: 14/18">
+                Targeting, warm-up, beta 2
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            <b>Week 1:</b> apply to Reddit, Meta, LinkedIn and TikTok.
+            <b>Week 8:</b> listening is live. <b>Week 16:</b> posting is live.
+            Next step: start the build and send every access request in week 1.
+          </p>
+          <h3>
+            The first eight weeks as four sprints, each with a clear finish line
+          </h3>
+          <div class="grid c4">
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >Weeks 1–2 · Foundation</span
+              >
+              <h3>Posts flowing in</h3>
+              <ul>
+                <li>Topics page</li>
+                <li>HN and RSS collectors</li>
+                <li>Dedupe by link</li>
+                <li>Apply for Reddit access</li>
+              </ul>
+              <p class="g">
+                <b>Done when</b> new posts show up within 3 hours.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >Weeks 3–4 · Scoring</span
+              >
+              <h3>The ranked inbox</h3>
+              <ul>
+                <li>Six-signal score</li>
+                <li>AI intent and sentiment</li>
+                <li>Asking-for-help intent</li>
+                <li>Inbox with three buckets</li>
+                <li>Why line and next step</li>
+              </ul>
+              <p class="g">
+                <b>Done when</b> 7 of the top 10 look right on 3 test Topics.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >Weeks 5–6 · Alerts</span
+              >
+              <h3>Tell people in time</h3>
+              <ul>
+                <li>Email and Slack alerts</li>
+                <li>Daily digest</li>
+                <li>Niche trends: rising, hot, cooling</li>
+                <li>YouTube and Bluesky</li>
+              </ul>
+              <p class="g">
+                <b>Done when</b> an Act now alert lands within one collection
+                cycle.
+              </p>
+            </div>
+            <div class="box">
+              <span class="tag" style="align-self: flex-start"
+                >Weeks 7–8 · Beta</span
+              >
+              <h3>Real users, real tuning</h3>
+              <ul>
+                <li>5–10 beta teams</li>
+                <li>Useful / Not useful buttons</li>
+                <li>Weights tuned per Topic</li>
+                <li>Weekly insights report</li>
+                <li>Reddit, if approved</li>
+              </ul>
+              <p class="g">
+                <b>Done when</b> beta teams open the inbox weekly without a
+                nudge.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="prompts">
+          <div class="head">
+            <span class="eyebrow">The build, as prompts for Claude Code</span>
+            <h2>One step at a time, tested before the next.</h2>
+            <p class="lede">
+              When something breaks, paste the full error back.
+            </p>
+          </div>
+          <ol class="steps">
+            <li>
+              <i>1</i>
+              <div>
+                <p>
+                  "Build a Topics page: name, keywords, exclude words,
+                  competitors. Save to Supabase."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>2</i>
+              <div>
+                <p>
+                  "Every 3 hours, search Hacker News and Google News RSS for
+                  each Topic and save new posts, skipping any link we already
+                  have."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>3</i>
+              <div>
+                <p>
+                  "Score each post 0–100 from relevance, reach, speed, intent,
+                  sentiment and source, using the weights in a config file."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>4</i>
+              <div>
+                <p>
+                  "For posts that pass relevance, ask the Claude API in batches
+                  for intent, sentiment, a one-line why, and a next step."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>5</i>
+              <div>
+                <p>
+                  "Make an inbox with Act now (75+), Review (50–74) and FYI
+                  tabs, and Useful / Not useful buttons on each post."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>6</i>
+              <div>
+                <p>
+                  "Send an email or Slack message for each new Act now post, and
+                  one daily digest of Review posts."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>7</i>
+              <div>
+                <p>
+                  "For niche Topics, group posts into themes and label each
+                  Rising, Hot or Cooling against its 4-week average."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>8</i>
+              <div>
+                <p>
+                  "Each week, group a brand's posts into themes, flag ones
+                  missing from our support tags, and write three suggested
+                  moves."
+                </p>
+              </div>
+            </li>
+            <li>
+              <i>9</i>
+              <div>
+                <p>
+                  "For client-hunting Topics, flag fresh posts asking for help
+                  or hiring, with few replies, and draft a helpful opening
+                  line."
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="estimate">
+          <div class="head">
+            <span class="eyebrow">Build estimate · December 2026</span>
+            <h2>About 40 days on the $20 plan, not 16 weeks.</h2>
+            <p class="lede">
+              One full-time builder on <b>Claude Pro</b>, building the whole
+              system from the pitches: listening and posting.
+              <b>Listening is live around day 20.</b> Posting follows around day
+              40, on each network that has approved us by then.
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box">
+              <span class="big">~860</span>
+              <p>Claude Code build steps (prompts), fixes included</p>
+            </div>
+            <div class="box">
+              <span class="big">~430M</span>
+              <p>
+                tokens processed. Most are cached re-reads; about 7M are code
+                Claude writes
+              </p>
+            </div>
+            <div class="box">
+              <span class="big">~40</span>
+              <p>days end to end, if Pro gives about 180 build steps a week</p>
+            </div>
+          </div>
+          <p class="note">
+            These are estimates. Anthropic doesn't publish Pro limits in tokens,
+            so the plan is checked against real usage on day 7.
+          </p>
+
+          <h3>What sets the pace: the plan's limits, not typing speed</h3>
+          <div class="grid c2">
+            <ol class="steps">
+              <li>
+                <i>1</i>
+                <div>
+                  <b>5-hour window</b>
+                  <p>
+                    Usage resets 5 hours after the first message. Two windows a
+                    day are one full working day.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <i>2</i>
+                <div>
+                  <b>Weekly cap: the real limit</b>
+                  <p>
+                    Chat and Claude Code share it. When it runs out, building
+                    stops until the reset.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <i>3</i>
+                <div>
+                  <b>Network approvals</b>
+                  <p>
+                    Reddit, Meta, LinkedIn and TikTok review apps on their own
+                    schedules. Tokens can't speed that up.
+                  </p>
+                </div>
+              </li>
+            </ol>
+            <div class="box on">
+              <h4>What this estimate assumes</h4>
+              <ul>
+                <li>One build step ≈ 10 model calls</li>
+                <li>Context per call ≈ 50k tokens</li>
+                <li>Tokens per step ≈ 500k</li>
+                <li>Steps per 5-hour window ≈ 25</li>
+                <li>Steps per week, weekly cap ≈ 180</li>
+                <li>Model: Sonnet, not Opus</li>
+              </ul>
+              <p class="note">
+                Opus uses the cap several times faster. Use it only when Sonnet
+                gets stuck.
+              </p>
+            </div>
+          </div>
+
+          <h3>The work: about 860 build steps. Posting is 40% of them.</h3>
+          <div class="grid c2">
+            <table id="tL">
+              <tr>
+                <th>Listening</th>
+                <th class="r">Steps</th>
+              </tr>
+              <tr>
+                <td>Setup: Supabase, logins, 7 tables, Kit shell</td>
+                <td class="r" data-p>40</td>
+              </tr>
+              <tr>
+                <td>Topics page</td>
+                <td class="r" data-p>20</td>
+              </tr>
+              <tr>
+                <td>HN and news collectors, dedupe, 3-hour job</td>
+                <td class="r" data-p>40</td>
+              </tr>
+              <tr>
+                <td>Stories: group near-duplicates</td>
+                <td class="r" data-p>25</td>
+              </tr>
+              <tr>
+                <td>Six-signal rules score</td>
+                <td class="r" data-p>30</td>
+              </tr>
+              <tr>
+                <td>AI labels (Haiku) and "why" lines (Sonnet)</td>
+                <td class="r" data-p>35</td>
+              </tr>
+              <tr>
+                <td>Inbox: buckets, detail, Useful buttons</td>
+                <td class="r" data-p>45</td>
+              </tr>
+              <tr>
+                <td>Email and Slack alerts, daily digest</td>
+                <td class="r" data-p>25</td>
+              </tr>
+              <tr>
+                <td>Trends, themes, weekly insights</td>
+                <td class="r" data-p>45</td>
+              </tr>
+              <tr>
+                <td>YouTube and Bluesky collectors</td>
+                <td class="r" data-p>30</td>
+              </tr>
+              <tr>
+                <td>Reddit collector, if approved</td>
+                <td class="r" data-p>15</td>
+              </tr>
+              <tr>
+                <td>Client-hunting leads and openings</td>
+                <td class="r" data-p>20</td>
+              </tr>
+              <tr>
+                <td>Retune weights from feedback</td>
+                <td class="r" data-p>20</td>
+              </tr>
+              <tr>
+                <td>Privacy: export, delete, consent, events</td>
+                <td class="r" data-p>25</td>
+              </tr>
+              <tr>
+                <td>Deploy, bug fixes, beta support</td>
+                <td class="r" data-p>90</td>
+              </tr>
+              <tr class="tot">
+                <td>Listening total</td>
+                <td class="r" data-sum>505</td>
+              </tr>
+            </table>
+            <table id="tP">
+              <tr>
+                <th>Posting</th>
+                <th class="r">Steps</th>
+              </tr>
+              <tr>
+                <td>Connect 7 networks, encrypted tokens</td>
+                <td class="r" data-p>90</td>
+              </tr>
+              <tr>
+                <td>Drafts per network, editor</td>
+                <td class="r" data-p>30</td>
+              </tr>
+              <tr>
+                <td>Queue, publisher job, retries</td>
+                <td class="r" data-p>45</td>
+              </tr>
+              <tr>
+                <td>Best-time map</td>
+                <td class="r" data-p>25</td>
+              </tr>
+              <tr>
+                <td>Audience targeting: map, Facebook, LinkedIn</td>
+                <td class="r" data-p>40</td>
+              </tr>
+              <tr>
+                <td>Results at 1 h, 1 day, 1 week</td>
+                <td class="r" data-p>30</td>
+              </tr>
+              <tr>
+                <td>Warm-up plan, originality guard</td>
+                <td class="r" data-p>35</td>
+              </tr>
+              <tr>
+                <td>Badge status page</td>
+                <td class="r" data-p>10</td>
+              </tr>
+              <tr>
+                <td>Bug fixes, beta 2 support</td>
+                <td class="r" data-p>50</td>
+              </tr>
+              <tr class="tot">
+                <td>Posting total</td>
+                <td class="r" data-sum>355</td>
+              </tr>
+            </table>
+          </div>
+          <p class="note">
+            A step is one request to Claude Code, such as "build the Topics
+            page", plus the tests and fixes that follow. The size of each step
+            comes from the build prompts above.
+          </p>
+
+          <h3>Tokens: about 430 million. Most are re-reads.</h3>
+          <p class="note">
+            On each call, Claude Code re-reads the code and the chat so far.
+            Those re-reads are cached and cheap. The code Claude writes is the
+            smallest share.
+          </p>
+          <div
+            class="stack"
+            role="img"
+            aria-label="430 million tokens: 397 million cached re-reads, 26 million new input, 7 million output"
+          >
+            <i style="flex: 397; background: #ffffff0d; color: var(--text2)"
+              >Cached re-reads · 397M</i
+            ><i style="flex: 26; background: #34b56266" title="New input, 26M"
+              >26M</i
+            ><i
+              style="flex: 7; background: var(--green)"
+              title="Output, 7M"
+            ></i>
+          </div>
+          <div class="grid c2">
+            <table>
+              <tr>
+                <th>Tokens</th>
+                <th class="r">Listening</th>
+                <th class="r">Posting</th>
+                <th class="r">Total</th>
+              </tr>
+              <tr>
+                <td>Cached re-reads</td>
+                <td class="r">233M</td>
+                <td class="r">164M</td>
+                <td class="r">397M</td>
+              </tr>
+              <tr>
+                <td>New input: prompts, files, errors</td>
+                <td class="r">15M</td>
+                <td class="r">11M</td>
+                <td class="r">26M</td>
+              </tr>
+              <tr>
+                <td>Output: code and answers</td>
+                <td class="r">4M</td>
+                <td class="r">3M</td>
+                <td class="r">7M</td>
+              </tr>
+              <tr class="tot">
+                <td>Processed</td>
+                <td class="r">253M</td>
+                <td class="r">178M</td>
+                <td class="r">430M</td>
+              </tr>
+            </table>
+            <div class="box on">
+              <h4>What it would cost elsewhere</h4>
+              <ul>
+                <li>Same work on the API, Sonnet rates <b>≈ $320</b></li>
+                <li>Claude Pro for 2 months <b class="g">$40</b></li>
+                <li>Per week of building <b>≈ 90M tokens</b></li>
+              </ul>
+              <p class="note">
+                The $20 plan is cheaper than the API but slower. Spending less
+                means waiting for resets.
+              </p>
+            </div>
+          </div>
+
+          <h3>Days: six weeks. Listening ships at the halfway point.</h3>
+          <div class="tw">
+            <div
+              class="gantt"
+              style="
+                grid-template-columns: 150px repeat(6, minmax(90px, 1fr));
+                min-width: 720px;
+              "
+            >
+              <span></span><span class="wk">W1 · d1</span
+              ><span class="wk">W2 · d8</span><span class="wk">W3 · d15</span
+              ><span class="wk">W4 · d22</span><span class="wk">W5 · d29</span
+              ><span class="wk">W6 · d36</span>
+              <span class="lab">Listening<span>d1–20 · 505 steps</span></span>
+              <div class="gb a" style="grid-column: 2/5">
+                Collectors, scoring, inbox, alerts, insights
+              </div>
+              <span class="lab">Beta 1<span>d18–27</span></span>
+              <div class="gb a" style="grid-column: 4/6">
+                5–10 teams, retune weights
+              </div>
+              <span class="lab">Posting<span>d21–34 · 355 steps</span></span>
+              <div class="gb b" style="grid-column: 5/7">
+                Connect, drafts, publisher, targeting
+              </div>
+              <span class="lab">Beta 2<span>d35–40</span></span>
+              <div class="gb b" style="grid-column: 7/8">10 teams</div>
+              <span class="lab">Approvals<span>apply day 1</span></span>
+              <div class="gb w" style="grid-column: 2/8">
+                Reddit 2–4 weeks · Meta, LinkedIn, TikTok reviews · outside our
+                control
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            <b>Day 20:</b> listening is live. <b>Day 40:</b> posting is live on
+            approved networks. Assumes about 10 hours a day, 6 days a week, as
+            two 5-hour windows. Bluesky, X and YouTube posting need no review to
+            start; Facebook, Instagram, LinkedIn and TikTok go live as their
+            reviews come back.
+          </p>
+
+          <h3>If the limits differ: measure on day 7, then re-plan</h3>
+          <p class="note">
+            Run <b>npx ccusage</b> after week 1 to see how many steps a week Pro
+            really allows. The finish date moves with that one number.
+          </p>
+          <div class="grid c2">
+            <table>
+              <tr>
+                <th>Steps a week</th>
+                <th class="r">Listening live</th>
+                <th class="r">All live</th>
+              </tr>
+              <tr>
+                <td>120 · tighter cap</td>
+                <td class="r">day 29</td>
+                <td class="r">day 57</td>
+              </tr>
+              <tr class="tot">
+                <td>180 · this plan</td>
+                <td class="r">day 20</td>
+                <td class="r">day 40</td>
+              </tr>
+              <tr>
+                <td>270 · looser cap</td>
+                <td class="r">day 13</td>
+                <td class="r">day 29</td>
+              </tr>
+            </table>
+            <div class="box">
+              <h4>Ways to stay on the $20 plan</h4>
+              <ul>
+                <li>
+                  Ship listening first; posting can wait <b>saves 20 days</b>
+                </li>
+                <li>Sonnet by default; Opus only when stuck</li>
+                <li>New session for each feature, to keep context small</li>
+                <li>Test by hand while the window resets</li>
+              </ul>
+            </div>
+          </div>
+          <p class="note">
+            Days = build steps ÷ steps a week × 7, plus a week of beta.
+            Approvals can still delay posting on Meta, LinkedIn and TikTok.
+          </p>
+        </section>
+
+        <section id="cost">
+          <div class="head">
+            <span class="eyebrow">What it costs</span>
+            <h2>$20 a month to build. Under $1 a user to run.</h2>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <p class="note">Build</p>
+              <span class="big w">$20</span>
+              <p class="note">Claude Pro</p>
+            </div>
+            <div class="box">
+              <p class="note">Beta</p>
+              <span class="big w">$45</span>
+              <p class="note">+ Supabase</p>
+            </div>
+            <div class="box on">
+              <p class="note">1,000 users</p>
+              <span class="big">$870</span>
+              <p class="note">$0.87 a user</p>
+            </div>
+            <div class="box on">
+              <p class="note">10,000 users</p>
+              <span class="big">$8,300</span>
+              <p class="note">$0.83 a user</p>
+            </div>
+          </div>
+          <table>
+            <tr>
+              <th>Each part, per month</th>
+              <th class="r">1,000 users</th>
+              <th class="r">10,000 users</th>
+            </tr>
+            <tr>
+              <td>AI labels and "why" lines</td>
+              <td class="r">$300</td>
+              <td class="r">$2,970</td>
+            </tr>
+            <tr>
+              <td>Posting: AI drafts, X posts</td>
+              <td class="r">$330</td>
+              <td class="r">$3,300</td>
+            </tr>
+            <tr>
+              <td>Reddit data</td>
+              <td class="r">$115</td>
+              <td class="r">$1,150</td>
+            </tr>
+            <tr>
+              <td>Database (Supabase)</td>
+              <td class="r">$80</td>
+              <td class="r">$450</td>
+            </tr>
+            <tr>
+              <td>Email alerts</td>
+              <td class="r">$20</td>
+              <td class="r">$350</td>
+            </tr>
+            <tr>
+              <td>Build tools (Claude Pro)</td>
+              <td class="r">$20</td>
+              <td class="r">$20</td>
+            </tr>
+            <tr>
+              <td>HN, news, YouTube, Bluesky, Slack</td>
+              <td class="r g">Free</td>
+              <td class="r g">Free</td>
+            </tr>
+            <tr class="tot">
+              <td>Total</td>
+              <td class="r">≈ $870</td>
+              <td class="r">≈ $8,300</td>
+            </tr>
+          </table>
+          <p class="note">
+            X, TikTok, Instagram and LinkedIn listening are <b>paid add-ons</b>,
+            priced per Topic.
+          </p>
+        </section>
+
+        <section id="prices">
+          <div class="head">
+            <span class="eyebrow">Price table · December 2026</span>
+            <h2>What's free, and what we pay for.</h2>
+            <p class="lede">
+              Free plans cover the whole build.
+              <b>X, TikTok, Instagram and LinkedIn add a cost per post.</b>
+            </p>
+          </div>
+          <div class="grid c3">
+            <div class="box on">
+              <h3>Free <span class="note">limit</span></h3>
+              <ul>
+                <li>Hacker News · Search API <b class="g">10k / hour</b></li>
+                <li>
+                  Google News, RSS · Headlines and blogs
+                  <b class="g">No limit</b>
+                </li>
+                <li>
+                  YouTube · more is free, after a Google audit
+                  <b class="g">100 searches / day</b>
+                </li>
+                <li>
+                  Bluesky · needs an app password <b class="g">No limit</b>
+                </li>
+                <li>
+                  Supabase Free · pauses after a week idle
+                  <b class="g">500 MB</b>
+                </li>
+                <li>
+                  Resend · alert emails, 100 a day <b class="g">3,000 emails</b>
+                </li>
+                <li>Slack · alert webhooks <b class="g">No limit</b></li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>Paid <span class="note">price</span></h3>
+              <ul>
+                <li>Claude Pro · Claude Code to build it <b>$20 / mo</b></li>
+                <li>Supabase Pro · from beta, never pauses <b>$25 / mo</b></li>
+                <li>AI labels · Claude Haiku 5.5 <b>$0.08 / 1k posts</b></li>
+                <li>AI "why" lines · Claude Sonnet 5.5 <b>$3 / 1k posts</b></li>
+                <li>X · pay per use, max 3M a month <b>$5 / 1k posts</b></li>
+                <li>
+                  Reddit · needs a contract; reported <b>$0.24 / 1k calls</b>
+                </li>
+                <li>
+                  Instagram · official: 30 hashtags a week
+                  <b>Free, then provider</b>
+                </li>
+                <li>
+                  TikTok, LinkedIn · no official search <b>Data provider →</b>
+                </li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>
+                Data providers
+                <span class="note">TikTok, Instagram, LinkedIn</span>
+              </h3>
+              <ul>
+                <li>
+                  Apify · $5 free a month, plans from $29
+                  <b>$0.20–5 / 1k posts</b>
+                </li>
+                <li>
+                  ScrapeCreators · 100 free credits, packs from $47
+                  <b>$1–2 / 1k requests</b>
+                </li>
+                <li>
+                  Data365 · 2-week trial; €850 for 3 networks <b>€300 / mo</b>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <p class="note">Weeks 1–6 · build</p>
+              <span class="big w"
+                >$20<small style="font-size: 13px"> / mo</small></span
+              >
+              <p class="note">Claude Pro + ~$1 of AI</p>
+            </div>
+            <div class="box">
+              <p class="note">Weeks 7–8 · beta</p>
+              <span class="big w"
+                >$45<small style="font-size: 13px"> / mo</small></span
+              >
+              <p class="note">Adds Supabase Pro</p>
+            </div>
+            <div class="box on">
+              <p class="note">1,000 users (listening only)</p>
+              <span class="big">≈ $550</span>
+              <p class="note">About $0.55 a user</p>
+            </div>
+            <div class="box on">
+              <p class="note">10,000 users (listening only)</p>
+              <span class="big">≈ $5,000</span>
+              <p class="note">About $0.50 a user</p>
+            </div>
+          </div>
+          <p class="note">
+            Assumes 2 Topics a user, AI through the Batch API, and "why" lines
+            on Act now posts only (≈ $1,600 and $15,500 without). Add-on
+            networks extra.
+          </p>
+          <p class="src">
+            Scrapers may break those sites' terms. AI assumes ~500 tokens a
+            label, ~1,000 a "why" line. Sources:
+            <a href="https://claude.com/pricing">Claude</a>,
+            <a href="https://supabase.com/pricing">Supabase</a>,
+            <a href="https://docs.x.com/x-api/getting-started/pricing">X</a>,
+            <a
+              href="https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/hashtag-search"
+              >Instagram</a
+            >, <a href="https://apify.com/pricing">Apify</a>,
+            <a href="https://scrapecreators.com">ScrapeCreators</a>,
+            <a href="https://data365.co/pricing">Data365</a>,
+            <a href="https://resend.com/pricing">Resend</a>,
+            <a href="https://hn.algolia.com/api">HN</a>,
+            <a href="https://octolens.com/blog/reddit-api-pricing">Reddit</a>.
+            Checked Dec 2026.
+          </p>
+        </section>
+
+        <div class="part-h">Part 6 · Close</div>
+
+        <section id="design">
+          <div class="head">
+            <span class="eyebrow">Design system</span>
+            <h2>Built on Kit, so it looks finished on day one.</h2>
+            <p class="lede">
+              Every screen is made from Kit's tokens and components. We skip the
+              design phase, and these pitches are built from the same parts.
+            </p>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <p>
+                <b>Inbox rows and buckets.</b> Kit's segmented control with its
+                sliding thumb, and raised rows for the selected post.
+              </p>
+              <p>
+                <b>Settings.</b> Kit switches and source chips for alerts and
+                filters (e.g. "Alert me on Act now", "Daily Review digest").
+              </p>
+              <p>
+                <b>One accent.</b> Green marks Act now and success. Everything
+                else stays a calm charcoal, so urgent posts stand out.
+              </p>
+              <p>
+                <b>Light and dark for free.</b> Components only use
+                <code>--k-*</code> tokens, so both themes come from one
+                codebase.
+              </p>
+            </div>
+            <div class="box">
+              <h4>Controls shown in the first pitch</h4>
+              <div class="chips">
+                <span class="chip">Ghost</span><span class="chip">Line</span
+                ><span class="chip on">Create Topic</span>
+              </div>
+              <div class="chips">
+                <span class="chip on">All sources</span
+                ><span class="chip">Hacker News</span
+                ><span class="chip">News</span><span class="chip">YouTube</span>
+              </div>
+            </div>
+          </div>
+          <p class="src">
+            Kit by John Orevba (kit.orevbajohn.me). Its licence allows use in
+            commercial products but not reselling its items as a kit or library.
+          </p>
+        </section>
+
+        <section id="success">
+          <div class="head">
+            <span class="eyebrow">Success</span>
+            <h2>Four numbers tell us it works.</h2>
+            <p class="lede">
+              Targets for the beta. If the first one misses, we fix scoring
+              before adding anything else. For freelancers we also count how
+              many suggested replies turn into a conversation.
+            </p>
+          </div>
+          <div class="grid c4">
+            <div class="box">
+              <span class="big">7 / 10</span>
+              <h3>Act now posts marked useful</h3>
+              <p>The core promise. Measured from the feedback buttons.</p>
+            </div>
+            <div class="box">
+              <span class="big">&lt; 3 h</span>
+              <h3>From a post going up to the inbox</h3>
+              <p>One collection cycle. Rising posts are checked hourly.</p>
+            </div>
+            <div class="box">
+              <span class="big">5 min</span>
+              <h3>To set up a Topic</h3>
+              <p>Timed with each beta team on their first visit.</p>
+            </div>
+            <div class="box">
+              <span class="big">&lt; $1</span>
+              <h3>Running cost per user, each month</h3>
+              <p>
+                The first pitch tracked AI cost per Topic weekly from day one,
+                so growth never surprises us.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="risks">
+          <div class="head">
+            <span class="eyebrow">Risks</span>
+            <h2>What could slow us down, and the plan for each.</h2>
+          </div>
+          <div class="grid c2">
+            <div class="box">
+              <h3>A source closes or changes its rules</h3>
+              <p>
+                Each source is a separate collector behind one interface, so
+                losing one doesn't break the inbox. We launch on HN and RSS,
+                which need no approval.
+              </p>
+            </div>
+            <div class="box">
+              <h3>The inbox fills with noise</h3>
+              <p>
+                Exclude words, a relevance gate before scoring, grouping into
+                stories, and per-Topic weights tuned from feedback.
+              </p>
+            </div>
+            <div class="box">
+              <h3>AI costs grow with volume</h3>
+              <p>
+                AI only reads posts that pass the cheap rules, in batches. The
+                larger model writes the "why" line for Act now posts only (first
+                pitch: Act now and Review).
+              </p>
+            </div>
+            <div class="box">
+              <h3>Client hunting turns into spam</h3>
+              <p>
+                Murmur drafts a helpful reply but never posts for you, shows
+                each community's self-promotion rules, and ranks places that
+                welcome offers higher.
+              </p>
+            </div>
+            <div class="box">
+              <h3>Waiting on approvals</h3>
+              <p>
+                Reddit, Meta, LinkedIn and TikTok review on their own schedule.
+                Every application goes in during week 1; the app launches on
+                sources that need none. Bluesky, X and YouTube posting need no
+                review to start.
+              </p>
+            </div>
+            <div class="box">
+              <h3>Pro plan limits differ from the estimate</h3>
+              <p>
+                Measure on day 7 with <code>npx ccusage</code>, then re-plan.
+                Ship listening first, use Sonnet by default, new session per
+                feature.
+              </p>
+            </div>
+            <div class="box">
+              <h3>Scrapers and add-on networks</h3>
+              <p>
+                Data providers for TikTok, Instagram and LinkedIn may break
+                those sites' terms. These stay paid add-ons.
+              </p>
+            </div>
+            <div class="box">
+              <h3>Privacy and trust</h3>
+              <p>
+                Before launch: a privacy policy, a consent screen for shared
+                learning, and a GDPR check. Public posts only, never sold.
+              </p>
+            </div>
+          </div>
+          <p class="note">
+            <b>Scope creep</b> is handled by the sprints: each has one finish
+            line, and new ideas wait until after the beta.
+          </p>
+        </section>
+
+        <section id="talk">
+          <div class="head">
+            <span class="eyebrow">Appendix · the 10-minute talk</span>
+            <h2>Twelve slides, 10:00 in total.</h2>
+            <p class="lede">
+              The 10-minute pitch ran as twelve slides with a per-slide time
+              budget (a timer in the deck turned amber at 10 s left and red when
+              over). Slide order and budget:
+            </p>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Slide</th>
+                  <th class="r">Time</th>
+                  <th>Covered above in</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Murmur (cover)</td>
+                  <td class="r">0:30</td>
+                  <td><a href="#top">Overview</a></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>The problem: what listening is</td>
+                  <td class="r">0:40</td>
+                  <td><a href="#listening">What listening is</a></td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>Who it's for</td>
+                  <td class="r">0:50</td>
+                  <td><a href="#topics">Three kinds of Topic</a></td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>How it decides</td>
+                  <td class="r">1:00</td>
+                  <td>
+                    <a href="#scoring">Six signals</a>,
+                    <a href="#buckets">buckets</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>The product</td>
+                  <td class="r">0:45</td>
+                  <td><a href="#inbox">The inbox</a></td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>How it works</td>
+                  <td class="r">0:55</td>
+                  <td><a href="#pipeline">Pipeline</a></td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td>Data</td>
+                  <td class="r">0:45</td>
+                  <td><a href="#data">Data we collect</a></td>
+                </tr>
+                <tr>
+                  <td>8</td>
+                  <td>Posting to the right people</td>
+                  <td class="r">1:00</td>
+                  <td><a href="#post-idea">Posting</a></td>
+                </tr>
+                <tr>
+                  <td>9</td>
+                  <td>Growing reach</td>
+                  <td class="r">0:50</td>
+                  <td><a href="#post-warmup">Audience warm-up</a></td>
+                </tr>
+                <tr>
+                  <td>10</td>
+                  <td>Build plan</td>
+                  <td class="r">1:00</td>
+                  <td><a href="#plan">Delivery plan</a></td>
+                </tr>
+                <tr>
+                  <td>11</td>
+                  <td>What it costs</td>
+                  <td class="r">1:10</td>
+                  <td><a href="#cost">What it costs</a></td>
+                </tr>
+                <tr>
+                  <td>12</td>
+                  <td>How we'll know; next step</td>
+                  <td class="r">0:35</td>
+                  <td><a href="#success">How we'll know</a></td>
+                </tr>
+                <tr class="tot">
+                  <td></td>
+                  <td>Total</td>
+                  <td class="r">10:00</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="reconcile">
+          <div class="head">
+            <span class="eyebrow">Housekeeping</span>
+            <h2>Where the original pitches differ.</h2>
+            <p class="lede">
+              Nothing was dropped when combining. Where two pitches gave
+              different numbers, both are kept above and listed here so you can
+              pick one before sharing this.
+            </p>
+          </div>
+          <div class="callout">
+            <b>Decide:</b> these are your numbers, not mine to choose.
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>One version</th>
+                  <th>Another version</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Timeline</td>
+                  <td>
+                    First pitch: 8 weeks, 4 sprints (listening only). 10-minute
+                    pitch and complete system: 16 weeks (listening W1–8, posting
+                    W9–16)
+                  </td>
+                  <td>
+                    Build estimate: about 40 days on Claude Pro (listening day
+                    20, posting day 40). Social accuracy: posting is "eight
+                    weeks after the beta"
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cost at 1,000 users</td>
+                  <td>10-minute pitch (cost slide): ≈ $870 ($0.87 a user)</td>
+                  <td>
+                    Complete system page: ≈ $880 ($550 listening + $330
+                    posting). Price table: listening only ≈ $550
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cost at 10,000 users</td>
+                  <td>≈ $8,300 ($0.83 a user) in both</td>
+                  <td>
+                    $5,000 listening + $3,300 posting; listening only ≈ $5,000
+                    ($0.50 a user)
+                  </td>
+                </tr>
+                <tr>
+                  <td>Number of tables</td>
+                  <td>
+                    First pitch: six. Data collection: seven (adds events).
+                    Build estimate: "7 tables"
+                  </td>
+                  <td>
+                    Complete system: ten (adds accounts, scheduled posts, post
+                    results)
+                  </td>
+                </tr>
+                <tr>
+                  <td>"Why" lines by the larger model</td>
+                  <td>First pitch: Act now and Review</td>
+                  <td>Later pitches and cost model: Act now only</td>
+                </tr>
+                <tr>
+                  <td>X, Instagram, TikTok, LinkedIn listening</td>
+                  <td>First pitch: "Later, or never"</td>
+                  <td>Later pitches: paid add-ons, priced per Topic</td>
+                </tr>
+                <tr>
+                  <td>Build tool</td>
+                  <td>First pitch: Claude Code · Cursor</td>
+                  <td>Later pitches: Claude Code on Claude Pro</td>
+                </tr>
+                <tr>
+                  <td>Last success number</td>
+                  <td>
+                    First pitch: weekly AI cost per Topic, tracked from day one
+                  </td>
+                  <td>
+                    10-minute pitch: under $1 running cost per user a month
+                  </td>
+                </tr>
+                <tr>
+                  <td>Reddit</td>
+                  <td>
+                    Price table lists $0.24 per 1k calls; first pitch: approval
+                    needs a contract, 2–4 weeks
+                  </td>
+                  <td>
+                    Cost table budgets $115 (1,000 users) and $1,150 (10,000
+                    users) for Reddit data
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="src">
+            Estimate checks: the listening rows add to 505 steps and the posting
+            rows to 355 (860 in all). 860 ÷ 180 × 7 + 7 ≈ 40 days; at 120 steps
+            a week ≈ 57; at 270 ≈ 29.
+          </p>
+        </section>
+      </main>
+    </div>
+    <script>
+      // self-check: estimate rows add up to their totals (same check the build-estimate deck ran)
+      for (const id of ["tL", "tP"]) {
+        const t = document.getElementById(id),
+          s = [...t.querySelectorAll("[data-p]")].reduce(
+            (a, c) => a + +c.textContent,
+            0,
+          );
+        console.assert(
+          s === +t.querySelector("[data-sum]").textContent,
+          id + " rows add to " + s,
+        );
+      }
+      console.assert(
+        Math.round((860 / 180) * 7 + 7) === 40 &&
+          Math.round((860 / 120) * 7 + 7) === 57 &&
+          Math.round((860 / 270) * 7 + 7) === 29,
+        "days formula",
+      );
+    </script>
+  </body>
+</html>
