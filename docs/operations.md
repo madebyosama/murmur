@@ -1,0 +1,217 @@
+# Operations
+
+How Murmur runs: environments, deploys, SLOs, alerts, runbooks, backups and costs. The R1–R9
+targets themselves live in [prd.md](prd.md#reliability-promises-r1r9). Release mechanics live in
+[releases.md](releases.md). Operator today: the founder.
+
+## Environments
+
+Supabase Free allows **2 active projects** ([integrations.md](integrations.md#supabase)), so:
+
+| Environment | Database | Web app | Data | Who uses it |
+|---|---|---|---|---|
+| local | Supabase CLI stack in Docker ([ADR-015](decisions/ADR-015-local-sandbox.md)) | `next dev` | Seed data only (fake workspaces, Topics, recorded source fixtures) | Coding agents, the founder |
+| dev | Supabase project `murmur-dev` (Free) | Vercel preview deployments (Preview env vars point here) | Seed data plus live collection for test Topics | PR review click-through |
+| prod | Supabase project `murmur-prod` (Free until Phase 4, then Pro) | Vercel production (`main`) | Real users | Users |
+
+Rules:
+- Production keys never live in local `.env` files or agent sessions. They exist only in Vercel
+  (Production scope), Supabase function secrets for `murmur-prod`, and GitHub Actions secrets for
+  the deploy workflow.
+- Preview deployments always use `murmur-dev` (Vercel Preview-scoped variables).
+
+## Deploy
+
+Order for every release (expand-first, so the running version never breaks;
+[releases.md](releases.md#migrations-expand-migrate-contract)):
+
+1. CI `verify` green on the PR, founder clicked through the preview, PR merged to `main`.
+2. **Migrations to prod**: the `deploy-db` GitHub workflow, started by hand (`workflow_dispatch`),
+   runs the expand migrations against `murmur-prod`. Prod is never migrated from a laptop.
+3. **Edge Functions**: the same workflow deploys changed functions to `murmur-prod`.
+4. **Web app**: Vercel deploys `main` to production automatically.
+5. Watch the watchdog channel and `/api/health` for 30 minutes.
+6. Contract migrations ship in a later release, after the code that needed the old shape is gone.
+
+Exact commands are `[OPEN] OD-20` until the stack exists: T-004 and T-011 fill them in
+[development.md](development.md#commands).
+
+## SLOs and error-budget policy
+
+SLIs and targets: [prd.md](prd.md#reliability-promises-r1r9). Measured monthly from `job_runs`,
+`outbox`, `scores` and the health probe, starting in Phase 4. Each R says there whether it holds
+on the free stack.
+
+**Error-budget policy (applies from Phase 4; Phases 1–3 apply it to the dev environment):**
+
+| Promise | Budget | When breached |
+|---|---|---|
+| R1 cross-tenant | Zero | **Stop everything.** Revoke affected sessions, fix, add a regression test, write a postmortem, and tell affected workspaces ([security.md](security.md#incident-steps)). |
+| R2 data loss | Zero data lost beyond RPO | Stop feature work; restore; fix the cause; re-run the restore drill. |
+| R3, R5, R9 | Zero silent failures, zero duplicate or missed alerts, 100% reproducible | Stop feature work until the cause is fixed and a test covers it. |
+| R4, R6, R7, R8 | Target per month in prd.md | When the month's budget is spent (for R7: 3.6 h of failed probes), **feature work stops** and only reliability work merges until the SLI is back within target for 7 days. |
+
+Every breach gets a short postmortem in `docs/postmortems/YYYY-MM-DD-<slug>.md` (folder created
+at the first one): what happened, impact, detection time, cause, fix, the test that now covers
+it.
+
+## Monitoring and alerts
+
+The `watchdog` job (every 5 min) checks symptoms and posts to the **operator Slack channel**
+(a dedicated incoming webhook, env var `OPS_SLACK_WEBHOOK_URL`). Alerts are on what users feel,
+not on noise. Each alert names its runbook.
+
+| Alert | Condition (PROPOSED) | Promise | Runbook |
+|---|---|---|---|
+| Freshness breached | Canary or any source's rolling p95 freshness over 2 h > target | R4 | RB-01 |
+| Source down | Breaker open for > 30 min | R6, R3 | RB-01 |
+| Dead letters growing | > 20 new `dead` items in 1 h | R3 | RB-02 |
+| AI failing | > 20% of AI calls in the last hour not `succeeded` | R6 | RB-03 |
+| Spend cap | Any Topic or workspace ≥ 80% of its daily cap; org spend ≥ 80% of the Console limit | R8 | RB-04 |
+| Alert backlog | Act now outbox rows not sent within 15 min of `scored_at` | R5 | RB-06 |
+| Health probe failing | `/api/health` non-200 twice in a row | R7 | RB-07 |
+| Watchdog silent | No `watchdog` `job_runs` row for 15 min, checked by the health endpoint, which reports `degraded` | R3 | RB-07 |
+| DB size | `pg_database_size` > 70% of plan limit | R2, R7 | RB-08 |
+| Canary stale | Canary Topic has no new post in 3 h | R4 | RB-01 |
+
+Availability probe (R7): `watchdog` calls `GET /api/health` on production every 5 minutes and
+records the result. Single vantage point, from inside Supabase; ASSUMED good enough at 99.5%
+single-region. If `pg_net` isn't available (UNVERIFIED), T-014 picks another probe.
+
+## Runbooks
+
+### RB-01 Source down
+1. Open the operator source-health view: breaker state, last error, last success.
+2. Check the provider's status or terms ([integrations.md](integrations.md)). 429 or quota → wait;
+   the breaker probes on its own. Auth (401 or 403) → check credentials or approval.
+3. Parse errors → capture the payload from `raw_payloads`, add it as a fixture, fix the adapter,
+   replay (RB-02).
+4. If down for over 24 h, disable the source flag (`source.<id>`) so the inbox shows "Paused"
+   instead of "Down", and tell users through the sources status.
+
+### RB-02 Dead letters growing
+1. `v_dead_letters`: group by stage and `last_error`.
+2. Fix the cause in code, with a test reproducing the error from the stored payload.
+3. Replay from the operator view or `replay --stage … --from … --to …` (dev first; prod needs the
+   founder's go-ahead). Replays are logged in `audit_log`.
+
+### RB-03 AI failing
+1. `ai_labels` status counts for the last hour. Claude 429 → lower the batch size or concurrency.
+   529 or 5xx → wait; posts are `rules_only` and the 24 h re-score catches up. 400 spend limit →
+   RB-04.
+2. Invalid output spike after a prompt release → RB-05.
+3. Check https://status.claude.com if the error is broad (URL UNVERIFIED).
+
+### RB-04 Spend cap reached
+1. `spend_daily` for the Topic or workspace. Was it real volume, a loop or a bug?
+2. Bug → set the flag `ai.enabled = false` for that Topic, fix, re-enable. Real volume → leave the
+   cap (posts are `rules_only` until 00:00 UTC) and review the cap value in an ADR if it recurs.
+3. Never raise a cap to clear an alert without a written reason in `audit_log`.
+
+### RB-05 Bad scoring or prompt release
+1. Flip the flag back to the previous `scoring_version` or `prompt_version`. No deploy needed.
+2. Replay `score` (or `label`) for the affected window; history is append-only.
+3. Add the failing case to the evaluation set.
+
+### RB-06 Alerts not sending
+1. Outbox rows by status and `last_error`.
+2. Resend 429 or daily cap (100 on Free) → emails wait; check the upgrade trigger below. Slack 429
+   → it backs off on its own.
+3. Permanent errors → the channel shows Disconnected to the user; nothing to do but confirm the
+   user saw it.
+4. Never delete outbox rows to "unstick" them. Mark `dead` with a reason, or replay.
+
+### RB-07 Database or Auth down
+1. https://status.supabase.com/ . On Free, check whether the project was **paused** for
+   inactivity; restore it from the dashboard.
+2. If paused while users depend on it, this triggers the Supabase Pro ADR
+   ([ADR-008](decisions/ADR-008-supabase-platform.md)).
+3. After recovery: jobs resume from their state; check dead letters and the outbox backlog.
+
+### RB-08 Database near size limit
+1. Largest tables (`pg_total_relation_size`). `raw_payloads` first.
+2. Confirm the retention job ran. Shorten raw payload retention only through `[OPEN] OD-15`.
+3. Over 85% → upgrade per the cost table, with an ADR.
+
+## Backups and restore drills
+
+[ADR-016](decisions/ADR-016-backups-on-free-tier.md).
+
+| Phase | Backups | RPO / RTO |
+|---|---|---|
+| 1–3 (Free) | **None automatic** (Supabase Free has no backups). No real user data in prod yet. Before any risky prod migration, take a manual `supabase db dump` to an encrypted file outside the repo. | Not promised (R2 doesn't hold) |
+| 4 onward (Pro, if OD-11 accepted) | Supabase daily backups, kept 7 days | RPO ≤ 24 h; RTO ≤ 4 h (PROPOSED, measured by the drill) |
+| PITR | `[LATER]`: $100 a month per 7 days of retention. Trigger: a customer needs RPO < 24 h. | |
+
+**Restore drill:** before the beta (Phase 4 exit gate), then every quarter. Restore the latest
+backup into a scratch project (or local), run the verification queries (row counts per table vs
+production at backup time; R1 tests against the restored copy), and time it.
+
+| Drill | Date | Backup used | Measured RPO | Measured RTO | Result | Notes |
+|---|---|---|---|---|---|---|
+| DRILL-01 | Not run yet | | | | | Due before the Phase 4 beta |
+
+## Cost caps
+
+R8 caps (values in [prd.md](prd.md#reliability-promises-r1r9)) are enforced in three places:
+1. `spend_daily` is checked before every AI call (per Topic and per workspace).
+2. Batch size limits per job run (architecture's job table).
+3. The Claude Console organisation spend limit, as the last line of defence
+   ([integrations.md](integrations.md#claude-api)).
+
+## Free-tier cost table
+
+What is free, its limit, and the **measured** trigger to upgrade. Upgrades need an ADR
+([ADR-021](decisions/ADR-021-free-tier-first.md)). Limits CONFIRMED on 2026-12-14
+([integrations.md](integrations.md)).
+
+| Service | Free | Limit that matters | Upgrade trigger (measured) | Upgrade | ADR |
+|---|---|---|---|---|---|
+| Vercel | Hobby | Personal or non-commercial use only; 1M function invocations; 100 GB transfer; paused when over | Before the first external beta workspace (`[OPEN] OD-04`), or any included usage > 70% in a month | Pro, $20/month per seat | [ADR-001](decisions/ADR-001-nextjs-on-vercel-hobby.md) |
+| Supabase | Free | Pause after 1 week idle; no backups; 500 MB DB; 2 projects; 500k Edge Function invocations; 150 s functions | Phase 4 entry (users rely on R2 and R4), or DB > 70% (350 MB), or invocations > 70% | Pro, from $25/month | [ADR-008](decisions/ADR-008-supabase-platform.md) |
+| Resend | Free | 100 emails a day, 3,000 a month | Max daily sends over 7 days > 70, or monthly > 2,100 | Paid plan (price UNVERIFIED) | [ADR-014](decisions/ADR-014-email-and-slack.md) |
+| Slack webhooks | Free | 1 message a second per channel | n/a | n/a | [ADR-014](decisions/ADR-014-email-and-slack.md) |
+| GitHub Actions | $12 of compute a month (private repo) | About 2,000 Linux minutes (estimated) | Monthly use > 70% | Pay for usage, or trim CI | [ADR-021](decisions/ADR-021-free-tier-first.md) |
+| YouTube Data API | Default quota | 100 searches a day | Planned searches > 70 a day | Quota audit (free, needs compliance) | [ADR-011](decisions/ADR-011-source-adapter-interface.md) |
+| HN, RSS, Bluesky | Free | Rate limits UNVERIFIED | Breaker opens on 429 more than once a day | Lower frequency | [ADR-011](decisions/ADR-011-source-adapter-interface.md) |
+| Claude API | Pay per use | Capped by R8 | n/a (always paid) | n/a | [ADR-009](decisions/ADR-009-claude-api.md) |
+| Claude Pro | $20/month | Build tool | n/a | n/a | [ADR-017](decisions/ADR-017-claude-code-on-pro.md) |
+
+Edge Function invocations, estimated from the job table in [architecture.md](architecture.md#jobs-and-schedules-proposed):
+about 92,000 a month, mostly `send` (1 a minute). That is under the 500,000 Free allowance.
+
+## Cost model (estimated)
+
+Rebuilt from verified unit prices ([integrations.md](integrations.md#claude-api)). Replaces the
+pitch's $870, $880 and $550 figures, which disagree (`[OPEN] OD-02`). **Every volume is ASSUMED;
+nothing is measured.**
+
+Assumptions: 2 Topics per user (pitch); 30% of collected posts pass the gate (pitch); 3% of
+collected posts are Act now (pitch); label call 600 input + 60 output tokens, Haiku 5.5 via Batch
+(50% off); explanation 1,000 input + 150 output tokens, Sonnet 5.5 synchronous; weekly insights
+20,000 input + 1,500 output tokens, Sonnet 5.5 via Batch. No prompt caching assumed.
+
+| Per Topic per month | 100 posts collected a day | 300 posts collected a day |
+|---|---|---|
+| Labels (Haiku, Batch): $0.000045 each | 900 → $0.04 | 2,700 → $0.12 |
+| Explanations (Sonnet): $0.0035 each | 90 → $0.32 | 270 → $0.95 |
+| Weekly insights (Sonnet, Batch): $0.0275 each | → $0.12 | → $0.12 |
+| **AI per Topic** | **≈ $0.48** | **≈ $1.19** |
+| **AI per user (2 Topics)** | **≈ $0.95** | **≈ $2.37** |
+
+Reading: Sonnet explanations dominate. **H-004 (< $1 per user per month) holds only if Act now
+stays at about 3 posts or fewer per Topic per day.** Levers: fewer Act now posts (which the
+product wants anyway), prompt caching on the shared system prompt (cache reads are 0.05× on
+Sonnet 5.5), or Batch explanations if `[OPEN] OD-10` allows.
+
+| Fixed, per month (estimated) | Phases 1–3 | Phase 4 beta (5–10 teams) |
+|---|---|---|
+| Claude Pro (build) | $20 | $20 |
+| Supabase | $0 | $25 (Pro, if OD-11) |
+| Vercel | $0 | $20 (Pro, if OD-04) |
+| Resend, Slack, GitHub, sources | $0 | $0 |
+| Claude API | < $5 (dev volumes, estimated) | ≈ $15–36 (about 30 Topics) |
+| **Total** | **≈ $20–25** | **≈ $80–100** |
+
+At 1,000 users, AI alone is about $950–2,370 a month (estimated); Supabase compute and Resend
+paid prices are UNVERIFIED, so no total is given.

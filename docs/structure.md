@@ -1,0 +1,77 @@
+# Repository structure
+
+**PROPOSED** target layout. Nothing below exists yet except `docs/`, `pitches/`, `prompts/`,
+`AGENTS.md` and `CLAUDE.md`. T-001 to T-005 create it; update this file when reality differs.
+Module rules: [architecture.md](architecture.md#modules).
+
+```text
+/
+├── AGENTS.md, CLAUDE.md          # agent rules (CLAUDE.md imports AGENTS.md)
+├── app/                          # Next.js App Router: screens (layout + data only)
+│   ├── (auth)/                   # sign-in, invite acceptance
+│   ├── inbox/                    # list and detail
+│   ├── topics/                   # Topic list and form
+│   ├── insights/                 # weekly insights, trends (Phase 4)
+│   ├── sources/                  # user-facing source status
+│   ├── settings/                 # appearance, members, alerts, data
+│   ├── ops/                      # operator-only: source health, dead letters, flags
+│   └── api/                      # health, webhooks (Resend)
+├── components/
+│   ├── quartz/                   # LAYER 1, installed by shadcn: never edit
+│   └── murmur/                   # LAYER 3: product components + meaning.ts
+├── lib/
+│   ├── quartz/                   # LAYER 1, installed: never edit
+│   └── server/                   # server-only helpers (auth, Supabase clients)
+├── styles/
+│   └── murmur-theme.css          # LAYER 2: role-token overrides only (empty until needed)
+├── core/                         # shared, framework-free code (Node and Deno)
+│   ├── domain/                   # pure rules: gate, scoring, buckets, learning, trends, validation
+│   ├── pipeline/                 # stages, leases, retries, run records, replay
+│   ├── adapters/                 # one folder per source (hn/, rss/, youtube/, bluesky/, reddit/)
+│   ├── ai/                       # prompt templates (versioned), schemas, batch client, spend checks
+│   ├── delivery/                 # outbox writer, email and Slack senders
+│   ├── http/                     # the only network client (timeouts, retries)
+│   ├── ops/                      # SLIs, operator alerts
+│   ├── flags.ts, log.ts
+├── supabase/
+│   ├── config.*                  # CLI config
+│   ├── migrations/               # SQL migrations (expand / migrate / contract)
+│   ├── seed.sql                  # fake workspaces, Topics, canary
+│   └── functions/                # Edge Function entry points (thin) + _shared/
+├── tests/
+│   ├── rls/, migrations/, contract/<source>/, pipeline/, failure/, ui/, eval/
+│   └── fixtures/                 # recorded source responses
+├── scripts/                      # gen-types, replay, db-dump, hook-check
+├── quartz.eslint.config.mjs      # LAYER 1, installed: never edit
+├── .claude/
+│   ├── settings.json             # hooks + permission allowlist (shared)
+│   └── skills/quartz/            # LAYER 1, installed by the theme
+├── .agents/skills/quartz/        # LAYER 1, installed by the theme
+├── .github/workflows/            # ci.yml, deploy-db.yml
+├── .env.example                  # variable names only
+├── docs/
+├── pitches/                      # product vision (not technical truth)
+└── prompts/                      # bootstrap prompts
+```
+
+Whether shadcn installs under `components/quartz/ui/…` exactly as `SKILL.md`'s import paths say
+(`@/components/quartz/ui/button`) is CONFIRMED by those import paths; the root-level placement of
+`.claude/` and `.agents/` is UNVERIFIED until T-001.
+
+## Naming conventions
+
+| Thing | Convention | Example |
+|---|---|---|
+| Files and folders | kebab-case | `degraded-alert.tsx`, `post-row.tsx` |
+| React components | PascalCase export, one per file | `export function PostRow` |
+| Functions, variables | camelCase | `scoreTopicPost` |
+| Types | PascalCase, no `I` prefix | `TopicPost`, `SourceAdapter` |
+| Database tables and columns | snake_case, plural tables | `topic_posts.inbox_at` |
+| Migrations | `YYYYMMDDHHMMSS_<expand\|migrate\|contract>_<what>.sql` | `20270104120000_expand_add_topic_posts.sql` |
+| Edge Functions | kebab-case job name | `label-submit` |
+| Events | snake_case past tense | `feedback_given` |
+| Feature flags | dotted lower case | `source.google_news_rss`, `scoring.version` |
+| Prompt versions | `<call>@<n>` | `label@3`, `explain@1` |
+| Branches | `t-###-short-name` | `t-001-app-skeleton` |
+| Env vars | SCREAMING_SNAKE; `NEXT_PUBLIC_` only for values safe in the browser | `SUPABASE_SERVICE_ROLE_KEY` (server only) |
+| IDs in docs | `REQ-###`, `NFR-###`, `FEAT-###`, `T-###`, `TST-###`, `H-###`, `OD-##`, `RB-##`, `RISK-##`, `ADR-###` | |

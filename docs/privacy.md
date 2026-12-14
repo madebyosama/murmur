@@ -1,0 +1,67 @@
+# Privacy
+
+What data Murmur holds, why, for how long, and with whom. **This document does not claim
+compliance with GDPR or any law.** The official GDPR text (EUR-Lex) and the ICO's
+legitimate-interests guidance could not be fetched on 2026-12-14 (empty response and HTTP 403), so
+every legal point below is UNVERIFIED and needs review by a qualified person before the Phase 4
+beta ([roadmap.md](roadmap.md#phase-4-beta)).
+
+## Data inventory
+
+| Data | Purpose | Source | Retention | Processors |
+|---|---|---|---|---|
+| Account: email, auth identifiers | Sign-in, invites, alerts | The user | Until account deletion | Supabase (hosting, Auth), Resend (emails) |
+| Workspace data: Topics, settings, feedback, alert channels | The service | The user | Until deletion | Supabase |
+| Slack webhook URLs (encrypted) | Sending alerts | The user | Until removed | Supabase, Slack |
+| Public posts: text, title, link, published time | Ranking, inbox | Public sources (HN, RSS, YouTube, Bluesky, Reddit if approved) | 90 days; YouTube 30 days | Supabase; post text and title to Anthropic for labels and explanations |
+| Author handles of public posts | Context in the inbox; dedupe | Public sources | With the post (`[OPEN] OD-08`) | Supabase |
+| Engagement counts | Reach and Speed | Public sources | With the post | Supabase |
+| Raw source payloads | Replay and debugging | Public sources | 30 days (`[OPEN] OD-15`) | Supabase |
+| Scores, labels, explanations | Inbox, R9 | Derived | With the post | Supabase |
+| Aggregates (themes, weekly counts) | Trends, insights | Derived | 2 years | Supabase |
+| Product events (no post text, no emails) | Product metrics | Server-side | 2 years | Supabase |
+| Server logs | Operations | Server | Per provider retention | Supabase, Vercel |
+
+Never collected: DMs, private profiles, anything behind a login the poster didn't make public.
+Never sold; never shared raw (PROPOSED promises from the pitch, adopted here as requirements:
+NFR-012).
+
+## Obligations to check (UNVERIFIED: legal review required)
+
+| Topic | What to resolve before the beta |
+|---|---|
+| Whether public posts with author handles are personal data | Assume yes and design for it (minimise, expire, delete on request). |
+| Lawful basis for processing third parties' public posts | Likely legitimate interests, which would need a documented balancing assessment. Confirm. |
+| Telling the people whose posts are processed | Article 14 duties and any "disproportionate effort" exemption: confirm, and publish a notice explaining Murmur's processing of public posts. |
+| Erasure requests from post authors | Provide a contact route; delete their posts' data on request (deletion job). |
+| Processors | Data processing terms with Supabase, Anthropic, Resend, Vercel; list them in the privacy notice. |
+| Transfers outside the EU/UK | Where each processor stores data; Supabase region chosen at project creation (record it in T-005). |
+| Platform terms | YouTube's 30-day storage and deletion rules ([integrations.md](integrations.md#youtube-data-api-v3-phase-4)); Reddit's terms if approved; Google's terms for Google News RSS. |
+
+## Consent
+
+- Workspace users accept terms and the privacy notice at sign-up (Phase 4 beta onward).
+- **Shared learning** (benchmarks and smart starts from totals of 10+ teams, PROPOSED): only
+  with an explicit consent screen and opt-out, Phase 6. Not built before then.
+
+## AI processing
+
+- Only post text, title and the Topic's words go to the Claude API: no emails, names of
+  workspace users or settings.
+- Anthropic: prompts and outputs "not retained by default" for the models Murmur uses; Batch API
+  data kept 29 days; not used for training without express permission
+  ([integrations.md](integrations.md#claude-api)).
+
+## Deletion and export
+
+- Export: JSON and CSV of a workspace (REQ-070).
+- Deletion: a verified job with an audit trail (REQ-071, [data-model.md](data-model.md#deletion)).
+- Source deletions propagate within 24 h of detection (REQ-072).
+- Backups keep deleted data until they expire (7 days on Supabase Pro). The privacy notice says
+  so.
+
+## Before the Phase 4 beta
+
+- A privacy notice and beta terms, reviewed by a qualified person.
+- The checks in the table above resolved and recorded here.
+- A contact address for privacy requests (`[OPEN] OD-09`).
