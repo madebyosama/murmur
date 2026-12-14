@@ -7,7 +7,7 @@ the tasks that create each one are named, and each task updates this file.
 
 | Tool | Why | Status |
 |---|---|---|
-| Node.js (LTS) and npm | Next.js app, scripts, tests | Version pinned in T-001 (`.nvmrc`) |
+| Node.js (LTS) and npm | Next.js app, scripts, tests | Node 26 (`.nvmrc`, T-001); npm 12 |
 | A Docker-API container manager (OrbStack, Docker Desktop, Rancher Desktop, Podman or colima) | `supabase start` needs one ([integrations.md](integrations.md#supabase)) | CONFIRMED requirement |
 | Supabase CLI | Local stack, migrations, types, function deploys | Installed in T-004 |
 | Git and a GitHub account (personal, so Vercel Hobby can connect it) | Source control, CI | |
@@ -42,7 +42,9 @@ local file or an agent session** ([security.md](security.md#secrets)).
 | Command | Does | Created by | Status |
 |---|---|---|---|
 | `npm run verify` | Type check, Quartz lint, lint, unit, contract and database tests ([testing.md](testing.md#the-verify-command)) | T-002 | `[OPEN] OD-20` until T-002 |
-| `npm run dev` | Next.js dev server | T-001 | `[OPEN] OD-20` |
+| `npm run dev` | Next.js dev server on port 3000 (`-- --port N` for another) | T-001 | CONFIRMED (T-001) |
+| `npm run build` | Production build | T-001 | CONFIRMED (T-001) |
+| `npx eslint .` | Project lint (Next.js rules; ignores Quartz's layer-1 files, which the Quartz lint covers) | T-001 | CONFIRMED (T-001) |
 | `npx eslint -c quartz.eslint.config.mjs .` | Quartz lint alone | T-001 | CONFIRMED by Quartz's lint config |
 | `supabase start` / `supabase stop` | Local stack | T-004 | CONFIRMED |
 | Reset local DB and seed | `supabase db reset` (UNVERIFIED) | T-004 | `[OPEN] OD-20` |

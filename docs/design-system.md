@@ -47,7 +47,7 @@ What the registry installs (CONFIRMED from the registry JSON, 2026-12-14):
 | Item | Installs | Dependencies |
 |---|---|---|
 | `theme.json` | `components/quartz/tokens.css`, `base.css`, `styles.css` (styles imports tokens and base); registry deps `skill.json` and `portal.json` | `tailwindcss@^4.3.3`, `@tailwindcss/postcss@^4.3.3` |
-| `skill.json` | `.claude/skills/quartz/SKILL.md` **and** `.agents/skills/quartz/SKILL.md` (targets `~/…`, which shadcn resolves to the project root: UNVERIFIED, confirm in T-001) | none |
+| `skill.json` | `.claude/skills/quartz/SKILL.md` **and** `.agents/skills/quartz/SKILL.md` (targets `~/…`, which shadcn resolves to the project root: CONFIRMED in T-001; the two copies are identical) | none |
 | `lint.json` | `quartz.eslint.config.mjs` (project root) and `lib/quartz/lint/*` | `eslint@^9.39.5`, `@typescript-eslint/parser@^8.71.0` (dev) |
 
 Wiring, from the theme's own description:
@@ -212,7 +212,7 @@ From `SKILL.md`, the gaps Murmur hits, and Murmur's own:
 | Retry for a failed job row (Quartz gap) | Quartz's stand-in: a `variant="secondary" size="sm"` Button naming the item ("Replay post 4812") in the row's last cell. Lives in layer 3 as `ReplayButton`. |
 | One duration on its own (Quartz gap) | Use `formatDuration(ms)` / `formatDurations` as Quartz says (freshness and run times). |
 | Attachments on a sent message (Quartz gap) | Not hit. |
-| Sidebar for the page shell | `SKILL.md`'s page shell uses `SidebarProvider`, `Sidebar`, `SidebarInset` and `SidebarTrigger`, but no Sidebar component is in its component list. Where it comes from: UNVERIFIED (`[OPEN] OD-18`). T-001 checks the registry; if it's missing, stop and record it, then compose a layer-3 stand-in. |
+| Sidebar for the page shell | `SKILL.md`'s page shell uses `SidebarProvider`, `Sidebar`, `SidebarInset` and `SidebarTrigger`, but no Sidebar component is in its component list. T-001 checked: the registry (83 items) has no Sidebar (`[OPEN] OD-18`). Layer 3's `AppShell` (`components/murmur/app-shell.tsx`) is the stand-in: Quartz's top bar with the breadcrumb and the list container, no sidebar yet. |
 | Score cell, signal breakdown | Composed in layer 3 (above). |
 
 ## Rules (copied from Quartz; enforced by lint and review)
@@ -303,6 +303,7 @@ From `SKILL.md` at the SHA above:
 | Date | Quartz SHA | By | Notes |
 |---|---|---|---|
 | 2026-12-14 | `1ce5304466db2ba47a7a7524603e86df77c702bd` | docs | Read for documentation only; not installed |
+| 2026-12-14 | Registry (no SHA served); `SKILL.md` identical to the SHA above | T-001 | Installed with `shadcn@4.24.1`: theme, lint and 25 components. Installed `tokens.css` and `base.css` match `theme.json` byte for byte. Dependencies the installer added: `@base-ui/react`, `@fortawesome/free-solid-svg-icons`, `@tanstack/react-table`, `@tanstack/react-virtual`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@tailwindcss/postcss`, `@typescript-eslint/parser`; it also moved ESLint from 10 to 9 |
 
 ## Local patches
 

@@ -56,7 +56,7 @@ Module rules: [architecture.md](architecture.md#modules).
 
 Whether shadcn installs under `components/quartz/ui/…` exactly as `SKILL.md`'s import paths say
 (`@/components/quartz/ui/button`) is CONFIRMED by those import paths; the root-level placement of
-`.claude/` and `.agents/` is UNVERIFIED until T-001.
+`.claude/` and `.agents/` is CONFIRMED (T-001).
 
 ## Naming conventions
 
