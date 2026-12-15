@@ -8,7 +8,7 @@ failure paths ([ai-workflow.md](ai-workflow.md)).
 ## The `verify` command
 
 One command, no flags: `npm run verify`. It runs, in order, and stops at the first failure:
-1. Type check (`tsc --noEmit`).
+1. Type check (`next typegen` writes the route types into `.next/`, then `tsc --noEmit`).
 2. Quartz lint (`npx eslint -c quartz.eslint.config.mjs .`): the no-raw-values check.
 3. Project lint.
 4. Unit tests.

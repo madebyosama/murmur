@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify": "tsc --noEmit && eslint -c quartz.eslint.config.mjs . && eslint . && vitest run"
+    "verify": "next typegen && tsc --noEmit && eslint -c quartz.eslint.config.mjs . && eslint . && vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
