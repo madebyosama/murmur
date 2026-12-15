@@ -1,20 +1,21 @@
 # Testing
 
-How Murmur proves its requirements and promises. Tools are PROPOSED until T-002 sets them up
-(ASSUMED: Vitest for unit and integration tests, the Supabase local stack for database tests,
-Playwright plus an axe check for UI). A feature is **done** when its tests pass, including its
+How Murmur proves its requirements and promises. Vitest runs unit tests (T-002, CONFIRMED).
+Still ASSUMED: the Supabase local stack for database tests, Playwright plus an axe check for UI.
+Tests sit next to the code they test as `*.test.ts`. A feature is **done** when its tests pass, including its
 failure paths ([ai-workflow.md](ai-workflow.md)).
 
 ## The `verify` command
 
 One command, no flags: `npm run verify`. It runs, in order, and stops at the first failure:
-1. Type check (`tsc --noEmit`).
+1. Type check (`next typegen` writes the route types into `.next/`, then `tsc --noEmit`).
 2. Quartz lint (`npx eslint -c quartz.eslint.config.mjs .`): the no-raw-values check.
 3. Project lint.
 4. Unit tests.
 5. Contract tests (recorded fixtures; no network).
 6. Database tests against the local Supabase stack: RLS, migrations, pipeline and failure paths.
 
+Steps 1–4 run today (T-002); steps 5 and 6 join with the first adapter and T-004.
 CI runs the same command on every pull request ([development.md](development.md#ci)). Until
 `verify` exists, run the checks in [handoff.md](handoff.md#verification-commands).
 
@@ -55,7 +56,7 @@ Test IDs trace to requirements ([prd.md](prd.md)) and features ([features.md](fe
 | TST-120 | Evaluation gate: precision, false-positive rate and recall per Topic kind meet the current baseline ([below](#evaluation-set)) | REQ-030–033 | 3 |
 | TST-130 | Accessibility: axe check with zero serious violations; keyboard path through each key flow | NFR-010 | 1 |
 | TST-140 | Quartz lint passes (in `verify`) | NFR-010 | 1 |
-| TST-150 | Secrets: CI secret scan; client bundle contains no service-role key or server env var names; dependency scan has no high or critical findings | NFR-011 | 1 |
+| TST-150 | Secrets: CI secret scan; client bundle contains no service-role key or server env var names; dependency scan has no high or critical findings. Secret and dependency scans run in CI since T-002; the bundle check lands with T-004, when the first server env vars exist | NFR-011 | 1 |
 | TST-160 | Prompt injection: posts containing instructions ("ignore previous instructions…", fake JSON, HTML) never change output beyond the schema; free text renders as plain text | NFR-011, NFR-012 | 3 |
 | TST-170 | Deletion: after a workspace, account or Topic deletion, verification counts are 0 in every tenant table; audit row written; source deletion purges text within 24 h | REQ-071, REQ-072 | 4 |
 | TST-180 | Weight learning: no move below the minimum sample; step ≤ 2 points; weights within 0–40 and sum to 100; revert restores the previous version | REQ-060 | 4 |

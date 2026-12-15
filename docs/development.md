@@ -41,7 +41,7 @@ local file or an agent session** ([security.md](security.md#secrets)).
 
 | Command | Does | Created by | Status |
 |---|---|---|---|
-| `npm run verify` | Type check, Quartz lint, lint, unit, contract and database tests ([testing.md](testing.md#the-verify-command)) | T-002 | `[OPEN] OD-20` until T-002 |
+| `npm run verify` | Type check, Quartz lint, lint, unit tests (Vitest); contract and database tests join when they exist ([testing.md](testing.md#the-verify-command)) | T-002 | CONFIRMED (T-002) |
 | `npm run dev` | Next.js dev server on port 3000 (`-- --port N` for another) | T-001 | CONFIRMED (T-001) |
 | `npm run build` | Production build | T-001 | CONFIRMED (T-001) |
 | `npx eslint .` | Project lint (Next.js rules; ignores Quartz's layer-1 files, which the Quartz lint covers) | T-001 | CONFIRMED (T-001) |
@@ -75,8 +75,13 @@ local file or an agent session** ([security.md](security.md#secrets)).
 
 ## CI
 
-`.github/workflows/ci.yml` (T-002): on pull requests and `main`, install, start the local
-Supabase stack, run `npm run verify`, secret scan, dependency scan. Budget: GitHub Free's $12 of
+`.github/workflows/ci.yml` (T-002): on pull requests and pushes to `main`, two jobs:
+- `verify`: Node from `.nvmrc`, `npm ci`, `npm run verify`, then `npm audit --audit-level=high`
+  (the dependency scan; high and critical fail).
+- `secret-scan`: gitleaks over the full history (`gitleaks/gitleaks-action`, free for personal
+  accounts; an organisation-owned repo needs a free `GITLEAKS_LICENSE` secret).
+
+Starting the local Supabase stack joins the `verify` job with T-004. Budget: GitHub Free's $12 of
 compute a month (about 2,000 Linux minutes, estimated); if a run takes over 8 minutes, cache
 dependencies and the Supabase images before adding anything.
 
