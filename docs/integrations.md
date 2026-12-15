@@ -221,7 +221,7 @@ retried.
 |---|---|---|
 | Project skills | `.claude/skills/<name>/SKILL.md`; Claude loads a skill from its `description`. A skill folder may be a symlink to a directory elsewhere. | https://code.claude.com/docs/en/skills |
 | CLAUDE.md | Auto-loaded every session. When CLAUDE.md exists, AGENTS.md isn't read on its own: import it with `@AGENTS.md`. Imports recurse up to four hops and are skipped inside code spans. | https://code.claude.com/docs/en/memory |
-| Hooks | `hooks.PostToolUse` with `matcher: "Edit\|Write"`. The event JSON arrives on stdin, with the path at `tool_input.file_path`. Exit 2 sends stderr back to Claude (verified in the guide; the PostToolUse-specific row is UNVERIFIED). | https://code.claude.com/docs/en/hooks , https://code.claude.com/docs/en/hooks-guide |
+| Hooks | `hooks.PostToolUse` with `matcher: "Edit\|Write"`. The event JSON arrives on stdin, with the path at `tool_input.file_path`. Exit 2 sends stderr back to Claude. For PostToolUse the docs say "Shows stderr to Claude; the tool already ran" (CONFIRMED 2026-12-15, and seen working in T-003). | https://code.claude.com/docs/en/hooks , https://code.claude.com/docs/en/hooks-guide |
 | Permissions | `permissions.allow`, `ask` and `deny` arrays in `.claude/settings.json` (shared, committed) or `.claude/settings.local.json` (personal, git-ignored). Evaluated deny → ask → allow; the first match wins. `Bash(npm run *)` style wildcards. | https://code.claude.com/docs/en/permissions , https://code.claude.com/docs/en/settings |
 
 ## Still unverified: re-check before the phase that needs it

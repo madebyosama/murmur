@@ -91,57 +91,24 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
 
 1. **`CLAUDE.md`** contains one line, `@AGENTS.md`: Claude Code auto-loads CLAUDE.md, not
    AGENTS.md.
-2. **Quartz skill:** the theme install puts it at `.claude/skills/quartz/SKILL.md`, where Claude
-   Code discovers project skills and loads them by description during UI work. T-003 confirms it;
-   if missing, symlink the installed folder there (Claude Code follows symlinked skill folders).
-   One copy only.
-3. **`.claude/settings.json`** (shared, committed), created in T-003. Target shape:
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "Bash(npm run verify)",
-      "Bash(npm run test *)",
-      "Bash(npm run lint *)",
-      "Bash(npm run gen:types)",
-      "Bash(npx eslint -c quartz.eslint.config.mjs *)",
-      "Bash(supabase start)",
-      "Bash(supabase stop)",
-      "Bash(supabase status)",
-      "Bash(git status *)",
-      "Bash(git diff *)",
-      "Bash(git log *)",
-      "Bash(git show *)",
-      "Bash(git branch *)"
-    ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(supabase db push *)",
-      "Bash(supabase functions deploy *)",
-      "Bash(supabase link *)",
-      "Bash(vercel *)"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.production*)"
-    ]
-  },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "scripts/hook-check.sh" }]
-      }
-    ]
-  }
-}
-```
-
-   `scripts/hook-check.sh` reads `tool_input.file_path` from the hook's stdin JSON, runs the
-   Quartz lint and ESLint on that file plus the type check, and exits 2 with the errors on stderr
-   so Claude sees them (exit-code behaviour for PostToolUse: verify in T-003). Rules are evaluated
-   deny → ask → allow. Personal additions go in `.claude/settings.local.json` (git-ignored).
+2. **Quartz skill:** at `.claude/skills/quartz/SKILL.md`, where Claude Code discovers project
+   skills (CONFIRMED in T-003: a new session lists `quartz`). The identical `.agents/skills/quartz/`
+   copy is the installer's, for other agents; don't link or copy either.
+3. **`.claude/settings.json`** (shared, committed, T-003). Read the file for the exact rules:
+   - `allow`: `npm run verify`, the Quartz lint, and read-only git (`status`, `diff`, `log`, `show`,
+     `branch`). Add a command here in the task that creates it (tests, `gen:types`, `supabase
+     start|stop|status` in T-004), never before.
+   - `ask`: `git push`, `supabase db push`, `supabase functions deploy`, `supabase link`, `vercel`.
+   - `deny`: reading `.env` and `.env.production*`.
+   - Rules are evaluated deny → ask → allow. `Bash(x *)` also matches bare `x`, and each part of a
+     compound command (`&&`, `;`, `|`) is checked on its own
+     ([permissions](https://code.claude.com/docs/en/permissions)).
+   - Hook: `PostToolUse` on `Edit|Write` runs `scripts/hook-check.sh`. That script Quartz-lints the
+     edited `.js/.jsx/.ts/.tsx` file inside the project and exits 2 with the errors on stderr, which
+     Claude sees after the edit ([hooks](https://code.claude.com/docs/en/hooks), CONFIRMED in
+     T-003). The type check and project lint stay in `verify`: they cover the whole project and
+     are too slow to run on every edit.
+   - Personal additions go in `.claude/settings.local.json` (git-ignored).
 4. Anything destructive or touching production stays prompt-only. Never add production commands
    to `allow`.
 

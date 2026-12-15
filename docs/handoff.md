@@ -5,13 +5,16 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-15)
 
-- **Phase:** Phase 1 in progress. T-001 is done (PR #1, open). T-002 is done on branch
-  `t-002-verify-ci`, stacked on `t-001-app-skeleton`: rebase it onto `main` once PR #1 merges.
+- **Phase:** Phase 1 in progress. The open PRs form a stack: #1 (T-001) → #2 (T-002) →
+  T-003 on `t-003-guardrails`. Merge them in order, rebasing each onto `main` after the one below
+  it merges.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
   sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
   (type check, Quartz lint, project lint, Vitest) and CI (`verify`, `npm audit`, gitleaks). One
-  unit test: each intent has its own hue (D3). No schema, migrations or auth yet.
+  unit test: each intent has its own hue (D3). Claude Code guardrails: `.claude/settings.json`
+  (allow/ask/deny) and a PostToolUse hook that Quartz-lints each edited file. No schema, migrations
+  or auth yet.
 - **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 21 ADRs plus a template (D1–D6
   accepted, ADR-007 and ADR-021 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
@@ -25,26 +28,30 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-003: Claude Code guardrails.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Needs
-T-002 merged first.
+**T-004: Local sandbox.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Needs T-003 merged
+first, and Docker (or another container manager) running locally.
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md#claude-code-setup,
-docs/ai-workflow.md and the T-003 row in docs/roadmap.md.
-Do T-003: Claude Code guardrails.
-Create branch t-003-guardrails from main. Confirm the Quartz skill is at
-.claude/skills/quartz/SKILL.md (one copy only). Add .claude/settings.json with the permission
-allowlist and the PostToolUse hook from development.md, and scripts/hook-check.sh. First verify
-the PostToolUse exit-code 2 behaviour in the Claude Code docs and record the source.
-Done-check: in a new session the skills list shows quartz; an edit adding a raw colour gets hook
-feedback; `npm run verify` runs without a prompt; `git push` still prompts. Paste the real output.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md,
+docs/decisions/ADR-015-local-sandbox.md, docs/integrations.md#supabase, docs/data-model.md and the
+T-004 row in docs/roadmap.md.
+Do T-004: Local sandbox.
+Create branch t-004-local-sandbox from main. Install the Supabase CLI (record how in development.md), run
+`supabase init`, and start the local stack. Confirm the UNVERIFIED CLI commands (db reset, migration
+new, gen types) and whether pg_net, pg_trgm and pg_cron are available, with doc URLs, and record
+them in integrations.md. Add supabase/seed.sql (workspaces A and B, a@test, b@test, a member of A,
+one Topic of each kind, the canary workspace; only as far as tables exist), `npm run gen:types`
+and .env.example with names only. Also add the TST-150 bundle check (no server env var names in the
+client bundle) to CI, and the new commands to the allow list in .claude/settings.json.
+Done-check: `supabase start` then the reset command loads the seed; `npm run gen:types` writes
+types; `git check-ignore .env.local` prints it; `npm run verify` passes. Paste the real output.
 Update docs/development.md and this file, then open one PR.
 ```
 
-After T-003: T-004 (local sandbox, plus the TST-150 bundle check), T-005 (environments and
-previews), T-006 (theme, including dark mode: the shell is light-only until then).
+After T-004: T-005 (environments and previews), T-006 (theme, including dark mode: the shell is
+light-only until then), T-007 (tenancy schema).
 
 ## Verification commands
 
@@ -86,11 +93,10 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 
 ## Blockers and unverified facts
 
-Nothing blocks T-003 except merging PR #1 and T-002. These need checking before the task named:
+Nothing blocks T-004 except merging PRs #1, #2 and T-003. These need checking before the task named:
 
 | Fact (UNVERIFIED) | Before |
 |---|---|
-| PostToolUse exit-code 2 behaviour | T-003 |
 | Supabase CLI migration and seed commands; `pg_net`, `pg_trgm`, `pg_cron` on Free; Free log retention; what keeps a Free project awake | T-004 |
 | Branch protection on private Free repos (OD-16) | T-005 |
 | HN Algolia rate limit and error shapes | T-017 |
@@ -112,3 +118,4 @@ Nothing blocks T-003 except merging PR #1 and T-002. These need checking before 
 | 2026-12-14 | Documentation bootstrap | All docs and ADRs; research recorded with URLs; Quartz SHA recorded | T-001 |
 | 2026-12-14 | T-001 | App skeleton, Quartz installed, layout, `AppShell`, `meaning.ts`; OD-18 answered (no Sidebar); skill paths confirmed; project ESLint ignores layer 1 (Quartz's own lint covers it) | T-002 |
 | 2026-12-15 | T-002 | `npm run verify`, Vitest with one real test, CI (verify, npm audit, gitleaks); `@types/node` raised to 26 to match `.nvmrc` (Vitest's peer range); `.DS_Store` untracked | T-003 |
+| 2026-12-15 | T-003 | `.claude/settings.json` (allow only commands that exist; ask for push and deploys; deny `.env` reads); `scripts/hook-check.sh` Quartz-lints each edited file (type check left to `verify`); PostToolUse exit 2 confirmed; `.claude/settings.local.json` git-ignored | T-004 |
