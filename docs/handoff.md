@@ -3,54 +3,58 @@
 The state of the project for the next session. **Update this at the end of every substantial
 session** (AGENTS.md rule 12).
 
-## Current state (2026-12-14)
+## Current state (2026-12-15)
 
-- **Phase:** Phase 1 in progress; T-001 done on branch `t-001-app-skeleton`.
+- **Phase:** Phase 1 in progress. T-001 is done (PR #1, open). T-002 is done on branch
+  `t-002-verify-ci`, stacked on `t-001-app-skeleton`: rebase it onto `main` once PR #1 merges.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
-  sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. No schema,
-  migrations, auth or tests yet.
+  sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
+  (type check, Quartz lint, project lint, Vitest) and CI (`verify`, `npm audit`, gitleaks). One
+  unit test: each intent has its own hue (D3). No schema, migrations or auth yet.
 - **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 21 ADRs plus a template (D1–D6
   accepted, ADR-007 and ADR-021 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
   the copy read at `1ce5304466db2ba47a7a7524603e86df77c702bd`; the registry serves no SHA, so the
   exact source commit of the other files is UNVERIFIED ([design-system.md](design-system.md)).
+- **Repo:** `madebyosama/murmur` is **public** and personal (checked 2026-12-15), so gitleaks needs
+  no licence. OD-16 asks about private repos; it stays open for T-005.
+- **Carried forward:** TST-150's client-bundle check (no server env var names in the bundle) has
+  nothing to check until T-004 adds the first server env vars; add it then.
 - **Measured numbers:** none.
 
 ## Next task
 
-**T-002: One `verify` command and CI** (NFR-011, TST-140, TST-150). Full row in
-[roadmap.md](roadmap.md#phase-1-tasks). T-001's pull request must be merged first.
+**T-003: Claude Code guardrails.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Needs
+T-002 merged first.
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/testing.md, docs/development.md and
-the T-002 row in docs/roadmap.md.
-Do T-002: One verify command and CI (NFR-011, TST-140, TST-150).
-Create branch t-002-verify-ci from main. Add `npm run verify`: tsc --noEmit, then
-`eslint -c quartz.eslint.config.mjs .`, then `eslint .`, then Vitest (install it; one placeholder
-test). Add .github/workflows/ci.yml running verify on every pull request and on main with Node from
-.nvmrc, plus a secret scan and a dependency scan where high and critical findings fail the build.
-Use only free GitHub features (ADR-021).
-Done-check: `npm run verify` exits 0 locally; the PR shows the CI check green; a throwaway commit
-with a raw colour in a component makes CI fail (then drop it). Paste the real output of each.
-Update docs/development.md and docs/testing.md and this file, then open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md#claude-code-setup,
+docs/ai-workflow.md and the T-003 row in docs/roadmap.md.
+Do T-003: Claude Code guardrails.
+Create branch t-003-guardrails from main. Confirm the Quartz skill is at
+.claude/skills/quartz/SKILL.md (one copy only). Add .claude/settings.json with the permission
+allowlist and the PostToolUse hook from development.md, and scripts/hook-check.sh. First verify
+the PostToolUse exit-code 2 behaviour in the Claude Code docs and record the source.
+Done-check: in a new session the skills list shows quartz; an edit adding a raw colour gets hook
+feedback; `npm run verify` runs without a prompt; `git push` still prompts. Paste the real output.
+Update docs/development.md and this file, then open one PR.
 ```
 
-After T-002: T-003 (Claude Code guardrails), T-004 (local sandbox), T-005 (environments and
+After T-003: T-004 (local sandbox, plus the TST-150 bundle check), T-005 (environments and
 previews), T-006 (theme, including dark mode: the shell is light-only until then).
 
 ## Verification commands
 
-`npm run verify` doesn't exist until T-002. Until then, run:
+`npm run verify` runs the type check, Quartz lint, project lint and unit tests, stopping at the
+first failure. CI also runs `npm audit --audit-level=high` and gitleaks. By hand, also check:
 
 | Check | Command |
 |---|---|
 | Build | `npm run build` |
-| Quartz lint (no raw values) | `npx eslint -c quartz.eslint.config.mjs .` |
-| Type check | `npx tsc --noEmit` |
-| No Quartz files edited | `git diff --stat main -- components/quartz lib/quartz quartz.eslint.config.mjs .claude/skills/quartz` shows only additions from the installer |
+| No Quartz files edited | `git diff --stat main -- components/quartz lib/quartz quartz.eslint.config.mjs .claude/skills/quartz` is empty |
 | No secrets staged | `git diff --cached --name-only` contains no `.env` file other than `.env.example` |
 
 ## Open decisions
@@ -78,11 +82,11 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 | OD-17 | Who may delete a Topic | **Any member** (owners can restore from audit) | Small teams; Topics are shared work | Owners only |
 | OD-18 | Where Quartz's Sidebar comes from | **Not in the registry (checked in T-001). Keep the layer-3 `AppShell` stand-in without a sidebar; add navigation in layer 3 when Phase 2 screens need it, and report the gap upstream** | `SKILL.md`'s page shell names Sidebar, but its component list doesn't | Use shadcn's own sidebar themed by Quartz tokens (risk: not Quartz-reviewed) |
 | OD-19 | Use Google News RSS at all | **Yes, behind a flag, storing headline, link and source only** | Useful for brand news; no official docs, so it may break or be disallowed | Publisher RSS feeds only |
-| OD-20 | Toolchain details: schema library, test runners, exact Supabase CLI commands | **Decide in T-001 to T-004** (ASSUMED zod, Vitest, Playwright) and record in development.md | Small, reversible choices best made with the code | Decide now without the code |
+| OD-20 | Toolchain details: schema library, test runners, exact Supabase CLI commands | **Decide in T-001 to T-004** (Vitest decided in T-002; ASSUMED zod, Playwright) and record in development.md | Small, reversible choices best made with the code | Decide now without the code |
 
 ## Blockers and unverified facts
 
-Nothing blocks T-002. These need checking before the task named:
+Nothing blocks T-003 except merging PR #1 and T-002. These need checking before the task named:
 
 | Fact (UNVERIFIED) | Before |
 |---|---|
@@ -107,3 +111,4 @@ Nothing blocks T-002. These need checking before the task named:
 |---|---|---|---|
 | 2026-12-14 | Documentation bootstrap | All docs and ADRs; research recorded with URLs; Quartz SHA recorded | T-001 |
 | 2026-12-14 | T-001 | App skeleton, Quartz installed, layout, `AppShell`, `meaning.ts`; OD-18 answered (no Sidebar); skill paths confirmed; project ESLint ignores layer 1 (Quartz's own lint covers it) | T-002 |
+| 2026-12-15 | T-002 | `npm run verify`, Vitest with one real test, CI (verify, npm audit, gitleaks); `@types/node` raised to 26 to match `.nvmrc` (Vitest's peer range); `.DS_Store` untracked | T-003 |
