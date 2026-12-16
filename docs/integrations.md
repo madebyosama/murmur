@@ -160,10 +160,25 @@ AI calls and raise the spend alert. Schema failure → one retry, then `rules_on
 | `pg_net`, `pg_trgm` extensions | UNVERIFIED (ASSUMED available). Confirm in T-004. | | |
 
 **Local development:** `supabase start` needs a container manager compatible with the Docker API
-(OrbStack, Docker Desktop, Rancher Desktop, Podman or colima). `supabase init` creates the
-`supabase/` folder. Types: `npx supabase gen types typescript` (local), or with
-`--remote="$PROJECT_REF"`. `supabase migration new`, `supabase db reset` and how seeding runs are
-UNVERIFIED: the migrations page wasn't fetched. Confirm in T-004. Sources:
+(OrbStack, Docker Desktop, Rancher Desktop, Podman or colima).
+
+From the CLI's own `--help`, version 3.6.0 (the pinned dev dependency), checked 2026-12-16 in T-004:
+- `supabase init` creates `supabase/config.jsonc` (JSON with comments; CLI 3 no longer writes
+  `config.toml`), `supabase/.gitignore` and `supabase/README.md`. The generated config already sets
+  `db.seed.sql_paths` to `["./seed.sql"]`, Postgres `major_version` 17, API port 54321, DB 54322,
+  Studio 54323 and the local mail catcher on 54324.
+- `supabase db reset`: "Resets a database to current migrations", then runs the seed; `--no-seed`
+  skips it, `--sql-paths` overrides the seed files. **Local by default; `--remote` targets the
+  linked or a named hosted project.**
+- `supabase migration new <name>`: "Create an empty migration script". Local only.
+- `supabase gen types`: TypeScript by default (`--lang`), local by default, `--remote` for hosted.
+- `supabase start -x <container>` skips containers (gotrue, realtime, storage-api, imgproxy, kong,
+  mailpit, postgrest, postgres-meta, studio, edge-runtime, logflare, vector, supavisor).
+- `supabase db dump -f <file>` writes a dump (`--data-only`, `--schema`); local by default (T-014).
+
+What `--help` can't show stays UNVERIFIED until the stack runs (blocked in T-004: no hardware
+virtualization on the dev machine): that the reset really loads the seed, the shape of the
+generated types, and whether `pg_net`, `pg_trgm` and `pg_cron` are available locally. Sources:
 https://supabase.com/docs/guides/local-development ,
 https://supabase.com/docs/guides/local-development/cli/getting-started ,
 https://supabase.com/docs/guides/api/rest/generating-types

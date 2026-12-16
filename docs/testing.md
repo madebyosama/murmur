@@ -56,7 +56,7 @@ Test IDs trace to requirements ([prd.md](prd.md)) and features ([features.md](fe
 | TST-120 | Evaluation gate: precision, false-positive rate and recall per Topic kind meet the current baseline ([below](#evaluation-set)) | REQ-030–033 | 3 |
 | TST-130 | Accessibility: axe check with zero serious violations; keyboard path through each key flow | NFR-010 | 1 |
 | TST-140 | Quartz lint passes (in `verify`) | NFR-010 | 1 |
-| TST-150 | Secrets: CI secret scan; client bundle contains no service-role key or server env var names; dependency scan has no high or critical findings. Secret and dependency scans run in CI since T-002; the bundle check lands with T-004, when the first server env vars exist | NFR-011 | 1 |
+| TST-150 | Secrets: CI secret scan; client bundle contains no service-role key or server env var names; dependency scan has no high or critical findings. Secret and dependency scans run in CI since T-002; the bundle check runs in CI since T-004 (`npm run check:bundle` after the build; names from `.env.example`) | NFR-011 | 1 |
 | TST-160 | Prompt injection: posts containing instructions ("ignore previous instructions…", fake JSON, HTML) never change output beyond the schema; free text renders as plain text | NFR-011, NFR-012 | 3 |
 | TST-170 | Deletion: after a workspace, account or Topic deletion, verification counts are 0 in every tenant table; audit row written; source deletion purges text within 24 h | REQ-071, REQ-072 | 4 |
 | TST-180 | Weight learning: no move below the minimum sample; step ≤ 2 points; weights within 0–40 and sum to 100; revert restores the previous version | REQ-060 | 4 |
