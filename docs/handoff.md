@@ -5,8 +5,18 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-008 are merged (PRs #1 to #8). **T-011 is built**;
-  its first real deploy waits for the founder (below).
+- **Phase:** Phase 1 in progress. T-001 to T-008 and T-011 are merged (PRs #1 to #9; PR #9 merged
+  by the agent overnight, as the founder allowed). **T-010 is done** on branch `t-010-logging`.
+- **T-010 in plain words:** jobs and people's actions now leave a record.
+  - `core/log.ts`: one JSON line per event. Only fixed fields can be logged (job, run id, item,
+    stage, time, error), and emails or long tokens in the message are masked.
+  - `core/pipeline/run.ts`: every job runs through `runJob`, which writes a `job_runs` row when it
+    starts and when it ends. A failed job leaves a `failed` row saying why, then the error is
+    raised again, so nothing fails silently. Tested against the real local table.
+  - `audit_log`: inviting, joining, role changes, removing and leaving each write one row, with
+    who did it. Owners can read their workspace's log; nobody can edit or delete it.
+- **Permission rule changed (founder, 2026-12-19):** plain `npx supabase db reset` (local) no
+  longer asks; with `--remote`, `--linked` or `--db-url` it is blocked (`.claude/settings.json`).
 - **T-011 in plain words:** a safe way to put database changes on `murmur-dev`.
   - CI now proves every migration applies to an empty database, and that a branch's new
     migrations apply on top of `main`'s database holding `main`'s test data
@@ -113,19 +123,18 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-010: Logging, run records and audit.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
+**T-012: Feature flags.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
 Overnight plan (founder, 2026-12-18): T-010, T-012, T-014 while the founder sleeps; T-009 and
 T-013 wait for the founder (UI check; Slack webhook).
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/architecture.md#observability,
-docs/data-model.md, docs/security.md and the T-010 row in docs/roadmap.md. Branch
-t-010-logging from main. Build the logger (no post text, no PII fields), the job_runs and audit_log
-tables (add both to supabase/tests/rls.test.sql) and audit writes for membership actions.
-Done-check: the row's check, with real output. Update the docs in plain words, run npm run
-verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/data-model.md (feature_flags),
+docs/testing.md (TST-194) and the T-012 row in docs/roadmap.md. Branch t-012-flags from main.
+Build the feature_flags table (add it to supabase/tests/rls.test.sql; flag changes write
+audit_log) and core/flags.ts with a short cache. Done-check: TST-194 passes, with real output.
+Update the docs in plain words, run npm run verify, and open one PR.
 ```
 
 Still waiting for the founder: the first **Deploy database** run (T-011, needs `DEV_DB_URL`).
@@ -205,3 +214,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-007 | Tenancy migration (3 tables, `is_member`, RLS, sign-up trigger per ADR-023, invite/accept/remove/role functions with last-owner and 20-a-day rules); `seed.sql` (a, b, c @test); 31 pgTAP tests in `npm run test:db`, now part of `verify` and CI; types regenerated | T-008 |
 | 2026-12-18 | T-008 | `supabase/tests/rls.test.sql`: TST-010 for all 3 tables as `a@test` and signed out (read/add/change/delete on B), control check, function checks, 2 meta-tests; proven failing with a loosened policy and with an untested table. Founder: T-011 before T-009 | T-011 |
 | 2026-12-18 | T-011 (built) | TST-110 in CI (`supabase start` on empty + `scripts/test-new-migrations.sh` on main's schema and seed); `deploy-db.yml` (by hand, from `main`, dry run by default, dev only); merge rule recorded in development.md. First deploy run waits for the `DEV_DB_URL` secret | T-010 |
+| 2026-12-19 | T-010 | `core/log.ts` (fixed fields, masks emails/tokens), `core/pipeline/run.ts` (`runJob` + `restRunStore`), `job_runs` and `audit_log` (append-only, written by triggers on the tenancy tables); RLS suite now 5 tables; `audit.test.sql`; local `db reset` no longer asks | T-012 |

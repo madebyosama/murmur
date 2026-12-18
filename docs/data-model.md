@@ -142,6 +142,12 @@ checks `workspace_members` for `auth.uid()`. Policies:
 the workspaces they belong to. They never write these three tables directly; every change goes
 through one of the functions named above, which check who is asking. Signed-out visitors get
 nothing. The invite link carries a random token; the database keeps only its hash.
+**Built in T-010** (`*_run_records_and_audit.sql`): `job_runs` (no client access; a run is
+`running`, `ok` or `failed`, and a failed run must say why) and `audit_log` (owners read their
+workspace's rows; nobody can change or delete a row, not even the service role). Triggers on the
+three tenancy tables write the audit rows, so every path is covered: sign-up, invites, accepting,
+role changes, removing and leaving. `audit_log.workspace_id` is not a foreign key, so the history
+stays after a workspace is deleted.
 | `topics`, `topic_sources`, `alert_channels` | members | members (create, edit); delete: members (PROPOSED; `[OPEN] OD-17` whether only owners may delete) |
 | `topic_weight_versions` | members | service role; re-activate via RPC (members) |
 | `topic_posts`, `ai_labels`, `scores`, `themes`, `theme_weeks`, `insights_reports`, `spend_daily` | members | service role only |

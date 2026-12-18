@@ -267,6 +267,10 @@ Rules:
   growing. Sent to the operator Slack channel by `watchdog`.
 - **Canary:** a system workspace with a Topic on stable terms (such as "Hacker News") runs every
   cycle end-to-end; its posts never alert users.
+- **Built so far (T-010):** `core/log.ts` (the logger: only the fields above can be logged, and
+  emails and long tokens in `msg`/`error` are masked) and `core/pipeline/run.ts` (`runJob`: every
+  job goes through it; it writes the `job_runs` row at start and finish, records a failure, then
+  throws it on). Jobs pass it `restRunStore(url, serviceRoleKey)`.
 - **Health:** `GET /api/health` returns 200 with DB reachability and the age of the last
   successful run per job; 503 if the DB is unreachable. Users see a "Sources" status
   (REQ-045); operators see the source-health view (REQ-110). **Built so far (T-005):** the

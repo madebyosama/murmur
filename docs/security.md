@@ -89,6 +89,10 @@ create/edit/delete, alert channel changes, export, deletion requests and complet
 restores, flag changes, replays and any operator access to workspace data. Append-only (no update
 or delete grants).
 
+**Built in T-010:** membership actions (invite, accept, role change, remove, leave) and workspace
+create/rename, written by database triggers. Update and delete are revoked even from the service
+role. The others on the list come with their features.
+
 ## Supply chain
 
 - Lockfile committed; CI dependency scan fails on high or critical findings (T-002).

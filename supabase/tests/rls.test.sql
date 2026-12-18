@@ -3,15 +3,18 @@
 -- select, insert, update and delete aimed at workspace B. All must touch zero rows.
 -- The meta-tests fail when a table in `public` is missing from rls_tables below or has RLS off:
 -- a new table must be added here, with its workspace column and an update that would change it.
+-- A system table (no workspace column, ws_col null) must show signed-in users and visitors no rows at all.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(51);
 
-create temp table rls_tables (tbl text primary key, ws_col text not null, change text not null);
+create temp table rls_tables (tbl text primary key, ws_col text, change text not null);
 insert into rls_tables values
   ('workspaces', 'id', 'name = name || ''!'''),
   ('workspace_members', 'workspace_id', 'role = case role when ''owner'' then ''member'' else ''owner'' end'),
-  ('workspace_invites', 'workspace_id', 'email = ''x'' || email');
+  ('workspace_invites', 'workspace_id', 'email = ''x'' || email'),
+  ('audit_log', 'workspace_id', 'action = ''x'''),
+  ('job_runs', null, 'status = ''ok''');
 
 select set_config('t.a', (select id::text from public.workspaces where name = 'Workspace A'), true);
 select set_config('t.b', (select id::text from public.workspaces where name = 'Workspace B'), true);
@@ -19,6 +22,11 @@ select set_config('t.b', (select id::text from public.workspaces where name = 'W
 insert into public.workspace_invites (workspace_id, email, role, token_hash)
 values (current_setting('t.a')::uuid, 'pa@test', 'member', sha256('pa')),
        (current_setting('t.b')::uuid, 'pb@test', 'member', sha256('pb'));
+insert into public.job_runs (job, correlation_id) values ('rls-test', gen_random_uuid());
+-- B's rows in a table: those of workspace B, or every row of a system table.
+create function pg_temp.b_rows(ws_col text) returns text language sql as $$
+  select case when ws_col is null then 'true' else format('%I = %L', ws_col, current_setting('t.b')) end;
+$$;
 
 -- Runs one statement as a user (a uuid) or signed out (null). Returns the rows it touched,
 -- or -1 when Postgres refused it (permission denied or an RLS check).
@@ -49,18 +57,18 @@ select is_empty($$select tablename from pg_tables where schemaname = 'public' an
 select ok(pg_temp.act('00000000-0000-0000-0000-00000000000a',
     format('select 1 from public.%I where %I = %L', tbl, ws_col, current_setting('t.a'))) > 0,
   format('a@test sees its own rows in %s', tbl))
-from rls_tables order by tbl;
+from rls_tables where ws_col is not null order by tbl;
 
--- 24 checks: 3 tables x 2 people x select, insert, update, delete against workspace B.
-select ok(pg_temp.act(who, format(op, tbl, ws_col, current_setting('t.b'), change)) <= 0,
+-- 40 checks: 5 tables x 2 people x select, insert, update, delete against workspace B.
+select ok(pg_temp.act(who, format(op, tbl, pg_temp.b_rows(ws_col), change)) <= 0,
   format('%s cannot %s workspace B rows in %s', label, verb, tbl))
 from rls_tables
 cross join (values ('00000000-0000-0000-0000-00000000000a', 'a@test'), (null, 'signed-out')) as people (who, label)
 cross join (values
-  ('read', 'select 1 from public.%1$I where %2$I = %3$L'),
-  ('add', 'insert into public.%1$I (%2$I) values (%3$L)'),
-  ('change', 'update public.%1$I set %4$s where %2$I = %3$L'),
-  ('delete', 'delete from public.%1$I where %2$I = %3$L')
+  ('read', 'select 1 from public.%1$I where %2$s'),
+  ('add', 'insert into public.%1$I default values'),
+  ('change', 'update public.%1$I set %3$s where %2$s'),
+  ('delete', 'delete from public.%1$I where %2$s')
 ) as ops (verb, op)
 order by tbl, label, verb;
 

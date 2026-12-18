@@ -87,6 +87,10 @@ Test IDs trace to requirements ([prd.md](prd.md)) and features ([features.md](fe
 - RPCs and `security definer` functions: called with B's IDs as `a@test`, they return nothing or
   an error.
 
+**Since T-010** the suite covers five tables: `job_runs` has no workspace column, so it is checked
+as a system table (signed-in users and visitors see and change nothing). `supabase/tests/audit.test.sql`
+checks each membership action writes its audit row and that the log is append-only.
+
 **Built in T-008:** `supabase/tests/rls.test.sql`, run by `npm run test:db` (so by `verify` and
 CI). In plain words:
 - It signs in as `a@test` and as a signed-out visitor, and tries to read, add, change and delete
