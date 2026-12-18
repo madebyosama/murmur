@@ -15,7 +15,7 @@ Edge Functions on Free: 150 s wall clock, 2 s CPU.
 ## Decision
 
 - Supabase per environment: `murmur-dev` and `murmur-prod` (the 2 Free projects) plus the local
-  CLI stack.
+  CLI stack. `murmur-prod` is created at Phase 4 entry ([ADR-022](ADR-022-prod-project-later.md)).
 - Postgres holds all state with RLS; Supabase Auth for sign-in; pg_cron triggers Edge Functions
   for every scheduled job ([ADR-012](ADR-012-job-runner.md)).
 

@@ -71,11 +71,16 @@ local file or an agent session** ([security.md](security.md#secrets)).
   revert away.
 - The repo is `pxlshelf/murmur`. Agents open PRs with the GitHub CLI (`gh pr create`), signed in as
   `pxlshelf`. Only the founder merges.
-- `main` is protected: CI's `verify` must be green before merging (availability on a private
-  Free repo: `[OPEN] OD-16`; the fallback is a public status check plus the founder's rule never
-  to merge red).
+- `main` is protected (T-005, 2026-12-18): GitHub refuses a merge until CI's `verify` check is
+  green, and that applies to admins too. The repo is public, and public repos get branch
+  protection on GitHub Free.
 - Every PR gets a Vercel preview (Preview env vars → `murmur-dev`, never production). The founder
   clicks through it before merging.
+- **Which database is this deployment using?** Open `/api/health` on it. It answers
+  `{"status":"ok","project":"<ref>"}`: `<ref>` is the Supabase project ID (the part before
+  `.supabase.co`), or `local` for the Docker stack. `down` (503) means Supabase's
+  `/auth/v1/health` didn't answer OK within 3 s; `misconfigured` (503) means the Supabase variables aren't set. Production says
+  `misconfigured` until `murmur-prod` exists at Phase 4 ([ADR-022](decisions/ADR-022-prod-project-later.md)).
 - PR description: task ID, REQ/NFR/FEAT IDs, the done-check command and its real output, screen
   captures at 390 and 1280 px in both themes for UI changes, docs updated.
 
@@ -121,6 +126,12 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
    - Personal additions go in `.claude/settings.local.json` (git-ignored).
 4. Anything destructive or touching production stays prompt-only. Never add production commands
    to `allow`.
+5. **Supabase connector (T-005):** Supabase's MCP server lets an agent query `murmur-dev` without
+   any key in the session. It is set up per person, not committed:
+   `claude mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_ref=<murmur-dev ref>&read_only=true"`,
+   then `/mcp` → supabase → sign in. `project_ref` locks it to `murmur-dev`, so it can never
+   reach `murmur-prod`; `read_only=true` blocks writes. Turn writes on only for a task that
+   needs them (T-011), and never point it at production.
 
 ## Conventions
 

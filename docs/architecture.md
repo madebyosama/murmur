@@ -269,7 +269,10 @@ Rules:
   cycle end-to-end; its posts never alert users.
 - **Health:** `GET /api/health` returns 200 with DB reachability and the age of the last
   successful run per job; 503 if the DB is unreachable. Users see a "Sources" status
-  (REQ-045); operators see the source-health view (REQ-110).
+  (REQ-045); operators see the source-health view (REQ-110). **Built so far (T-005):** the
+  project ref and whether Supabase's `/auth/v1/health` answers (`app/api/health/route.ts`; hosted
+  `/rest/v1/` needs a secret key, so it can't be used); job ages and a
+  DB-level check come with the watchdog (T-025).
 
 ## Failure modes
 

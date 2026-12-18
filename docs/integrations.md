@@ -157,7 +157,7 @@ AI calls and raise the spend alert. Schema failure → one retry, then `rules_on
 | Read replicas | Plan UNVERIFIED. `[LATER]`. | | https://supabase.com/docs/guides/platform/read-replicas |
 | Status page | https://status.supabase.com/ | | |
 | Log retention | UNVERIFIED on Free. Pro: 7 days. | | https://supabase.com/pricing |
-| `pg_net`, `pg_trgm`, `pg_cron` extensions | **Local: available, none enabled** (T-004, 2026-12-18, `pg_available_extensions` on `postgres:17.12.0.006`): `pg_cron` 1.6.4, `pg_net` 0.20.4, `pg_trgm` 1.6. Hosted Free: UNVERIFIED, check in T-005. | | https://supabase.com/docs/guides/database/extensions , https://www.postgresql.org/docs/17/pgtrgm.html |
+| `pg_net`, `pg_trgm`, `pg_cron` extensions | **Local: available, none enabled** (T-004, 2026-12-18, `pg_available_extensions` on `postgres:17.12.0.006`): `pg_cron` 1.6.4, `pg_net` 0.20.4, `pg_trgm` 1.6. **Hosted Free (`murmur-dev`): the same three versions, available, none enabled** (T-005, 2026-12-18, same query through the Supabase connector). Switching one on is a migration in the task that first needs it. | | https://supabase.com/docs/guides/database/extensions , https://www.postgresql.org/docs/17/pgtrgm.html |
 
 **Local development:** `supabase start` needs a container manager compatible with the Docker API
 (OrbStack, Docker Desktop, Rancher Desktop, Podman or colima).
@@ -201,7 +201,7 @@ https://supabase.com/docs/guides/api/rest/generating-types
 | Item | Fact | Source |
 |---|---|---|
 | Actions on private repos (Free) | $12 a month of included compute, not a fixed minute count. That is about 2,000 Linux 2-core minutes (estimated at $0.006 a minute). 500 MB artifacts; 10 GB cache per repo. Usage is blocked at the limit unless a payment method is on file. | https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions |
-| Branch protection on private repos (Free) | The docs page doesn't say which plans include it. | UNVERIFIED: `[OPEN] OD-16` |
+| Branch protection on private repos (Free) | The docs page doesn't say which plans include it. Not needed: the repo is public, and protection on its `main` was switched on through the API on 2026-12-18 (T-005). | UNVERIFIED for private repos; CONFIRMED for this public repo |
 
 ### Resend
 
@@ -243,7 +243,7 @@ retried.
 
 | Fact | Needed by |
 |---|---|
-| Supabase Free: what counts as activity; whether pg_cron prevents pausing; Free log retention; `pg_net`, `pg_trgm` and `pg_cron` on hosted Free (local: available, T-004); that the reset loads the seed | T-005, T-007, Phase 2 |
+| Supabase Free: what counts as activity; whether pg_cron prevents pausing; Free log retention; that the reset loads the seed (`pg_net`, `pg_trgm`, `pg_cron`: available locally and on hosted Free, T-005) | T-007, Phase 2 |
 | HN Algolia rate limit and error shapes | T-017 |
 | GitHub branch protection on private Free repos | T-005 |
 | Bluesky search auth, limits, errors | Phase 4 (first task) |
