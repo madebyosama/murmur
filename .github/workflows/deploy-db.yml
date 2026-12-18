@@ -1,0 +1,47 @@
+name: Deploy database
+
+# Applies the migrations on main to a hosted Supabase database. Started by hand only:
+# GitHub → Actions → Deploy database → Run workflow. Leave "dry run" ticked to see what would
+# be applied; untick it to apply. Never run migrations against a hosted database from a laptop.
+# shortcut: dev only; add a `prod` choice and a PROD_DB_URL secret when murmur-prod exists (Phase 4, ADR-022).
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which database
+        type: choice
+        options: [dev]
+        default: dev
+      dry_run:
+        description: Dry run (only list what would be applied)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency: deploy-db # never two deploys at once
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' # only merged, CI-checked migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations to ${{ inputs.target }}${{ inputs.dry_run && ' (dry run)' || '' }}
+        env:
+          DB_URL: ${{ secrets.DEV_DB_URL }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::The DEV_DB_URL secret is missing. Add murmur-dev's Session pooler connection string under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          npx supabase db push --remote="$DB_URL" $DRY_RUN --yes

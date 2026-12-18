@@ -26,15 +26,19 @@ Order for every release (expand-first, so the running version never breaks;
 [releases.md](releases.md#migrations-expand-migrate-contract)):
 
 1. CI `verify` green on the PR, founder clicked through the preview, PR merged to `main`.
-2. **Migrations to prod**: the `deploy-db` GitHub workflow, started by hand (`workflow_dispatch`),
-   runs the expand migrations against `murmur-prod`. Prod is never migrated from a laptop.
+2. **Migrations**: the `deploy-db` GitHub workflow (`.github/workflows/deploy-db.yml`, T-011),
+   started by hand: GitHub → Actions → **Deploy database** → **Run workflow**, on `main`. Pick the
+   target, leave **Dry run** ticked first to see what would be applied, then run again unticked.
+   It runs `supabase db push` with the target's connection string from a GitHub secret
+   (`DEV_DB_URL` for `murmur-dev`). Today only `dev` exists; `prod` and `PROD_DB_URL` are added
+   with `murmur-prod` at Phase 4 ([ADR-022](decisions/ADR-022-prod-project-later.md)). A hosted
+   database is never migrated from a laptop.
 3. **Edge Functions**: the same workflow deploys changed functions to `murmur-prod`.
 4. **Web app**: Vercel deploys `main` to production automatically.
 5. Watch the watchdog channel and `/api/health` for 30 minutes.
 6. Contract migrations ship in a later release, after the code that needed the old shape is gone.
 
-Exact commands are `[OPEN] OD-20` until the stack exists: T-004 and T-011 fill them in
-[development.md](development.md#commands).
+Commands: [development.md](development.md#commands) (T-004, T-011).
 
 ## SLOs and error-budget policy
 

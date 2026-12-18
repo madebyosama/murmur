@@ -54,6 +54,8 @@ local file or an agent session** ([security.md](security.md#secrets)).
 | `npx supabase migration new <name>` | Empty migration file in `supabase/migrations/` | T-004 | CONFIRMED (T-007). Then write the SQL and run `db reset` to apply it |
 | `npm run gen:types` | `scripts/gen-types.mts`: local DB types into `core/database.types.ts`, written only if the CLI succeeds (60 s timeout) | T-004 | CONFIRMED (T-004: writes the file in about 3 s; no stack: exits 1, writes nothing). Commit the output |
 | `npm run check:bundle` | After `npm run build`: fails if any server-only name from `.env.example` appears under `.next/static` (TST-150) | T-004 | CONFIRMED (T-004: passes on the build; fails on a planted name) |
+| `bash scripts/test-new-migrations.sh [base]` | TST-110: rebuilds `base`'s schema (default `origin/main`) with its seed data, then applies only this branch's new migrations, the way a real deploy meets them. Runs in CI after `verify`. Afterwards run `npx supabase db reset` to get the normal seed back | T-011 | CONFIRMED (T-011: from `271b4e9`, the tenancy migration applies; with no new migrations it exits 0) |
+| Deploy database (GitHub Actions, by hand) | Applies `main`'s migrations to `murmur-dev` (`DEV_DB_URL` secret). Dry run by default. See [operations.md](operations.md#deploy) | T-011 | Built; first run waits for the `DEV_DB_URL` secret |
 | `npm run replay -- --stage … --from … --to …` | Replay a stage | T-023 | `[OPEN] OD-20` |
 | `scripts/db-dump.sh` | Manual encrypted dump | T-014 | `[OPEN] OD-20` |
 
@@ -74,7 +76,10 @@ local file or an agent session** ([security.md](security.md#secrets)).
 - One branch and one PR per T-###; small commits per working step, so a bad session is one
   revert away.
 - The repo is `pxlshelf/murmur`. Agents open PRs with the GitHub CLI (`gh pr create`), signed in as
-  `pxlshelf`. Only the founder merges.
+  `pxlshelf`. **Merging is the founder's decision** (rule set 2026-12-18): an agent merges only
+  when the founder says so ("merge it", or "merged" for a PR that is still open), only once
+  `verify` is green, with `gh pr merge <n> --repo pxlshelf/murmur --merge`, and then checks the
+  PR shows `MERGED` before branching. Never on its own initiative.
 - `main` is protected (T-005, 2026-12-18): GitHub refuses a merge until CI's `verify` check is
   green, and that applies to admins too. The repo is public, and public repos get branch
   protection on GitHub Free.

@@ -5,8 +5,21 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-007 are merged (PRs #1 to #7). **T-008 is done** on
-  branch `t-008-rls-tests`, in a PR waiting for the founder's merge.
+- **Phase:** Phase 1 in progress. T-001 to T-008 are merged (PRs #1 to #8). **T-011 is built**;
+  its first real deploy waits for the founder (below).
+- **T-011 in plain words:** a safe way to put database changes on `murmur-dev`.
+  - CI now proves every migration applies to an empty database, and that a branch's new
+    migrations apply on top of `main`'s database holding `main`'s test data
+    (`scripts/test-new-migrations.sh`). That's the situation a real deploy meets.
+  - **Deploy database** is a GitHub Actions workflow you start by hand, from `main` only. It's a
+    dry run by default, so you see what it would do first. It applies migrations with
+    `supabase db push`, using the connection string in the GitHub secret `DEV_DB_URL`.
+  - **Waiting for the founder:** the `DEV_DB_URL` secret wasn't in the repo on 2026-12-18 (checked
+    Actions secrets, environments and variables). Add it: Supabase → `murmur-dev` → Connect →
+    **Session pooler** string with the password → GitHub → Settings → Secrets and variables →
+    Actions → `DEV_DB_URL`. Then run **Deploy database** twice: dry run, then real. The agent
+    checks the tables with the read-only Supabase connector. Until then T-009's preview has no
+    tables.
 - **T-008 in plain words:** a test now proves that nobody can reach another workspace's data.
   - Signed in as `a@test`, and signed out, it tries to read, add, change and delete Workspace B's
     rows in every table: all blocked (`supabase/tests/rls.test.sql`, 34 checks).
@@ -100,26 +113,23 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-011: Migration safety and database deploy (safely apply database changes to `murmur-dev`).**
-Full row in [roadmap.md](roadmap.md#phase-1-tasks). Taken before T-009 (founder, 2026-12-18).
-Start it once the T-008 PR is merged, and check on GitHub that it really merged
-(`gh pr view <n> --json state`) before branching.
+**T-010: Logging, run records and audit.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
+Overnight plan (founder, 2026-12-18): T-010, T-012, T-014 while the founder sleeps; T-009 and
+T-013 wait for the founder (UI check; Slack webhook).
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/operations.md, docs/testing.md
-(TST-110), docs/development.md#ci and the T-011 row in docs/roadmap.md. Branch t-011-db-deploy
-from main. Add TST-110 to CI (all migrations apply to an empty database; the newest applies on top
-of the previous schema with seed data). Write .github/workflows/deploy-db.yml (started by hand)
-that applies migrations to one chosen project, dev only for now (murmur-prod doesn't exist,
-ADR-022). Ask the founder to add the murmur-dev database password as a GitHub secret; never ask
-for it in the chat. Done-check: CI runs TST-110; a run of deploy-db against murmur-dev succeeds and
-the read-only Supabase connector shows the three tables there. Update the docs in plain words,
-run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/architecture.md#observability,
+docs/data-model.md, docs/security.md and the T-010 row in docs/roadmap.md. Branch
+t-010-logging from main. Build the logger (no post text, no PII fields), the job_runs and audit_log
+tables (add both to supabase/tests/rls.test.sql) and audit writes for membership actions.
+Done-check: the row's check, with real output. Update the docs in plain words, run npm run
+verify, and open one PR.
 ```
 
-After T-011: T-009 (sign-in and members screens), then T-010, T-012 to T-014.
+Still waiting for the founder: the first **Deploy database** run (T-011, needs `DEV_DB_URL`).
+After that: T-009 (sign-in screens), T-013 (needs `OPS_SLACK_WEBHOOK_URL`).
 
 ## Verification commands
 
@@ -194,3 +204,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-006 | Theme: `theme-script.ts` in `<head>` (cookie override, else the device setting; no flash; pages stay static), `ThemeSwitch` on `/settings/appearance`, 4 script tests; ADR-006 and design-system.md updated (the server doesn't read the cookie) | T-007 |
 | 2026-12-18 | T-007 | Tenancy migration (3 tables, `is_member`, RLS, sign-up trigger per ADR-023, invite/accept/remove/role functions with last-owner and 20-a-day rules); `seed.sql` (a, b, c @test); 31 pgTAP tests in `npm run test:db`, now part of `verify` and CI; types regenerated | T-008 |
 | 2026-12-18 | T-008 | `supabase/tests/rls.test.sql`: TST-010 for all 3 tables as `a@test` and signed out (read/add/change/delete on B), control check, function checks, 2 meta-tests; proven failing with a loosened policy and with an untested table. Founder: T-011 before T-009 | T-011 |
+| 2026-12-18 | T-011 (built) | TST-110 in CI (`supabase start` on empty + `scripts/test-new-migrations.sh` on main's schema and seed); `deploy-db.yml` (by hand, from `main`, dry run by default, dev only); merge rule recorded in development.md. First deploy run waits for the `DEV_DB_URL` secret | T-010 |
