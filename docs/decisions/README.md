@@ -27,6 +27,7 @@ founder.
 | [ADR-019](ADR-019-global-posts-tenant-links.md) | Global posts, per-Topic tenant links | Proposed |
 | [ADR-020](ADR-020-reddit-official-api-only.md) | Reddit only via the official API after approval | Proposed |
 | [ADR-021](ADR-021-free-tier-first.md) | Free tiers first; paid needs a measured trigger | Accepted |
+| [ADR-022](ADR-022-prod-project-later.md) | Create `murmur-prod` at Phase 4 entry, not in T-005 | Accepted |
 
 Paid services and their ADRs: Vercel Pro (001), Supabase Pro and PITR (008, 016), Claude API
 (009), YouTube quota audit and paid sources (011, 020), Resend paid (014), Claude Pro (017),

@@ -12,7 +12,7 @@ Supabase Free allows **2 active projects** ([integrations.md](integrations.md#su
 |---|---|---|---|---|
 | local | Supabase CLI stack in Docker ([ADR-015](decisions/ADR-015-local-sandbox.md)) | `next dev` | Seed data only (fake workspaces, Topics, recorded source fixtures) | Coding agents, the founder |
 | dev | Supabase project `murmur-dev` (Free) | Vercel preview deployments (Preview env vars point here) | Seed data plus live collection for test Topics | PR review click-through |
-| prod | Supabase project `murmur-prod` (Free until Phase 4, then Pro) | Vercel production (`main`) | Real users | Users |
+| prod | Supabase project `murmur-prod`, created at Phase 4 entry on Pro ([ADR-022](decisions/ADR-022-prod-project-later.md)); until then production has no database | Vercel production (`main`) | Real users | Users |
 
 Rules:
 - Production keys never live in local `.env` files or agent sessions. They exist only in Vercel

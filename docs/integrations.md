@@ -201,7 +201,7 @@ https://supabase.com/docs/guides/api/rest/generating-types
 | Item | Fact | Source |
 |---|---|---|
 | Actions on private repos (Free) | $12 a month of included compute, not a fixed minute count. That is about 2,000 Linux 2-core minutes (estimated at $0.006 a minute). 500 MB artifacts; 10 GB cache per repo. Usage is blocked at the limit unless a payment method is on file. | https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions |
-| Branch protection on private repos (Free) | The docs page doesn't say which plans include it. | UNVERIFIED: `[OPEN] OD-16` |
+| Branch protection on private repos (Free) | The docs page doesn't say which plans include it. Not needed: the repo is public, and protection on its `main` was switched on through the API on 2026-12-18 (T-005). | UNVERIFIED for private repos; CONFIRMED for this public repo |
 
 ### Resend
 

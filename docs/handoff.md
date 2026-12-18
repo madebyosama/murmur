@@ -5,8 +5,17 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is done** and
-  in PR #4 (https://github.com/pxlshelf/murmur/pull/4), waiting for the founder to review and merge.
+- **Phase:** Phase 1 in progress. T-001 to T-004 are merged (PRs #1 to #4). **T-005 is in
+  progress** on branch `t-005-environments`: the agent's part is done (below); the founder's
+  Vercel and Supabase clicks are next.
+- **T-005 in plain words, so far:**
+  - `GET /api/health` tells you which Supabase project a deployment uses and whether it answers
+    (`{"status":"ok","project":"<ref>"}`; `local` for the Docker stack). Tested locally: `ok` 200,
+    `down` 503 with the database API stopped, `misconfigured` 503 with no settings.
+  - `main` is protected: GitHub won't merge anything until the `verify` check is green, admins
+    included. OD-16 is closed: the repo is public, so GitHub Free allows this.
+  - Only `murmur-dev` gets created now. `murmur-prod` waits for Phase 4 (founder,
+    [ADR-022](decisions/ADR-022-prod-project-later.md)), so production shows `misconfigured` until then.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
   sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
@@ -29,14 +38,14 @@ session** (AGENTS.md rule 12).
     check:bundle` makes sure no secret setting leaks into code sent to the browser.
   - There is no test data (`supabase/seed.sql`) yet. The founder moved it to T-007, the first
     task with tables to fill.
-- **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 21 ADRs plus a template (D1–D6
-  accepted, ADR-007 and ADR-021 accepted, the rest proposed).
+- **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 22 ADRs plus a template (D1–D6
+  accepted, ADR-007, ADR-021 and ADR-022 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
   the copy read at `1ce5304466db2ba47a7a7524603e86df77c702bd`; the registry serves no SHA, so the
   exact source commit of the other files is UNVERIFIED ([design-system.md](design-system.md)).
 - **Repo:** `pxlshelf/murmur` (it used to be `madebyosama/murmur`; the founder confirmed the move on
   2026-12-18). It is **public** and owned by a personal account (checked 2026-12-18), so gitleaks
-  needs no licence. OD-16 asks about private repos; it stays open for T-005.
+  needs no licence and branch protection is free. If it ever goes private, check both again.
 - **GitHub CLI:** `gh` 2.108.0 is installed and signed in as `pxlshelf` (2026-12-18), so an agent
   can open pull requests with `gh pr create`. A terminal opened before the install may not find
   `gh`; use `"C:\Program Files\GitHub CLI\gh.exe"` there.
@@ -46,21 +55,24 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-005: Git, environments and previews.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Most
-of it is founder clicks (Vercel and Supabase projects, GitHub settings); the agent guides and records.
-Start it once the T-004 PR is merged.
+**Finish T-005: Git, environments and previews.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
+Left to do, all founder clicks:
+1. Create the Supabase project `murmur-dev` (Free).
+2. Import `pxlshelf/murmur` into Vercel (Hobby, personal account). Under Settings → Environment
+   Variables, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `murmur-dev`,
+   ticked for **Preview** only.
+3. In `murmur-dev`'s SQL editor, run `select name, default_version from pg_available_extensions
+   where name in ('pg_cron','pg_net','pg_trgm');` and give the agent the output.
 
-Exact prompt to start it:
+Exact prompt to finish it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md,
-docs/integrations.md#supabase and the T-005 row in docs/roadmap.md. Branch t-005-environments
-from main. Walk the founder through creating the Vercel Hobby project and the Supabase
-murmur-dev and murmur-prod Free projects; never ask for or handle production keys. Check on
-murmur-dev whether pg_net, pg_trgm and pg_cron are available (select from
-pg_available_extensions) and record it in integrations.md. Settle OD-16 (branch protection) and
-protect main with the CI check. Done-check: the row's check in roadmap.md. Update
-docs/development.md and this file, then open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md and the T-005 row in
+docs/roadmap.md. Finish T-005 on branch t-005-environments. The founder has done the three
+clicks in handoff.md. Record the murmur-dev extension output in integrations.md. Done-check:
+the PR's Vercel preview link opens; its /api/health shows the murmur-dev ref; GitHub shows
+merging blocked until verify is green. Paste the real output, update docs/development.md and
+this file, then mark T-005 done.
 ```
 
 After T-005: T-006 (theme, including dark mode: the shell is light-only until then), T-007
@@ -98,7 +110,7 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 | OD-13 | "Asking for help" as a sixth intent label | **Add `question` as a sixth label with no kind hue (plain badge word)** after the evaluation set shows it matters | D3 fixes five hued labels; a plain word doesn't break that | Fold into `buying`/`none` (current default) |
 | OD-14 | Sign-in method | **Email magic link** | No passwords to store; Supabase Auth supports it (details UNVERIFIED); Auth email deliverability may need Resend as SMTP (verify in T-009) | Email + password; Google sign-in |
 | OD-15 | Raw payload retention | **30 days** | Replay window for fixes while protecting the 500 MB Free DB | 7 days (smaller); 90 days (longer replay, more storage) |
-| OD-16 | Branch protection on a private Free GitHub repo | **Check in T-005; if unavailable, use a public repo or GitHub's paid plan via an ADR** | GitHub's docs page didn't say which plans include it | Rely on the founder never merging red (weak) |
+| OD-16 | Branch protection on a private Free GitHub repo | **Closed (T-005, 2026-12-18): doesn't apply.** The repo is public; protection on `main` is on | Public repos get it on Free | Reopen only if the repo goes private |
 | OD-17 | Who may delete a Topic | **Any member** (owners can restore from audit) | Small teams; Topics are shared work | Owners only |
 | OD-18 | Where Quartz's Sidebar comes from | **Not in the registry (checked in T-001). Keep the layer-3 `AppShell` stand-in without a sidebar; add navigation in layer 3 when Phase 2 screens need it, and report the gap upstream** | `SKILL.md`'s page shell names Sidebar, but its component list doesn't | Use shadcn's own sidebar themed by Quartz tokens (risk: not Quartz-reviewed) |
 | OD-19 | Use Google News RSS at all | **Yes, behind a flag, storing headline, link and source only** | Useful for brand news; no official docs, so it may break or be disallowed | Publisher RSS feeds only |
@@ -111,8 +123,9 @@ No blockers. These need checking before the task named:
 | Fact (UNVERIFIED) | Before |
 |---|---|
 | That `db reset` loads a seed file (none exists yet) | T-007 |
-| `pg_net`, `pg_trgm`, `pg_cron` on hosted Free; Free log retention; what keeps a Free project awake | T-005 |
-| Branch protection on private Free repos (OD-16) | T-005 |
+| `pg_net`, `pg_trgm`, `pg_cron` on hosted Free (the founder runs the query on `murmur-dev`) | Finishing T-005 |
+| That hosted Supabase answers `GET /rest/v1/` with the anon key (local does; `/api/health` relies on it) | Finishing T-005 |
+| Free log retention; what keeps a Free project awake | Phase 2 |
 | HN Algolia rate limit and error shapes | T-017 |
 | Bluesky search API; Reddit terms; YouTube error shapes | Phase 4 planning |
 | GDPR and ICO texts (fetch failed) | Before the Phase 4 beta ([privacy.md](privacy.md)) |
@@ -135,3 +148,4 @@ No blockers. These need checking before the task named:
 | 2026-12-15 | T-003 | `.claude/settings.json` (allow only commands that exist; ask for push and deploys; deny `.env` reads); `scripts/hook-check.sh` Quartz-lints each edited file (type check left to `verify`); PostToolUse exit 2 confirmed; `.claude/settings.local.json` git-ignored | T-004 |
 | 2026-12-16 | T-004 (part) | Docker Desktop installed but blocked (VT-x off in the BIOS); Supabase CLI 3.6.0 pinned; `supabase init` (`config.jsonc`); `.env.example`; `gen:types`; TST-150 bundle check in CI; CLI commands confirmed from `--help` (`db reset --remote` hits a hosted project, so it always asks); stack in CI moved to T-007 | Finish T-004 |
 | 2026-12-18 | T-004 (finish) | VT-x on; `supabase start` (all services), `db reset` and `gen:types` run; `gen-types.mts` now creates `core/`; first `core/database.types.ts` committed; `pg_cron`, `pg_net`, `pg_trgm` available locally. Founder: seed moves to T-007; keep the CLI's standard stack (not its experimental one) | T-005 |
+| 2026-12-18 | T-005 (part) | `/api/health` with `lib/server/project-ref.ts` and its test; `main` protected (required `verify`, admins included); OD-16 closed (public repo); ADR-022: `murmur-prod` waits for Phase 4 | Founder's Vercel and Supabase clicks, then finish T-005 |
