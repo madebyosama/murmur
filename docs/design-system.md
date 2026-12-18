@@ -262,11 +262,18 @@ From `SKILL.md` at the SHA above:
 ## Dark mode (D6)
 
 [ADR-006](decisions/ADR-006-dark-mode-follows-system.md).
-- The preference is `system`, `light` or `dark`, stored in a cookie (`murmur-theme`), so the
-  server can render the right attribute.
-- For `system`, a small inline script in `<head>` runs before first paint: it reads
-  `prefers-color-scheme` and sets `data-theme` on `<html>`, and it listens for changes.
-- The settings page has a `ThemeSwitch` (segmented control: System, Light, Dark).
+Built in T-006. In plain words:
+- **Where the choice lives:** a cookie, `murmur-theme`, holding `light` or `dark`. No cookie means
+  System (follow the device).
+- **Who applies it:** one small script in `<head>` (`components/murmur/theme-script.ts`). It runs
+  before the page is drawn, so there is no flash of the wrong theme. It sets `data-theme` on
+  `<html>` from the cookie, or from the device setting, and follows the device when it changes
+  (unless Light or Dark is chosen). This file is the only place that decides the theme.
+- **The server never reads the cookie.** With Cache Components on, reading it would make every
+  page render per request. The script does the job in the browser, and the pages stay static.
+- **Where people choose:** `/settings/appearance`, a `ThemeSwitch` (segmented control: System,
+  Light, Dark). It writes the cookie and asks the script to apply it. There is no link to the page
+  yet: navigation arrives with the Phase 2 screens (OD-18).
 - Both themes are tested: TST-200 renders key screens in each.
 
 ## UI states (every screen)
