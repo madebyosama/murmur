@@ -132,6 +132,12 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
    then `/mcp` → supabase → sign in. `project_ref` locks it to `murmur-dev`, so it can never
    reach `murmur-prod`; `read_only=true` blocks writes. Turn writes on only for a task that
    needs them (T-011), and never point it at production.
+6. **Claude in Chrome (added 2026-12-18, not yet used by an agent):** a browser extension that
+   lets an agent drive the founder's own Chrome, with the founder's sign-ins. Use it to check UI on
+   a Vercel preview (previews need a Vercel sign-in, which headless browsers lack) at 390 and
+   1280 px, in light and dark. Load its skill first (`claude-in-chrome`), work in a new tab, and
+   only on `localhost` and the project's `*.vercel.app` previews. Never use it on production
+   dashboards, or for anything that pays, deletes or changes account settings.
 
 ## Conventions
 

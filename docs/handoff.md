@@ -5,16 +5,17 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-005 are merged (PRs #1 to #5). **T-006 is done** on
-  branch `t-006-theme`, in a PR waiting for the founder's check and merge.
+- **Phase:** Phase 1 in progress. T-001 to T-005 are merged (PRs #1 to #5). **T-006 is done** in
+  PR #6 (https://github.com/pxlshelf/murmur/pull/6). The founder checked dark mode on the preview
+  (2026-12-18); waiting for the merge.
 - **T-006 in plain words:** the app has a light and a dark theme.
   - It follows the device by default. On `/settings/appearance` you can pick System, Light or
     Dark; the choice is saved in this browser (cookie `murmur-theme`) and survives a reload.
   - A tiny script in `<head>` applies the theme before the page is drawn, so there's no flash.
     The server never reads the cookie, so the pages stay static (fast).
   - Tested: 4 unit tests run the real script; screenshots in Edge show light and dark at 1280
-    and about 490 px wide. Edge's headless mode can't go narrower, so the founder checks 390 px
-    on a phone in the PR preview.
+    and about 490 px wide (Edge's headless mode can't go narrower). The founder checked the
+    preview and confirmed dark mode works.
   - There's no link to the settings page yet. Navigation comes with the Phase 2 screens.
 - **T-005 in plain words:**
   - Supabase `murmur-dev` (Free, project ID `qqnceukkrfngmmypmafz`) exists. Vercel (Hobby) builds
