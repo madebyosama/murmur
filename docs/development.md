@@ -118,12 +118,14 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
    copy is the installer's, for other agents; don't link or copy either.
 3. **`.claude/settings.json`** (shared, committed, T-003). Read the file for the exact rules:
    - `allow`: `npm run verify`, `npm run gen:types`, `npm run check:bundle`, `npm run test:db`, the Quartz lint,
-     `npx supabase start|stop|status`, and read-only git (`status`, `diff`, `log`, `show`,
+     `npx supabase start|stop|status`, plain `npx supabase db reset` (local only), and read-only git (`status`, `diff`, `log`, `show`,
      `branch`). Add a command here in the task that creates it, never before.
    - `ask`: `git push`, `supabase db push`, `supabase functions deploy`, `supabase link`,
-     `supabase db reset` (its `--remote` wipes a hosted project), `vercel`. Each `supabase` rule is
-     also listed with `npx `, since that is how the CLI runs here.
-   - `deny`: reading `.env` and `.env.production*`.
+     `vercel`. Each `supabase` rule is also listed with `npx `, since that is how the CLI runs here.
+   - `deny`: reading `.env` and `.env.production*`; `supabase db reset` with `--remote`,
+     `--linked` or `--db-url` (those wipe a hosted database). Plain `db reset` only rebuilds the
+     local Docker copy, so it is allowed (founder, 2026-12-19: the prompt on every local reset
+     was getting in the way).
    - Rules are evaluated deny → ask → allow. `Bash(x *)` also matches bare `x`, and each part of a
      compound command (`&&`, `;`, `|`) is checked on its own
      ([permissions](https://code.claude.com/docs/en/permissions)).

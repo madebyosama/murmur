@@ -9,6 +9,8 @@
       "Bash(npx supabase start *)",
       "Bash(npx supabase stop *)",
       "Bash(npx supabase status *)",
+      "Bash(npx supabase db reset)",
+      "Bash(npx supabase db reset *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
@@ -23,11 +25,15 @@
       "Bash(npx supabase db push *)",
       "Bash(npx supabase functions deploy *)",
       "Bash(npx supabase link *)",
-      "Bash(supabase db reset *)",
-      "Bash(npx supabase db reset *)",
       "Bash(vercel *)"
     ],
     "deny": [
+      "Bash(npx supabase db reset *--remote*)",
+      "Bash(npx supabase db reset *--linked*)",
+      "Bash(npx supabase db reset *--db-url*)",
+      "Bash(supabase db reset *--remote*)",
+      "Bash(supabase db reset *--linked*)",
+      "Bash(supabase db reset *--db-url*)",
       "Read(./.env)",
       "Read(./.env.production*)"
     ]

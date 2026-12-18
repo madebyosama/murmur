@@ -23,7 +23,35 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "workspace_invites": {
+            "audit_log": {
+                  Row: {
+                    "action": string,"actor_user_id": string | null,"at": string,"details": NonNullable<Json>,"id": string,"target_id": string | null,"target_type": string,"workspace_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_user_id"?: string | null,"at"?: string,"details"?: NonNullable<Json>,"id"?: string,"target_id"?: string | null,"target_type": string,"workspace_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_user_id"?: string | null,"at"?: string,"details"?: NonNullable<Json>,"id"?: string,"target_id"?: string | null,"target_type"?: string,"workspace_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"job_runs": {
+                  Row: {
+                    "correlation_id": string,"cost_usd": number,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"items_failed": number,"items_in": number,"items_out": number,"job": string,"source": string | null,"started_at": string,"status": string,"topic_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "correlation_id": string,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"items_failed"?: number,"items_in"?: number,"items_out"?: number,"job": string,"source"?: string | null,"started_at"?: string,"status"?: string,"topic_id"?: string | null
+                  }
+                  Update: {
+                    "correlation_id"?: string,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"items_failed"?: number,"items_in"?: number,"items_out"?: number,"job"?: string,"source"?: string | null,"started_at"?: string,"status"?: string,"topic_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"workspace_invites": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"role": string,"token_hash": string,"workspace_id": string
                   }

@@ -1,0 +1,63 @@
+// Every job runs through runJob (NFR-015, R3 "no silent failure"): it writes a job_runs row when
+// the job starts and updates it when it ends, ok or failed. A failure is recorded first, then
+// thrown again, so it is never swallowed.
+import {createLogger, redact, type Logger} from '../log';
+
+export type RunCounts = {items_in: number; items_out: number; items_failed: number; cost_usd: number};
+export type RunResult = RunCounts & {status: 'ok' | 'failed'; error?: string};
+
+export type RunStore = {
+  start(job: string, correlationId: string): Promise<string>; // returns the job_runs id
+  finish(id: string, result: RunResult): Promise<void>;
+};
+
+const NONE: RunCounts = {items_in: 0, items_out: 0, items_failed: 0, cost_usd: 0};
+
+export async function runJob(
+  job: string,
+  work: (ctx: {correlationId: string; log: Logger}) => Promise<RunCounts>,
+  store: RunStore,
+  write?: (line: string) => void,
+): Promise<RunCounts> {
+  const correlationId = crypto.randomUUID();
+  const log = createLogger({job, correlation_id: correlationId}, write);
+  const started = Date.now();
+  const id = await store.start(job, correlationId);
+  try {
+    const counts = await work({correlationId, log});
+    await store.finish(id, {...counts, status: 'ok'});
+    log('info', 'job finished', {duration_ms: Date.now() - started});
+    return counts;
+  } catch (err) {
+    const error = redact(err instanceof Error ? err.message : String(err)) || 'unknown error';
+    await store.finish(id, {...NONE, status: 'failed', error});
+    log('error', 'job failed', {duration_ms: Date.now() - started, error});
+    throw err;
+  }
+}
+
+// The real store: job_runs through Supabase's REST API with the service role key (server and
+// jobs only, never the browser). Each call times out after 10 s.
+export function restRunStore(supabaseUrl: string, serviceRoleKey: string): RunStore {
+  const headers = {apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}`, 'content-type': 'application/json'};
+  async function call(path: string, method: string, body: object, prefer: string) {
+    const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
+      method,
+      headers: {...headers, prefer},
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`job_runs ${method} failed: ${res.status} ${await res.text()}`);
+    return res;
+  }
+  return {
+    async start(job, correlationId) {
+      const res = await call('job_runs?select=id', 'POST', {job, correlation_id: correlationId}, 'return=representation');
+      const [row] = (await res.json()) as {id: string}[];
+      return row.id;
+    },
+    async finish(id, result) {
+      await call(`job_runs?id=eq.${encodeURIComponent(id)}`, 'PATCH', {...result, finished_at: new Date().toISOString()}, 'return=minimal');
+    },
+  };
+}
