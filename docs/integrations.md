@@ -157,7 +157,7 @@ AI calls and raise the spend alert. Schema failure → one retry, then `rules_on
 | Read replicas | Plan UNVERIFIED. `[LATER]`. | | https://supabase.com/docs/guides/platform/read-replicas |
 | Status page | https://status.supabase.com/ | | |
 | Log retention | UNVERIFIED on Free. Pro: 7 days. | | https://supabase.com/pricing |
-| `pg_net`, `pg_trgm`, `pg_cron` extensions | **Local: available, none enabled** (T-004, 2026-12-18, `pg_available_extensions` on `postgres:17.12.0.006`): `pg_cron` 1.6.4, `pg_net` 0.20.4, `pg_trgm` 1.6. Hosted Free: UNVERIFIED, check in T-005. | | https://supabase.com/docs/guides/database/extensions , https://www.postgresql.org/docs/17/pgtrgm.html |
+| `pg_net`, `pg_trgm`, `pg_cron` extensions | **Local: available, none enabled** (T-004, 2026-12-18, `pg_available_extensions` on `postgres:17.12.0.006`): `pg_cron` 1.6.4, `pg_net` 0.20.4, `pg_trgm` 1.6. **Hosted Free (`murmur-dev`): the same three versions, available, none enabled** (T-005, 2026-12-18, same query through the Supabase connector). Switching one on is a migration in the task that first needs it. | | https://supabase.com/docs/guides/database/extensions , https://www.postgresql.org/docs/17/pgtrgm.html |
 
 **Local development:** `supabase start` needs a container manager compatible with the Docker API
 (OrbStack, Docker Desktop, Rancher Desktop, Podman or colima).
@@ -243,7 +243,7 @@ retried.
 
 | Fact | Needed by |
 |---|---|
-| Supabase Free: what counts as activity; whether pg_cron prevents pausing; Free log retention; `pg_net`, `pg_trgm` and `pg_cron` on hosted Free (local: available, T-004); that the reset loads the seed | T-005, T-007, Phase 2 |
+| Supabase Free: what counts as activity; whether pg_cron prevents pausing; Free log retention; that the reset loads the seed (`pg_net`, `pg_trgm`, `pg_cron`: available locally and on hosted Free, T-005) | T-007, Phase 2 |
 | HN Algolia rate limit and error shapes | T-017 |
 | GitHub branch protection on private Free repos | T-005 |
 | Bluesky search auth, limits, errors | Phase 4 (first task) |

@@ -5,10 +5,19 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-004 are merged (PRs #1 to #4). **T-005 is in
-  progress** on branch `t-005-environments`: the agent's part is done (below); the founder's
-  Vercel and Supabase clicks are next.
-- **T-005 in plain words, so far:**
+- **Phase:** Phase 1 in progress. T-001 to T-004 are merged (PRs #1 to #4). **T-005 is done** in
+  PR #5 (https://github.com/pxlshelf/murmur/pull/5), waiting for the founder to merge.
+- **T-005 in plain words:**
+  - Supabase `murmur-dev` (Free, project ID `qqnceukkrfngmmypmafz`) exists. Vercel (Hobby) builds
+    a preview for every PR; only **Preview** has the two Supabase settings. Previews sit behind
+    Vercel's sign-in, so an agent can't open them: the founder checks them in a signed-in browser.
+  - The preview's `/api/health` shows `ok` for `murmur-dev` (the founder checked it on 2026-12-18).
+  - `pg_cron`, `pg_net` and `pg_trgm` are available on `murmur-dev`, with the same versions as
+    locally, and none is switched on.
+  - **Supabase connector for agents:** Claude Code has Supabase's MCP server set up for
+    `murmur-dev` only and **read-only** (`project_ref` and `read_only=true` in its address; local
+    config, private to the founder). Agents can run queries there without any key in the session.
+    It can't reach `murmur-prod`. Write access is a deliberate switch, first needed in T-011.
   - `GET /api/health` tells you which Supabase project a deployment uses and whether it answers
     (`{"status":"ok","project":"<ref>"}`; `local` for the Docker stack). Tested locally: `ok` 200,
     `down` 503 with the sign-in service stopped, `misconfigured` 503 with no settings. It calls
@@ -58,28 +67,22 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**Finish T-005: Git, environments and previews.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
-Left to do, all founder clicks:
-1. Create the Supabase project `murmur-dev` (Free).
-2. Import `pxlshelf/murmur` into Vercel (Hobby, personal account). Under Settings → Environment
-   Variables, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `murmur-dev`,
-   ticked for **Preview** only.
-3. In `murmur-dev`'s SQL editor, run `select name, default_version from pg_available_extensions
-   where name in ('pg_cron','pg_net','pg_trgm');` and give the agent the output.
+**T-006: Theme (light, dark, or follow the system).** Full row in
+[roadmap.md](roadmap.md#phase-1-tasks). Start it once PR #5 is merged.
 
-Exact prompt to finish it:
+Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md and the T-005 row in
-docs/roadmap.md. Finish T-005 on branch t-005-environments. The founder has done the three
-clicks in handoff.md. Record the murmur-dev extension output in integrations.md. Done-check:
-the PR's Vercel preview link opens; its /api/health shows the murmur-dev ref; GitHub shows
-merging blocked until verify is green. Paste the real output, update docs/development.md and
-this file, then mark T-005 done.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/design-system.md,
+docs/decisions/ADR-006-dark-mode-follows-system.md and the T-006 row in docs/roadmap.md. Use the
+quartz skill. Branch t-006-theme from main. Read the Next.js guide
+node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md first (cacheComponents
+is on, so reading the cookie in the root layout would make every page dynamic). Build the smallest
+version that passes the row's done-check. Update the docs in plain words, run npm run verify,
+and open one PR.
 ```
 
-After T-005: T-006 (theme, including dark mode: the shell is light-only until then), T-007
-(tenancy schema and the seed).
+After T-006: T-007 (tenancy schema and the seed).
 
 ## Verification commands
 
@@ -126,7 +129,6 @@ No blockers. These need checking before the task named:
 | Fact (UNVERIFIED) | Before |
 |---|---|
 | That `db reset` loads a seed file (none exists yet) | T-007 |
-| `pg_net`, `pg_trgm`, `pg_cron` on hosted Free (the founder runs the query on `murmur-dev`) | Finishing T-005 |
 | Free log retention; what keeps a Free project awake | Phase 2 |
 | HN Algolia rate limit and error shapes | T-017 |
 | Bluesky search API; Reddit terms; YouTube error shapes | Phase 4 planning |
@@ -151,3 +153,4 @@ No blockers. These need checking before the task named:
 | 2026-12-16 | T-004 (part) | Docker Desktop installed but blocked (VT-x off in the BIOS); Supabase CLI 3.6.0 pinned; `supabase init` (`config.jsonc`); `.env.example`; `gen:types`; TST-150 bundle check in CI; CLI commands confirmed from `--help` (`db reset --remote` hits a hosted project, so it always asks); stack in CI moved to T-007 | Finish T-004 |
 | 2026-12-18 | T-004 (finish) | VT-x on; `supabase start` (all services), `db reset` and `gen:types` run; `gen-types.mts` now creates `core/`; first `core/database.types.ts` committed; `pg_cron`, `pg_net`, `pg_trgm` available locally. Founder: seed moves to T-007; keep the CLI's standard stack (not its experimental one) | T-005 |
 | 2026-12-18 | T-005 (part) | `/api/health` with `lib/server/project-ref.ts` and its test; `main` protected (required `verify`, admins included); OD-16 closed (public repo); ADR-022: `murmur-prod` waits for Phase 4 | Founder's Vercel and Supabase clicks, then finish T-005 |
+| 2026-12-18 | T-005 (finish) | `murmur-dev` and Vercel set up by the founder; preview `/api/health` shows `ok`; health check moved to `/auth/v1/health` (hosted `/rest/v1/` needs a secret key); extensions available on `murmur-dev`; read-only Supabase connector for agents | T-006 |

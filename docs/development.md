@@ -126,6 +126,12 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
    - Personal additions go in `.claude/settings.local.json` (git-ignored).
 4. Anything destructive or touching production stays prompt-only. Never add production commands
    to `allow`.
+5. **Supabase connector (T-005):** Supabase's MCP server lets an agent query `murmur-dev` without
+   any key in the session. It is set up per person, not committed:
+   `claude mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_ref=<murmur-dev ref>&read_only=true"`,
+   then `/mcp` → supabase → sign in. `project_ref` locks it to `murmur-dev`, so it can never
+   reach `murmur-prod`; `read_only=true` blocks writes. Turn writes on only for a task that
+   needs them (T-011), and never point it at production.
 
 ## Conventions
 
