@@ -5,8 +5,18 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-004 are merged (PRs #1 to #4). **T-005 is done** in
-  PR #5 (https://github.com/pxlshelf/murmur/pull/5), waiting for the founder to merge.
+- **Phase:** Phase 1 in progress. T-001 to T-005 are merged (PRs #1 to #5). **T-006 is done** in
+  PR #6 (https://github.com/pxlshelf/murmur/pull/6). The founder checked dark mode on the preview
+  (2026-12-18); waiting for the merge.
+- **T-006 in plain words:** the app has a light and a dark theme.
+  - It follows the device by default. On `/settings/appearance` you can pick System, Light or
+    Dark; the choice is saved in this browser (cookie `murmur-theme`) and survives a reload.
+  - A tiny script in `<head>` applies the theme before the page is drawn, so there's no flash.
+    The server never reads the cookie, so the pages stay static (fast).
+  - Tested: 4 unit tests run the real script; screenshots in Edge show light and dark at 1280
+    and about 490 px wide (Edge's headless mode can't go narrower). The founder checked the
+    preview and confirmed dark mode works.
+  - There's no link to the settings page yet. Navigation comes with the Phase 2 screens.
 - **T-005 in plain words:**
   - Supabase `murmur-dev` (Free, project ID `qqnceukkrfngmmypmafz`) exists. Vercel (Hobby) builds
     a preview for every PR; only **Preview** has the two Supabase settings. Previews sit behind
@@ -30,7 +40,8 @@ session** (AGENTS.md rule 12).
     [ADR-022](decisions/ADR-022-prod-project-later.md)), so production shows `misconfigured` until then.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
-  sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
+  sidebar), `meaning.ts`, the theme script and `ThemeSwitch` in `components/murmur/`; pages: `/`
+  (an empty Inbox), `/settings/appearance` and `/api/health`. `npm run verify`
   (type check, Quartz lint, project lint, Vitest) and CI (`verify`, `npm audit`, gitleaks). One
   unit test: each intent has its own hue (D3). Claude Code guardrails: `.claude/settings.json`
   (allow/ask/deny) and a PostToolUse hook that Quartz-lints each edited file. No schema, migrations
@@ -67,22 +78,23 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-006: Theme (light, dark, or follow the system).** Full row in
-[roadmap.md](roadmap.md#phase-1-tasks). Start it once PR #5 is merged.
+**T-007: Tenancy schema (workspaces, members, invites, and the test data).** Full row in
+[roadmap.md](roadmap.md#phase-1-tasks). Start it once the T-006 PR is merged, and check on GitHub
+that it really merged (`gh pr view <n> --json state`) before branching.
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/design-system.md,
-docs/decisions/ADR-006-dark-mode-follows-system.md and the T-006 row in docs/roadmap.md. Use the
-quartz skill. Branch t-006-theme from main. Read the Next.js guide
-node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md first (cacheComponents
-is on, so reading the cookie in the root layout would make every page dynamic). Build the smallest
-version that passes the row's done-check. Update the docs in plain words, run npm run verify,
-and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/data-model.md, docs/security.md,
+docs/testing.md and the T-007 row in docs/roadmap.md. Branch t-007-tenancy from main. Write the
+migrations with `npx supabase migration new`, apply them with `npx supabase db reset` on the local
+stack only, then write supabase/seed.sql (inspect auth.users and auth.identities first). Run
+`npm run gen:types`. Done-check: the row's check in roadmap.md, with the real output. Use the
+read-only Supabase connector only to compare with murmur-dev; never write to it. Update the docs
+in plain words, run npm run verify, and open one PR.
 ```
 
-After T-006: T-007 (tenancy schema and the seed).
+After T-007: T-008 onward, in [roadmap.md](roadmap.md#phase-1-tasks).
 
 ## Verification commands
 
@@ -154,3 +166,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-004 (finish) | VT-x on; `supabase start` (all services), `db reset` and `gen:types` run; `gen-types.mts` now creates `core/`; first `core/database.types.ts` committed; `pg_cron`, `pg_net`, `pg_trgm` available locally. Founder: seed moves to T-007; keep the CLI's standard stack (not its experimental one) | T-005 |
 | 2026-12-18 | T-005 (part) | `/api/health` with `lib/server/project-ref.ts` and its test; `main` protected (required `verify`, admins included); OD-16 closed (public repo); ADR-022: `murmur-prod` waits for Phase 4 | Founder's Vercel and Supabase clicks, then finish T-005 |
 | 2026-12-18 | T-005 (finish) | `murmur-dev` and Vercel set up by the founder; preview `/api/health` shows `ok`; health check moved to `/auth/v1/health` (hosted `/rest/v1/` needs a secret key); extensions available on `murmur-dev`; read-only Supabase connector for agents | T-006 |
+| 2026-12-18 | T-006 | Theme: `theme-script.ts` in `<head>` (cookie override, else the device setting; no flash; pages stay static), `ThemeSwitch` on `/settings/appearance`, 4 script tests; ADR-006 and design-system.md updated (the server doesn't read the cookie) | T-007 |
