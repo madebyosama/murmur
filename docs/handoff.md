@@ -5,9 +5,23 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-005 are merged (PRs #1 to #5). **T-006 is done** in
-  PR #6 (https://github.com/pxlshelf/murmur/pull/6). The founder checked dark mode on the preview
-  (2026-12-18); waiting for the merge.
+- **Phase:** Phase 1 in progress. T-001 to T-006 are merged (PRs #1 to #6). **T-007 is done** on
+  branch `t-007-tenancy`, in a PR waiting for the founder's merge.
+- **T-007 in plain words:** the database now knows about workspaces and who belongs to them.
+  - Three tables: `workspaces`, `workspace_members` (owner or member) and `workspace_invites`.
+  - Signing up creates "My workspace" with you as owner, automatically, inside the database
+    ([ADR-023](decisions/ADR-023-signup-trigger.md)).
+  - Owners invite by email (max 20 a day). The invite link works once, for that email only, for
+    7 days. Owners remove members and change roles; members can leave. A workspace can never
+    lose its last owner.
+  - People see only their own workspaces. Signed-out visitors see nothing.
+  - Test data: `a@test` owns Workspace A, `b@test` owns B, `c@test` is a member of A
+    ([development.md](development.md#local-sandbox)).
+  - 31 database tests prove all of the above (`npm run test:db`, part of `verify`). So
+    `verify` now needs the local stack running (`npx supabase start`), and CI starts it too.
+  - **Not on `murmur-dev` yet.** These tables exist only locally. Applying migrations to
+    `murmur-dev` comes with the deploy workflow (T-011); nothing on the preview uses them before
+    the sign-in screens (T-009).
 - **T-006 in plain words:** the app has a light and a dark theme.
   - It follows the device by default. On `/settings/appearance` you can pick System, Light or
     Dark; the choice is saved in this browser (cookie `murmur-theme`) and survives a reload.
@@ -61,8 +75,8 @@ session** (AGENTS.md rule 12).
     check:bundle` makes sure no secret setting leaks into code sent to the browser.
   - There is no test data (`supabase/seed.sql`) yet. The founder moved it to T-007, the first
     task with tables to fill.
-- **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 22 ADRs plus a template (D1–D6
-  accepted, ADR-007, ADR-021 and ADR-022 accepted, the rest proposed).
+- **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 23 ADRs plus a template (D1–D6
+  accepted, ADR-007 and ADR-021 to ADR-023 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
   the copy read at `1ce5304466db2ba47a7a7524603e86df77c702bd`; the registry serves no SHA, so the
   exact source commit of the other files is UNVERIFIED ([design-system.md](design-system.md)).
@@ -72,29 +86,29 @@ session** (AGENTS.md rule 12).
 - **GitHub CLI:** `gh` 2.108.0 is installed and signed in as `pxlshelf` (2026-12-18), so an agent
   can open pull requests with `gh pr create`. A terminal opened before the install may not find
   `gh`; use `"C:\Program Files\GitHub CLI\gh.exe"` there.
-- **Carried forward:** starting the local stack in CI waits for the first database test (T-007);
-  T-004 adds none ([development.md](development.md#ci)).
+- **Carried forward:** T-009 (sign-in screens) needs these tables on `murmur-dev` for its preview
+  click-path. Either do T-011 (deploy workflow) first, or ask the founder before applying the
+  migration to `murmur-dev` by hand. The Supabase connector is read-only, so it can't.
 - **Measured numbers:** none.
 
 ## Next task
 
-**T-007: Tenancy schema (workspaces, members, invites, and the test data).** Full row in
-[roadmap.md](roadmap.md#phase-1-tasks). Start it once the T-006 PR is merged, and check on GitHub
-that it really merged (`gh pr view <n> --json state`) before branching.
+**T-008: RLS test suite (prove no one can see another workspace's data, for every table).** Full
+row in [roadmap.md](roadmap.md#phase-1-tasks). Start it once the T-007 PR is merged, and check on
+GitHub that it really merged (`gh pr view <n> --json state`) before branching.
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/data-model.md, docs/security.md,
-docs/testing.md and the T-007 row in docs/roadmap.md. Branch t-007-tenancy from main. Write the
-migrations with `npx supabase migration new`, apply them with `npx supabase db reset` on the local
-stack only, then write supabase/seed.sql (inspect auth.users and auth.identities first). Run
-`npm run gen:types`. Done-check: the row's check in roadmap.md, with the real output. Use the
-read-only Supabase connector only to compare with murmur-dev; never write to it. Update the docs
-in plain words, run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/testing.md#rls-tests,
+docs/data-model.md#rls and the T-008 row in docs/roadmap.md. Branch t-008-rls-tests from main.
+Start the local stack (npx supabase start). Build on supabase/tests/tenancy.test.sql (pgTAP, run
+by npm run test:db): add the TST-010 cross-workspace checks and the meta-test that fails when a
+table with RLS has no test. Prove it: drop one policy on a scratch branch and show the suite fail
+(real output). Update the docs in plain words, run npm run verify, and open one PR.
 ```
 
-After T-007: T-008 onward, in [roadmap.md](roadmap.md#phase-1-tasks).
+After T-008: T-009 onward, in [roadmap.md](roadmap.md#phase-1-tasks).
 
 ## Verification commands
 
@@ -167,3 +181,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-005 (part) | `/api/health` with `lib/server/project-ref.ts` and its test; `main` protected (required `verify`, admins included); OD-16 closed (public repo); ADR-022: `murmur-prod` waits for Phase 4 | Founder's Vercel and Supabase clicks, then finish T-005 |
 | 2026-12-18 | T-005 (finish) | `murmur-dev` and Vercel set up by the founder; preview `/api/health` shows `ok`; health check moved to `/auth/v1/health` (hosted `/rest/v1/` needs a secret key); extensions available on `murmur-dev`; read-only Supabase connector for agents | T-006 |
 | 2026-12-18 | T-006 | Theme: `theme-script.ts` in `<head>` (cookie override, else the device setting; no flash; pages stay static), `ThemeSwitch` on `/settings/appearance`, 4 script tests; ADR-006 and design-system.md updated (the server doesn't read the cookie) | T-007 |
+| 2026-12-18 | T-007 | Tenancy migration (3 tables, `is_member`, RLS, sign-up trigger per ADR-023, invite/accept/remove/role functions with last-owner and 20-a-day rules); `seed.sql` (a, b, c @test); 31 pgTAP tests in `npm run test:db`, now part of `verify` and CI; types regenerated | T-008 |

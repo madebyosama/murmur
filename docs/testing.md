@@ -1,7 +1,9 @@
 # Testing
 
 How Murmur proves its requirements and promises. Vitest runs unit tests (T-002, CONFIRMED).
-Still ASSUMED: the Supabase local stack for database tests, Playwright plus an axe check for UI.
+Database tests are SQL files in `supabase/tests/`, written with pgTAP and run by
+`npm run test:db` (`supabase test db`) on the local stack (T-007, CONFIRMED). No extra npm
+package is needed. Still ASSUMED: Playwright plus an axe check for UI.
 Tests sit next to the code they test as `*.test.ts`. A feature is **done** when its tests pass, including its
 failure paths ([ai-workflow.md](ai-workflow.md)).
 
@@ -15,7 +17,8 @@ One command, no flags: `npm run verify`. It runs, in order, and stops at the fir
 5. Contract tests (recorded fixtures; no network).
 6. Database tests against the local Supabase stack: RLS, migrations, pipeline and failure paths.
 
-Steps 1–4 run today (T-002); steps 5 and 6 join with the first adapter and T-004.
+Steps 1–4 and 6 run today (6 since T-007, so `verify` needs `npx supabase start` first); step 5
+joins with the first adapter.
 CI runs the same command on every pull request ([development.md](development.md#ci)). Until
 `verify` exists, run the checks in [handoff.md](handoff.md#verification-commands).
 
