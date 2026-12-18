@@ -5,8 +5,8 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is done** on
-  branch `t-004-local-sandbox`, in a PR awaiting review.
+- **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is done** and
+  pushed on branch `t-004-local-sandbox`; the founder opens its PR by hand (no `gh`, see below).
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
   sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
@@ -14,20 +14,33 @@ session** (AGENTS.md rule 12).
   unit test: each intent has its own hue (D3). Claude Code guardrails: `.claude/settings.json`
   (allow/ask/deny) and a PostToolUse hook that Quartz-lints each edited file. No schema, migrations
   or auth yet.
-- **T-004 so far:** Supabase CLI 3.6.0 as a pinned dev dependency (`npx supabase`); `supabase init`
-  ran (`supabase/config.jsonc`); `.env.example` (names only, re-included in `.gitignore`);
-  `npm run gen:types` (`scripts/gen-types.mts` → `core/database.types.ts`); `npm run check:bundle`
-  (TST-150) in CI after a build, with a unit test; `npx supabase` allow and ask rules, `db reset`
-  always asks. The local stack runs (Docker Desktop 4.103.0); `start`, `db reset` and `gen:types`
-  confirmed; `pg_cron`, `pg_net`, `pg_trgm` available locally ([integrations.md](integrations.md#supabase)).
-  No `seed.sql`: the founder moved it to T-007, where tables exist to seed.
+- **T-004 in plain words:** you can now run a full copy of the database on this computer, and
+  nothing touches the real one.
+  - Docker Desktop (4.103.0) runs the local Supabase stack. Start it with `npx supabase start` and
+    stop it with `npx supabase stop`. The first start downloads the images and takes more than
+    10 minutes.
+  - `npx supabase db reset` wipes the local database and rebuilds it. There are no tables yet.
+  - `npm run gen:types` reads the local database and writes `core/database.types.ts`, so the code
+    knows the table shapes. Run it again after every schema change and commit the file.
+  - Three Postgres add-ons we plan to use, `pg_cron` (timed jobs), `pg_net` (web calls from the
+    database) and `pg_trgm` (fuzzy text search), are available locally but not switched on
+    ([integrations.md](integrations.md#supabase)).
+  - `.env.example` lists the names of the settings the app needs, never their values. `npm run
+    check:bundle` makes sure no secret setting leaks into code sent to the browser.
+  - There is no test data (`supabase/seed.sql`) yet. The founder moved it to T-007, the first
+    task with tables to fill.
 - **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 21 ADRs plus a template (D1–D6
   accepted, ADR-007 and ADR-021 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
   the copy read at `1ce5304466db2ba47a7a7524603e86df77c702bd`; the registry serves no SHA, so the
   exact source commit of the other files is UNVERIFIED ([design-system.md](design-system.md)).
-- **Repo:** `madebyosama/murmur` is **public** and personal (checked 2026-12-15), so gitleaks needs
-  no licence. OD-16 asks about private repos; it stays open for T-005.
+- **Repo:** `pxlshelf/murmur` (it used to be `madebyosama/murmur`; the founder confirmed the move on
+  2026-12-18). It is **public** and owned by a personal account (checked 2026-12-18), so gitleaks
+  needs no licence. OD-16 asks about private repos; it stays open for T-005.
+- **No GitHub CLI:** `gh` isn't installed on the dev machine, so an agent can push a branch but
+  can't open a pull request. It gives the founder the compare link
+  (`https://github.com/pxlshelf/murmur/compare/main...<branch>?expand=1`), a title and a
+  description to paste. To let agents open PRs: `winget install GitHub.cli`, then `gh auth login`.
 - **Carried forward:** starting the local stack in CI waits for the first database test (T-007);
   T-004 adds none ([development.md](development.md#ci)).
 - **Measured numbers:** none.
