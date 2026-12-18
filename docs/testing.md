@@ -86,6 +86,20 @@ Test IDs trace to requirements ([prd.md](prd.md)) and features ([features.md](fe
 - Global content: `a@test` can read a post only if one of A's Topics links it.
 - RPCs and `security definer` functions: called with B's IDs as `a@test`, they return nothing or
   an error.
+
+**Built in T-008:** `supabase/tests/rls.test.sql`, run by `npm run test:db` (so by `verify` and
+CI). In plain words:
+- It signs in as `a@test` and as a signed-out visitor, and tries to read, add, change and delete
+  Workspace B's rows in every table. Every try must touch zero rows.
+- A control check first proves `a@test` does see Workspace A's rows, so a zero means "blocked",
+  not "the test is broken".
+- **Adding a table?** Add one line to `rls_tables` at the top of the file: the table, the column
+  holding its workspace ID, and an update that would change a row. If you forget, the meta-test
+  fails ("every table in public is in the RLS suite"). A table with RLS off fails too.
+- Proven both ways (2026-12-18): with the read policy on `workspaces` loosened to `using (true)`,
+  the suite failed with "a@test cannot read workspace B rows in workspaces"; with an untested
+  table added, the two meta-tests failed. Both passed again once undone.
+- Still to come: the global-content check (posts), when posts exist in Phase 2.
 - A new tenant table without a test fails CI: a meta-test lists every table with RLS enabled and
   checks each appears in the RLS suite.
 
