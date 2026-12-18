@@ -37,6 +37,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"feature_flags": {
+                  Row: {
+                    "enabled": boolean,"id": string,"key": string,"updated_at": string,"updated_by": string | null,"value": Json | null,"workspace_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"id"?: string,"key": string,"updated_at"?: string,"updated_by"?: string | null,"value"?: Json | null,"workspace_id"?: string | null
+                  }
+                  Update: {
+                    "enabled"?: boolean,"id"?: string,"key"?: string,"updated_at"?: string,"updated_by"?: string | null,"value"?: Json | null,"workspace_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feature_flags_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"job_runs": {
                   Row: {
                     "correlation_id": string,"cost_usd": number,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"items_failed": number,"items_in": number,"items_out": number,"job": string,"source": string | null,"started_at": string,"status": string,"topic_id": string | null

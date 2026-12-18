@@ -48,6 +48,19 @@ production migration gets a manual dump first while on the Free plan
 
 Each can roll back without a deploy (TST-194). Remove a flag once its old path is deleted.
 
+**Built in T-012.** How it works, in plain words:
+- One row per flag. `workspace_id` empty means "everyone"; a row for a workspace overrides it
+  there. Names are lowercase with dots, like `ai.enabled`.
+- Code reads a flag with `core/flags.ts`: `createFlags(restFlagLoader(url, serviceRoleKey))`
+  gives a `flag(key, workspaceId?)` function that returns `{enabled, value}`, or `null` when no
+  row exists (the caller decides what "unset" means). It reads all flags at once and keeps them
+  30 seconds. A job makes a new reader each run, so it sees a flip on its next run.
+- To flip a flag today (until operator tooling exists), run SQL in the Supabase SQL editor, and put
+  your user id in `updated_by` so the audit row names you:
+  `update public.feature_flags set enabled = false, updated_by = '<your user id>', updated_at = now() where key = 'ai.enabled' and workspace_id is null;`
+- Every insert, change and delete writes an `audit_log` row (`flag.created`, `flag.changed`,
+  `flag.deleted`). Clients can't read or write the table at all.
+
 ## Rollback
 
 | What changed | Rollback |

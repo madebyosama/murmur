@@ -67,7 +67,7 @@ Test IDs trace to requirements ([prd.md](prd.md)) and features ([features.md](fe
 | TST-191 | Concurrency: two runs of a job at once process disjoint items; advisory lock lets only one job-level run proceed | Architecture | 2 |
 | TST-192 | Retries: fake clock; backoff grows with jitter; exhausted attempts → `dead`; replay resets and logs to `audit_log` | REQ-112 | 2 |
 | TST-193 | Replay: replaying normalise over a range reproduces the same posts; replaying score writes new rows and keeps history | REQ-025 | 2 |
-| TST-194 | Feature flag flip changes job behaviour on the next run without a deploy | REQ-115 | 1 |
+| TST-194 | Feature flag flip changes job behaviour on the next run without a deploy. **Built in T-012:** `core/flags.test.ts` flips a flag in the local table between two runs of a fake job | REQ-115 | 1 |
 | TST-195 | Gate rules: phrases, case, word boundaries, excludes, competitors | REQ-028 | 2 |
 | TST-196 | Scoring units: each signal, missing-signal renormalisation, bucket boundaries 49/50 and 74/75, the worked examples in prd.md | REQ-030, REQ-031 | 3 |
 | TST-197 | Auth and workspace flows: sign-up creates workspace and owner; invite, accept, remove; last owner can't be removed | REQ-001–004 | 1 |
@@ -87,7 +87,8 @@ Test IDs trace to requirements ([prd.md](prd.md)) and features ([features.md](fe
 - RPCs and `security definer` functions: called with B's IDs as `a@test`, they return nothing or
   an error.
 
-**Since T-010** the suite covers five tables: `job_runs` has no workspace column, so it is checked
+**Since T-012** the suite covers six tables (T-010 added `job_runs` and `audit_log`, T-012
+`feature_flags`): `job_runs` has no workspace column, so it is checked
 as a system table (signed-in users and visitors see and change nothing). `supabase/tests/audit.test.sql`
 checks each membership action writes its audit row and that the log is append-only.
 

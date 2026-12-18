@@ -1,5 +1,5 @@
-import {execFileSync} from 'node:child_process';
 import {describe, expect, it} from 'vitest';
+import {localStack} from '../local-stack';
 import {restRunStore, runJob, type RunResult, type RunStore} from './run';
 
 function fakeStore() {
@@ -28,19 +28,13 @@ describe('runJob', () => {
 
 // TST-030 (first part), against the local Supabase stack that `verify` already needs.
 describe('runJob with the real job_runs table', () => {
-  const env = Object.fromEntries(
-    execFileSync(process.execPath, ['node_modules/supabase/dist/supabase.js', 'status', '-o', 'env'], {encoding: 'utf8', timeout: 30_000})
-      .split('\n').map(line => line.match(/^(\w+)="(.*)"$/)).filter(m => m !== null).map(m => [m[1], m[2]]),
-  );
+  const {url, key, rest} = localStack();
 
   it('a failing fake job leaves a failed job_runs row that says why', async () => {
-    const store = restRunStore(env.API_URL, env.SERVICE_ROLE_KEY);
+    const store = restRunStore(url, key);
     const job = `test-failing-${crypto.randomUUID()}`;
     await expect(runJob(job, async () => { throw new Error('fake failure'); }, store, quiet)).rejects.toThrow();
-    const res = await fetch(`${env.API_URL}/rest/v1/job_runs?job=eq.${job}&select=status,error,finished_at`, {
-      headers: {apikey: env.SERVICE_ROLE_KEY, authorization: `Bearer ${env.SERVICE_ROLE_KEY}`},
-      signal: AbortSignal.timeout(10_000),
-    });
+    const res = await rest(`job_runs?job=eq.${job}&select=status,error,finished_at`);
     const rows = await res.json();
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({status: 'failed', error: 'fake failure'});
