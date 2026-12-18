@@ -78,8 +78,8 @@ local file or an agent session** ([security.md](security.md#secrets)).
   clicks through it before merging.
 - **Which database is this deployment using?** Open `/api/health` on it. It answers
   `{"status":"ok","project":"<ref>"}`: `<ref>` is the Supabase project ID (the part before
-  `.supabase.co`), or `local` for the Docker stack. `down` (503) means the Supabase API didn't
-  answer within 3 s; `misconfigured` (503) means the Supabase variables aren't set. Production says
+  `.supabase.co`), or `local` for the Docker stack. `down` (503) means Supabase's
+  `/auth/v1/health` didn't answer OK within 3 s; `misconfigured` (503) means the Supabase variables aren't set. Production says
   `misconfigured` until `murmur-prod` exists at Phase 4 ([ADR-022](decisions/ADR-022-prod-project-later.md)).
 - PR description: task ID, REQ/NFR/FEAT IDs, the done-check command and its real output, screen
   captures at 390 and 1280 px in both themes for UI changes, docs updated.

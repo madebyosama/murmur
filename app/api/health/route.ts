@@ -12,7 +12,8 @@ export async function GET() {
     return Response.json({ status: "misconfigured" }, { status: 503 });
   }
   // shortcut: plain fetch with a timeout; move to core/http when it exists (T-015).
-  const up = await fetch(`${url}/rest/v1/`, {
+  // Auth's health endpoint: hosted /rest/v1/ refuses public keys (401 "Secret API key required").
+  const up = await fetch(`${url}/auth/v1/health`, {
     headers: { apikey: key },
     signal: AbortSignal.timeout(3000),
   }).then(

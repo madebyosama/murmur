@@ -11,7 +11,10 @@ session** (AGENTS.md rule 12).
 - **T-005 in plain words, so far:**
   - `GET /api/health` tells you which Supabase project a deployment uses and whether it answers
     (`{"status":"ok","project":"<ref>"}`; `local` for the Docker stack). Tested locally: `ok` 200,
-    `down` 503 with the database API stopped, `misconfigured` 503 with no settings.
+    `down` 503 with the sign-in service stopped, `misconfigured` 503 with no settings. It calls
+    Supabase's `/auth/v1/health`. It first called `/rest/v1/`, but hosted Supabase refuses that
+    with a public key (401 "Secret API key required", seen on `murmur-dev`), while the local stack
+    allows it. Lesson: local Supabase is not always the same as hosted, so check new calls on `murmur-dev` too.
   - `main` is protected: GitHub won't merge anything until the `verify` check is green, admins
     included. OD-16 is closed: the repo is public, so GitHub Free allows this.
   - Only `murmur-dev` gets created now. `murmur-prod` waits for Phase 4 (founder,
@@ -124,7 +127,6 @@ No blockers. These need checking before the task named:
 |---|---|
 | That `db reset` loads a seed file (none exists yet) | T-007 |
 | `pg_net`, `pg_trgm`, `pg_cron` on hosted Free (the founder runs the query on `murmur-dev`) | Finishing T-005 |
-| That hosted Supabase answers `GET /rest/v1/` with the anon key (local does; `/api/health` relies on it) | Finishing T-005 |
 | Free log retention; what keeps a Free project awake | Phase 2 |
 | HN Algolia rate limit and error shapes | T-017 |
 | Bluesky search API; Reddit terms; YouTube error shapes | Phase 4 planning |
