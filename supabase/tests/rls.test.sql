@@ -6,7 +6,7 @@
 -- A system table (no workspace column, ws_col null) must show signed-in users and visitors no rows at all.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(51);
+select plan(59);
 
 create temp table rls_tables (tbl text primary key, ws_col text, change text not null);
 insert into rls_tables values
@@ -14,7 +14,8 @@ insert into rls_tables values
   ('workspace_members', 'workspace_id', 'role = case role when ''owner'' then ''member'' else ''owner'' end'),
   ('workspace_invites', 'workspace_id', 'email = ''x'' || email'),
   ('audit_log', 'workspace_id', 'action = ''x'''),
-  ('job_runs', null, 'status = ''ok''');
+  ('job_runs', null, 'status = ''ok'''),
+  ('feature_flags', null, 'enabled = not enabled');
 
 select set_config('t.a', (select id::text from public.workspaces where name = 'Workspace A'), true);
 select set_config('t.b', (select id::text from public.workspaces where name = 'Workspace B'), true);
@@ -23,6 +24,7 @@ insert into public.workspace_invites (workspace_id, email, role, token_hash)
 values (current_setting('t.a')::uuid, 'pa@test', 'member', sha256('pa')),
        (current_setting('t.b')::uuid, 'pb@test', 'member', sha256('pb'));
 insert into public.job_runs (job, correlation_id) values ('rls-test', gen_random_uuid());
+insert into public.feature_flags (key, enabled) values ('rls.test', true);
 -- B's rows in a table: those of workspace B, or every row of a system table.
 create function pg_temp.b_rows(ws_col text) returns text language sql as $$
   select case when ws_col is null then 'true' else format('%I = %L', ws_col, current_setting('t.b')) end;
@@ -59,7 +61,7 @@ select ok(pg_temp.act('00000000-0000-0000-0000-00000000000a',
   format('a@test sees its own rows in %s', tbl))
 from rls_tables where ws_col is not null order by tbl;
 
--- 40 checks: 5 tables x 2 people x select, insert, update, delete against workspace B.
+-- 48 checks: 6 tables x 2 people x select, insert, update, delete against workspace B.
 select ok(pg_temp.act(who, format(op, tbl, pg_temp.b_rows(ws_col), change)) <= 0,
   format('%s cannot %s workspace B rows in %s', label, verb, tbl))
 from rls_tables

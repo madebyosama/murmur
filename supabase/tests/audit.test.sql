@@ -1,7 +1,7 @@
 -- REQ-114: each membership action writes one audit_log row, with who did it; the log is append-only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 select set_config('t.a', (select id::text from public.workspaces where name = 'Workspace A'), true);
 create function pg_temp.as_user(who text) returns void language sql as $$
@@ -41,6 +41,12 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select public.remove_member(current_setting('t.a')::uuid, '00000000-0000-0000-0000-00000000000c');
 reset role;
 select is(pg_temp.last_action(), 'member.left by 00000000-0000-0000-0000-00000000000c', 'leaving is logged as left');
+
+-- A flag change by an operator is logged with the operator as actor.
+select pg_temp.tick();
+select set_config('request.jwt.claims', '', true); -- an operator writes as the service role, with no signed-in user
+insert into public.feature_flags (key, enabled, updated_by) values ('audit.test', true, '00000000-0000-0000-0000-00000000000b');
+select is(pg_temp.last_action(), 'flag.created by 00000000-0000-0000-0000-00000000000b', 'a flag change is logged');
 
 -- Append-only, even for the service role that jobs use.
 set local role service_role;

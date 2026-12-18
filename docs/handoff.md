@@ -6,7 +6,14 @@ session** (AGENTS.md rule 12).
 ## Current state (2026-12-18)
 
 - **Phase:** Phase 1 in progress. T-001 to T-008 and T-011 are merged (PRs #1 to #9; PR #9 merged
-  by the agent overnight, as the founder allowed). **T-010 is done** on branch `t-010-logging`.
+  by the agent overnight, as the founder allowed), and T-010 (PR #10, merged overnight too).
+  **T-012 is done** on branch `t-012-flags`.
+- **T-012 in plain words:** switches you can flip without a deploy.
+  - `feature_flags` table: one row per flag, for everyone or for one workspace (which wins).
+  - `core/flags.ts` reads them and keeps them 30 seconds; a job sees a flip on its next run
+    (TST-194, tested against the real local table).
+  - Flipping is SQL for now ([releases.md](releases.md#feature-flags)); each change writes an
+    audit row.
 - **T-010 in plain words:** jobs and people's actions now leave a record.
   - `core/log.ts`: one JSON line per event. Only fixed fields can be logged (job, run id, item,
     stage, time, error), and emails or long tokens in the message are masked.
@@ -123,18 +130,19 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-012: Feature flags.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
+**T-014: Backup gap procedure.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
 Overnight plan (founder, 2026-12-18): T-010, T-012, T-014 while the founder sleeps; T-009 and
 T-013 wait for the founder (UI check; Slack webhook).
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/data-model.md (feature_flags),
-docs/testing.md (TST-194) and the T-012 row in docs/roadmap.md. Branch t-012-flags from main.
-Build the feature_flags table (add it to supabase/tests/rls.test.sql; flag changes write
-audit_log) and core/flags.ts with a short cache. Done-check: TST-194 passes, with real output.
-Update the docs in plain words, run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/operations.md (backups),
+ADR-016 and the T-014 row in docs/roadmap.md. Branch t-014-db-dump from main. Write
+scripts/db-dump.sh: dumps a database to an encrypted file outside the repo, and the runbook step
+that uses it before a migration. Never ask for a password or key in the chat. Done-check: a dump of
+the local stack restores into a fresh local stack and TST-010 passes, with real output. Update the
+docs in plain words, run npm run verify, and open one PR.
 ```
 
 Still waiting for the founder: the first **Deploy database** run (T-011, needs `DEV_DB_URL`).
@@ -215,3 +223,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-008 | `supabase/tests/rls.test.sql`: TST-010 for all 3 tables as `a@test` and signed out (read/add/change/delete on B), control check, function checks, 2 meta-tests; proven failing with a loosened policy and with an untested table. Founder: T-011 before T-009 | T-011 |
 | 2026-12-18 | T-011 (built) | TST-110 in CI (`supabase start` on empty + `scripts/test-new-migrations.sh` on main's schema and seed); `deploy-db.yml` (by hand, from `main`, dry run by default, dev only); merge rule recorded in development.md. First deploy run waits for the `DEV_DB_URL` secret | T-010 |
 | 2026-12-19 | T-010 | `core/log.ts` (fixed fields, masks emails/tokens), `core/pipeline/run.ts` (`runJob` + `restRunStore`), `job_runs` and `audit_log` (append-only, written by triggers on the tenancy tables); RLS suite now 5 tables; `audit.test.sql`; local `db reset` no longer asks | T-012 |
+| 2026-12-19 | T-012 | `feature_flags` (global or per workspace, no client access, audited by trigger); `core/flags.ts` (`createFlags` with a 30 s cache, `restFlagLoader`); TST-194 against the local table; `core/local-stack.ts` shared by the database-backed unit tests | T-014 |
