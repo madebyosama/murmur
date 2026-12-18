@@ -69,9 +69,8 @@ local file or an agent session** ([security.md](security.md#secrets)).
 
 - One branch and one PR per T-###; small commits per working step, so a bad session is one
   revert away.
-- The repo is `pxlshelf/murmur`. The GitHub CLI (`gh`) isn't installed yet, so an agent pushes the
-  branch and the founder opens the PR from
-  `https://github.com/pxlshelf/murmur/compare/main...<branch>?expand=1`.
+- The repo is `pxlshelf/murmur`. Agents open PRs with the GitHub CLI (`gh pr create`), signed in as
+  `pxlshelf`. Only the founder merges.
 - `main` is protected: CI's `verify` must be green before merging (availability on a private
   Free repo: `[OPEN] OD-16`; the fallback is a public status check plus the founder's rule never
   to merge red).

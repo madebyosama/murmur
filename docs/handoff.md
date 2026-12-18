@@ -6,7 +6,7 @@ session** (AGENTS.md rule 12).
 ## Current state (2026-12-18)
 
 - **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is done** and
-  pushed on branch `t-004-local-sandbox`; the founder opens its PR by hand (no `gh`, see below).
+  in PR #4 (https://github.com/pxlshelf/murmur/pull/4), waiting for the founder to review and merge.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
   sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
@@ -37,10 +37,9 @@ session** (AGENTS.md rule 12).
 - **Repo:** `pxlshelf/murmur` (it used to be `madebyosama/murmur`; the founder confirmed the move on
   2026-12-18). It is **public** and owned by a personal account (checked 2026-12-18), so gitleaks
   needs no licence. OD-16 asks about private repos; it stays open for T-005.
-- **No GitHub CLI:** `gh` isn't installed on the dev machine, so an agent can push a branch but
-  can't open a pull request. It gives the founder the compare link
-  (`https://github.com/pxlshelf/murmur/compare/main...<branch>?expand=1`), a title and a
-  description to paste. To let agents open PRs: `winget install GitHub.cli`, then `gh auth login`.
+- **GitHub CLI:** `gh` 2.108.0 is installed and signed in as `pxlshelf` (2026-12-18), so an agent
+  can open pull requests with `gh pr create`. A terminal opened before the install may not find
+  `gh`; use `"C:\Program Files\GitHub CLI\gh.exe"` there.
 - **Carried forward:** starting the local stack in CI waits for the first database test (T-007);
   T-004 adds none ([development.md](development.md#ci)).
 - **Measured numbers:** none.
