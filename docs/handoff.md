@@ -5,8 +5,16 @@ session** (AGENTS.md rule 12).
 
 ## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-006 are merged (PRs #1 to #6). **T-007 is done** on
-  branch `t-007-tenancy`, in a PR waiting for the founder's merge.
+- **Phase:** Phase 1 in progress. T-001 to T-007 are merged (PRs #1 to #7). **T-008 is done** on
+  branch `t-008-rls-tests`, in a PR waiting for the founder's merge.
+- **T-008 in plain words:** a test now proves that nobody can reach another workspace's data.
+  - Signed in as `a@test`, and signed out, it tries to read, add, change and delete Workspace B's
+    rows in every table: all blocked (`supabase/tests/rls.test.sql`, 34 checks).
+  - If someone adds a table and forgets to test it, or forgets to switch on RLS, the suite fails.
+  - Proven: loosening one access rule made it fail and name the leak.
+  - How to add a table to it: [testing.md](testing.md#rls-tests).
+- **Founder decision (2026-12-18):** T-011 (deploy database changes to `murmur-dev`) comes before
+  T-009 (sign-in screens), so T-009's preview has the tables it needs.
 - **T-007 in plain words:** the database now knows about workspaces and who belongs to them.
   - Three tables: `workspaces`, `workspace_members` (owner or member) and `workspace_invites`.
   - Signing up creates "My workspace" with you as owner, automatically, inside the database
@@ -86,29 +94,32 @@ session** (AGENTS.md rule 12).
 - **GitHub CLI:** `gh` 2.108.0 is installed and signed in as `pxlshelf` (2026-12-18), so an agent
   can open pull requests with `gh pr create`. A terminal opened before the install may not find
   `gh`; use `"C:\Program Files\GitHub CLI\gh.exe"` there.
-- **Carried forward:** T-009 (sign-in screens) needs these tables on `murmur-dev` for its preview
-  click-path. Either do T-011 (deploy workflow) first, or ask the founder before applying the
-  migration to `murmur-dev` by hand. The Supabase connector is read-only, so it can't.
+- **Carried forward:** `murmur-dev` has no tables yet; T-011 puts them there. The Supabase
+  connector is read-only, so it can't.
 - **Measured numbers:** none.
 
 ## Next task
 
-**T-008: RLS test suite (prove no one can see another workspace's data, for every table).** Full
-row in [roadmap.md](roadmap.md#phase-1-tasks). Start it once the T-007 PR is merged, and check on
-GitHub that it really merged (`gh pr view <n> --json state`) before branching.
+**T-011: Migration safety and database deploy (safely apply database changes to `murmur-dev`).**
+Full row in [roadmap.md](roadmap.md#phase-1-tasks). Taken before T-009 (founder, 2026-12-18).
+Start it once the T-008 PR is merged, and check on GitHub that it really merged
+(`gh pr view <n> --json state`) before branching.
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/testing.md#rls-tests,
-docs/data-model.md#rls and the T-008 row in docs/roadmap.md. Branch t-008-rls-tests from main.
-Start the local stack (npx supabase start). Build on supabase/tests/tenancy.test.sql (pgTAP, run
-by npm run test:db): add the TST-010 cross-workspace checks and the meta-test that fails when a
-table with RLS has no test. Prove it: drop one policy on a scratch branch and show the suite fail
-(real output). Update the docs in plain words, run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/operations.md, docs/testing.md
+(TST-110), docs/development.md#ci and the T-011 row in docs/roadmap.md. Branch t-011-db-deploy
+from main. Add TST-110 to CI (all migrations apply to an empty database; the newest applies on top
+of the previous schema with seed data). Write .github/workflows/deploy-db.yml (started by hand)
+that applies migrations to one chosen project, dev only for now (murmur-prod doesn't exist,
+ADR-022). Ask the founder to add the murmur-dev database password as a GitHub secret; never ask
+for it in the chat. Done-check: CI runs TST-110; a run of deploy-db against murmur-dev succeeds and
+the read-only Supabase connector shows the three tables there. Update the docs in plain words,
+run npm run verify, and open one PR.
 ```
 
-After T-008: T-009 onward, in [roadmap.md](roadmap.md#phase-1-tasks).
+After T-011: T-009 (sign-in and members screens), then T-010, T-012 to T-014.
 
 ## Verification commands
 
@@ -182,3 +193,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-005 (finish) | `murmur-dev` and Vercel set up by the founder; preview `/api/health` shows `ok`; health check moved to `/auth/v1/health` (hosted `/rest/v1/` needs a secret key); extensions available on `murmur-dev`; read-only Supabase connector for agents | T-006 |
 | 2026-12-18 | T-006 | Theme: `theme-script.ts` in `<head>` (cookie override, else the device setting; no flash; pages stay static), `ThemeSwitch` on `/settings/appearance`, 4 script tests; ADR-006 and design-system.md updated (the server doesn't read the cookie) | T-007 |
 | 2026-12-18 | T-007 | Tenancy migration (3 tables, `is_member`, RLS, sign-up trigger per ADR-023, invite/accept/remove/role functions with last-owner and 20-a-day rules); `seed.sql` (a, b, c @test); 31 pgTAP tests in `npm run test:db`, now part of `verify` and CI; types regenerated | T-008 |
+| 2026-12-18 | T-008 | `supabase/tests/rls.test.sql`: TST-010 for all 3 tables as `a@test` and signed out (read/add/change/delete on B), control check, function checks, 2 meta-tests; proven failing with a loosened policy and with an untested table. Founder: T-011 before T-009 | T-011 |

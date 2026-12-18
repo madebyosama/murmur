@@ -44,7 +44,7 @@ local file or an agent session** ([security.md](security.md#secrets)).
 | Command | Does | Created by | Status |
 |---|---|---|---|
 | `npm run verify` | Type check, Quartz lint, lint, unit tests (Vitest), then the database tests (`test:db`). **Needs the local stack running** (`npx supabase start`) since T-007 ([testing.md](testing.md#the-verify-command)) | T-002 | CONFIRMED (T-007) |
-| `npm run test:db` | Database tests: runs every `supabase/tests/*.sql` (pgTAP) against the local stack, inside a transaction that is rolled back | T-007 | CONFIRMED (T-007: 31 tests) |
+| `npm run test:db` | Database tests: runs every `supabase/tests/*.sql` (pgTAP) against the local stack, inside a transaction that is rolled back | T-007 | CONFIRMED (T-008: 65 tests in 2 files, about 2 s) |
 | `npm run dev` | Next.js dev server on port 3000 (`-- --port N` for another) | T-001 | CONFIRMED (T-001) |
 | `npm run build` | Production build | T-001 | CONFIRMED (T-001) |
 | `npx eslint .` | Project lint (Next.js rules; ignores Quartz's layer-1 files, which the Quartz lint covers) | T-001 | CONFIRMED (T-001) |
