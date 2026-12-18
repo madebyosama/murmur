@@ -157,13 +157,28 @@ AI calls and raise the spend alert. Schema failure → one retry, then `rules_on
 | Read replicas | Plan UNVERIFIED. `[LATER]`. | | https://supabase.com/docs/guides/platform/read-replicas |
 | Status page | https://status.supabase.com/ | | |
 | Log retention | UNVERIFIED on Free. Pro: 7 days. | | https://supabase.com/pricing |
-| `pg_net`, `pg_trgm` extensions | UNVERIFIED (ASSUMED available). Confirm in T-004. | | |
+| `pg_net`, `pg_trgm`, `pg_cron` extensions | **Local: available, none enabled** (T-004, 2026-12-18, `pg_available_extensions` on `postgres:17.12.0.006`): `pg_cron` 1.6.4, `pg_net` 0.20.4, `pg_trgm` 1.6. Hosted Free: UNVERIFIED, check in T-005. | | https://supabase.com/docs/guides/database/extensions , https://www.postgresql.org/docs/17/pgtrgm.html |
 
 **Local development:** `supabase start` needs a container manager compatible with the Docker API
-(OrbStack, Docker Desktop, Rancher Desktop, Podman or colima). `supabase init` creates the
-`supabase/` folder. Types: `npx supabase gen types typescript` (local), or with
-`--remote="$PROJECT_REF"`. `supabase migration new`, `supabase db reset` and how seeding runs are
-UNVERIFIED: the migrations page wasn't fetched. Confirm in T-004. Sources:
+(OrbStack, Docker Desktop, Rancher Desktop, Podman or colima).
+
+From the CLI's own `--help`, version 3.6.0 (the pinned dev dependency), checked 2026-12-16 in T-004:
+- `supabase init` creates `supabase/config.jsonc` (JSON with comments; CLI 3 no longer writes
+  `config.toml`), `supabase/.gitignore` and `supabase/README.md`. The generated config already sets
+  `db.seed.sql_paths` to `["./seed.sql"]`, Postgres `major_version` 17, API port 54321, DB 54322,
+  Studio 54323 and the local mail catcher on 54324.
+- `supabase db reset`: "Resets a database to current migrations", then runs the seed; `--no-seed`
+  skips it, `--sql-paths` overrides the seed files. **Local by default; `--remote` targets the
+  linked or a named hosted project.**
+- `supabase migration new <name>`: "Create an empty migration script". Local only.
+- `supabase gen types`: TypeScript by default (`--lang`), local by default, `--remote` for hosted.
+- `supabase start -x <container>` skips containers (gotrue, realtime, storage-api, imgproxy, kong,
+  mailpit, postgrest, postgres-meta, studio, edge-runtime, logflare, vector, supavisor).
+- `supabase db dump -f <file>` writes a dump (`--data-only`, `--schema`); local by default (T-014).
+
+Run on the local stack in T-004 (2026-12-18): `start`, `db reset` and `gen types` work (see
+[development.md](development.md#commands)); the extensions are in the table above. Still UNVERIFIED:
+that the reset loads a seed file (none exists until T-007). Sources:
 https://supabase.com/docs/guides/local-development ,
 https://supabase.com/docs/guides/local-development/cli/getting-started ,
 https://supabase.com/docs/guides/api/rest/generating-types
@@ -228,7 +243,7 @@ retried.
 
 | Fact | Needed by |
 |---|---|
-| Supabase Free: what counts as activity; whether pg_cron prevents pausing; Free log retention; `pg_net` and `pg_trgm` availability; CLI migration and seed commands | T-004, Phase 2 |
+| Supabase Free: what counts as activity; whether pg_cron prevents pausing; Free log retention; `pg_net`, `pg_trgm` and `pg_cron` on hosted Free (local: available, T-004); that the reset loads the seed | T-005, T-007, Phase 2 |
 | HN Algolia rate limit and error shapes | T-017 |
 | GitHub branch protection on private Free repos | T-005 |
 | Bluesky search auth, limits, errors | Phase 4 (first task) |

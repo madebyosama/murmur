@@ -2,7 +2,12 @@
   "permissions": {
     "allow": [
       "Bash(npm run verify)",
+      "Bash(npm run gen:types)",
+      "Bash(npm run check:bundle)",
       "Bash(npx eslint -c quartz.eslint.config.mjs *)",
+      "Bash(npx supabase start *)",
+      "Bash(npx supabase stop *)",
+      "Bash(npx supabase status *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
@@ -14,6 +19,11 @@
       "Bash(supabase db push *)",
       "Bash(supabase functions deploy *)",
       "Bash(supabase link *)",
+      "Bash(npx supabase db push *)",
+      "Bash(npx supabase functions deploy *)",
+      "Bash(npx supabase link *)",
+      "Bash(supabase db reset *)",
+      "Bash(npx supabase db reset *)",
       "Bash(vercel *)"
     ],
     "deny": [

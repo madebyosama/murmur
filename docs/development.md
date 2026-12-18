@@ -8,8 +8,8 @@ the tasks that create each one are named, and each task updates this file.
 | Tool | Why | Status |
 |---|---|---|
 | Node.js (LTS) and npm | Next.js app, scripts, tests | Node 26 (`.nvmrc`, T-001); npm 12 |
-| A Docker-API container manager (OrbStack, Docker Desktop, Rancher Desktop, Podman or colima) | `supabase start` needs one ([integrations.md](integrations.md#supabase)) | CONFIRMED requirement |
-| Supabase CLI | Local stack, migrations, types, function deploys | Installed in T-004 |
+| A Docker-API container manager (OrbStack, Docker Desktop, Rancher Desktop, Podman or colima) | `supabase start` needs one ([integrations.md](integrations.md#supabase)) | CONFIRMED requirement. On Windows, Docker Desktop also needs hardware virtualization (VT-x) on in the BIOS; without it the engine never starts (`HCS_E_HYPERV_NOT_INSTALLED` in its backend log). Check: `(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled` prints `True` |
+| Supabase CLI | Local stack, migrations, types, function deploys | **3.6.0, a pinned dev dependency** (`supabase` in `package.json`, T-004): `npm ci` installs it, run it as `npx supabase …`. No global install, so local and CI use one version |
 | Git and a GitHub account (personal, so Vercel Hobby can connect it) | Source control, CI | |
 | Claude Code on Claude Pro | The builder ([ADR-017](decisions/ADR-017-claude-code-on-pro.md)) | |
 
@@ -18,7 +18,9 @@ That's slower and shared, so run destructive tests only locally.
 
 ## Environment variables (names only, never values)
 
-`.env.example` lists these (T-004). Real `.env*` files are git-ignored.
+`.env.example` lists these (T-004) and is the one list of names: `npm run check:bundle` treats each
+name without `NEXT_PUBLIC_` as server-only. Real `.env*` files are git-ignored; `.gitignore`
+re-includes only `.env.example`.
 
 | Name | Where | Secret? |
 |---|---|---|
@@ -46,17 +48,19 @@ local file or an agent session** ([security.md](security.md#secrets)).
 | `npm run build` | Production build | T-001 | CONFIRMED (T-001) |
 | `npx eslint .` | Project lint (Next.js rules; ignores Quartz's layer-1 files, which the Quartz lint covers) | T-001 | CONFIRMED (T-001) |
 | `npx eslint -c quartz.eslint.config.mjs .` | Quartz lint alone | T-001 | CONFIRMED by Quartz's lint config |
-| `supabase start` / `supabase stop` | Local stack | T-004 | CONFIRMED |
-| Reset local DB and seed | `supabase db reset` (UNVERIFIED) | T-004 | `[OPEN] OD-20` |
-| New migration | `supabase migration new <name>` (UNVERIFIED) | T-004 | `[OPEN] OD-20` |
-| `npm run gen:types` | `npx supabase gen types typescript > …` | T-004 | `[OPEN] OD-20` |
+| `npx supabase start` / `npx supabase stop` | Local stack. `-x <service>` skips services (e.g. `studio`, `logflare`, `vector`) on a low-memory machine | T-004 | CONFIRMED (T-004, Docker Desktop 4.103.0, all services, no `-x` needed). The first start pulls the images: more than 10 minutes |
+| `npx supabase db reset` | Reset the local DB to the migrations, then run `supabase/seed.sql` (`db.seed.sql_paths` in `config.jsonc`; `--no-seed` skips it). **`--remote` resets a hosted project instead: never** | T-004 | CONFIRMED (T-004: resets; with no seed file it prints `no files matched pattern: supabase/seed.sql` and goes on). It restarts the containers, so a command run straight after may fail once: run it again |
+| `npx supabase migration new <name>` | Empty migration file in `supabase/migrations/` | T-004 | Exists (`--help`); not yet run |
+| `npm run gen:types` | `scripts/gen-types.mts`: local DB types into `core/database.types.ts`, written only if the CLI succeeds (60 s timeout) | T-004 | CONFIRMED (T-004: writes the file in about 3 s; no stack: exits 1, writes nothing). Commit the output |
+| `npm run check:bundle` | After `npm run build`: fails if any server-only name from `.env.example` appears under `.next/static` (TST-150) | T-004 | CONFIRMED (T-004: passes on the build; fails on a planted name) |
 | `npm run replay -- --stage … --from … --to …` | Replay a stage | T-023 | `[OPEN] OD-20` |
 | `scripts/db-dump.sh` | Manual encrypted dump | T-014 | `[OPEN] OD-20` |
 
 ## Local sandbox
 
 - Local Supabase in Docker with `supabase/seed.sql`: two fake workspaces (A, B), users
-  `a@test` / `b@test` plus a member of A, one Topic of each kind, and the canary workspace.
+  `a@test` / `b@test` plus a member of A (T-007), one Topic of each kind (Phase 2), and the canary
+  workspace (T-025). Until T-007 there is no seed file.
 - Recorded source responses in `tests/fixtures/`; **tests never call real APIs.**
 - Claude, Resend and Slack are faked in tests; for manual runs, dev keys with a Console spend
   limit and a test Slack channel.
@@ -65,6 +69,8 @@ local file or an agent session** ([security.md](security.md#secrets)).
 
 - One branch and one PR per T-###; small commits per working step, so a bad session is one
   revert away.
+- The repo is `pxlshelf/murmur`. Agents open PRs with the GitHub CLI (`gh pr create`), signed in as
+  `pxlshelf`. Only the founder merges.
 - `main` is protected: CI's `verify` must be green before merging (availability on a private
   Free repo: `[OPEN] OD-16`; the fallback is a public status check plus the founder's rule never
   to merge red).
@@ -76,12 +82,14 @@ local file or an agent session** ([security.md](security.md#secrets)).
 ## CI
 
 `.github/workflows/ci.yml` (T-002): on pull requests and pushes to `main`, two jobs:
-- `verify`: Node from `.nvmrc`, `npm ci`, `npm run verify`, then `npm audit --audit-level=high`
-  (the dependency scan; high and critical fail).
+- `verify`: Node from `.nvmrc`, `npm ci`, `npm run verify`, `npm run build`, `npm run
+  check:bundle` (TST-150, T-004), then `npm audit --audit-level=high` (the dependency scan; high
+  and critical fail).
 - `secret-scan`: gitleaks over the full history (`gitleaks/gitleaks-action`, free for personal
   accounts; an organisation-owned repo needs a free `GITLEAKS_LICENSE` secret).
 
-Starting the local Supabase stack joins the `verify` job with T-004. Budget: GitHub Free's $12 of
+Starting the local Supabase stack joins the `verify` job with the first database test (T-007):
+T-004 adds no test that needs it, and starting it costs CI minutes. Budget: GitHub Free's $12 of
 compute a month (about 2,000 Linux minutes, estimated); if a run takes over 8 minutes, cache
 dependencies and the Supabase images before adding anything.
 
@@ -95,10 +103,12 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
    skills (CONFIRMED in T-003: a new session lists `quartz`). The identical `.agents/skills/quartz/`
    copy is the installer's, for other agents; don't link or copy either.
 3. **`.claude/settings.json`** (shared, committed, T-003). Read the file for the exact rules:
-   - `allow`: `npm run verify`, the Quartz lint, and read-only git (`status`, `diff`, `log`, `show`,
-     `branch`). Add a command here in the task that creates it (tests, `gen:types`, `supabase
-     start|stop|status` in T-004), never before.
-   - `ask`: `git push`, `supabase db push`, `supabase functions deploy`, `supabase link`, `vercel`.
+   - `allow`: `npm run verify`, `npm run gen:types`, `npm run check:bundle`, the Quartz lint,
+     `npx supabase start|stop|status`, and read-only git (`status`, `diff`, `log`, `show`,
+     `branch`). Add a command here in the task that creates it, never before.
+   - `ask`: `git push`, `supabase db push`, `supabase functions deploy`, `supabase link`,
+     `supabase db reset` (its `--remote` wipes a hosted project), `vercel`. Each `supabase` rule is
+     also listed with `npx `, since that is how the CLI runs here.
    - `deny`: reading `.env` and `.env.production*`.
    - Rules are evaluated deny → ask → allow. `Bash(x *)` also matches bare `x`, and each part of a
      compound command (`&&`, `;`, `|`) is checked on its own

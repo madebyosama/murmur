@@ -3,11 +3,10 @@
 The state of the project for the next session. **Update this at the end of every substantial
 session** (AGENTS.md rule 12).
 
-## Current state (2026-12-15)
+## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. The open PRs form a stack: #1 (T-001) → #2 (T-002) →
-  T-003 on `t-003-guardrails`. Merge them in order, rebasing each onto `main` after the one below
-  it merges.
+- **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is done** and
+  in PR #4 (https://github.com/pxlshelf/murmur/pull/4), waiting for the founder to review and merge.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
   sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
@@ -15,43 +14,57 @@ session** (AGENTS.md rule 12).
   unit test: each intent has its own hue (D3). Claude Code guardrails: `.claude/settings.json`
   (allow/ask/deny) and a PostToolUse hook that Quartz-lints each edited file. No schema, migrations
   or auth yet.
+- **T-004 in plain words:** you can now run a full copy of the database on this computer, and
+  nothing touches the real one.
+  - Docker Desktop (4.103.0) runs the local Supabase stack. Start it with `npx supabase start` and
+    stop it with `npx supabase stop`. The first start downloads the images and takes more than
+    10 minutes.
+  - `npx supabase db reset` wipes the local database and rebuilds it. There are no tables yet.
+  - `npm run gen:types` reads the local database and writes `core/database.types.ts`, so the code
+    knows the table shapes. Run it again after every schema change and commit the file.
+  - Three Postgres add-ons we plan to use, `pg_cron` (timed jobs), `pg_net` (web calls from the
+    database) and `pg_trgm` (fuzzy text search), are available locally but not switched on
+    ([integrations.md](integrations.md#supabase)).
+  - `.env.example` lists the names of the settings the app needs, never their values. `npm run
+    check:bundle` makes sure no secret setting leaks into code sent to the browser.
+  - There is no test data (`supabase/seed.sql`) yet. The founder moved it to T-007, the first
+    task with tables to fill.
 - **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 21 ADRs plus a template (D1–D6
   accepted, ADR-007 and ADR-021 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
   the copy read at `1ce5304466db2ba47a7a7524603e86df77c702bd`; the registry serves no SHA, so the
   exact source commit of the other files is UNVERIFIED ([design-system.md](design-system.md)).
-- **Repo:** `madebyosama/murmur` is **public** and personal (checked 2026-12-15), so gitleaks needs
-  no licence. OD-16 asks about private repos; it stays open for T-005.
-- **Carried forward:** TST-150's client-bundle check (no server env var names in the bundle) has
-  nothing to check until T-004 adds the first server env vars; add it then.
+- **Repo:** `pxlshelf/murmur` (it used to be `madebyosama/murmur`; the founder confirmed the move on
+  2026-12-18). It is **public** and owned by a personal account (checked 2026-12-18), so gitleaks
+  needs no licence. OD-16 asks about private repos; it stays open for T-005.
+- **GitHub CLI:** `gh` 2.108.0 is installed and signed in as `pxlshelf` (2026-12-18), so an agent
+  can open pull requests with `gh pr create`. A terminal opened before the install may not find
+  `gh`; use `"C:\Program Files\GitHub CLI\gh.exe"` there.
+- **Carried forward:** starting the local stack in CI waits for the first database test (T-007);
+  T-004 adds none ([development.md](development.md#ci)).
 - **Measured numbers:** none.
 
 ## Next task
 
-**T-004: Local sandbox.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Needs T-003 merged
-first, and Docker (or another container manager) running locally.
+**T-005: Git, environments and previews.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Most
+of it is founder clicks (Vercel and Supabase projects, GitHub settings); the agent guides and records.
+Start it once the T-004 PR is merged.
 
 Exact prompt to start it:
 
 ```text
 Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md,
-docs/decisions/ADR-015-local-sandbox.md, docs/integrations.md#supabase, docs/data-model.md and the
-T-004 row in docs/roadmap.md.
-Do T-004: Local sandbox.
-Create branch t-004-local-sandbox from main. Install the Supabase CLI (record how in development.md), run
-`supabase init`, and start the local stack. Confirm the UNVERIFIED CLI commands (db reset, migration
-new, gen types) and whether pg_net, pg_trgm and pg_cron are available, with doc URLs, and record
-them in integrations.md. Add supabase/seed.sql (workspaces A and B, a@test, b@test, a member of A,
-one Topic of each kind, the canary workspace; only as far as tables exist), `npm run gen:types`
-and .env.example with names only. Also add the TST-150 bundle check (no server env var names in the
-client bundle) to CI, and the new commands to the allow list in .claude/settings.json.
-Done-check: `supabase start` then the reset command loads the seed; `npm run gen:types` writes
-types; `git check-ignore .env.local` prints it; `npm run verify` passes. Paste the real output.
-Update docs/development.md and this file, then open one PR.
+docs/integrations.md#supabase and the T-005 row in docs/roadmap.md. Branch t-005-environments
+from main. Walk the founder through creating the Vercel Hobby project and the Supabase
+murmur-dev and murmur-prod Free projects; never ask for or handle production keys. Check on
+murmur-dev whether pg_net, pg_trgm and pg_cron are available (select from
+pg_available_extensions) and record it in integrations.md. Settle OD-16 (branch protection) and
+protect main with the CI check. Done-check: the row's check in roadmap.md. Update
+docs/development.md and this file, then open one PR.
 ```
 
-After T-004: T-005 (environments and previews), T-006 (theme, including dark mode: the shell is
-light-only until then), T-007 (tenancy schema).
+After T-005: T-006 (theme, including dark mode: the shell is light-only until then), T-007
+(tenancy schema and the seed).
 
 ## Verification commands
 
@@ -93,11 +106,12 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 
 ## Blockers and unverified facts
 
-Nothing blocks T-004 except merging PRs #1, #2 and T-003. These need checking before the task named:
+No blockers. These need checking before the task named:
 
 | Fact (UNVERIFIED) | Before |
 |---|---|
-| Supabase CLI migration and seed commands; `pg_net`, `pg_trgm`, `pg_cron` on Free; Free log retention; what keeps a Free project awake | T-004 |
+| That `db reset` loads a seed file (none exists yet) | T-007 |
+| `pg_net`, `pg_trgm`, `pg_cron` on hosted Free; Free log retention; what keeps a Free project awake | T-005 |
 | Branch protection on private Free repos (OD-16) | T-005 |
 | HN Algolia rate limit and error shapes | T-017 |
 | Bluesky search API; Reddit terms; YouTube error shapes | Phase 4 planning |
@@ -119,3 +133,5 @@ Nothing blocks T-004 except merging PRs #1, #2 and T-003. These need checking be
 | 2026-12-14 | T-001 | App skeleton, Quartz installed, layout, `AppShell`, `meaning.ts`; OD-18 answered (no Sidebar); skill paths confirmed; project ESLint ignores layer 1 (Quartz's own lint covers it) | T-002 |
 | 2026-12-15 | T-002 | `npm run verify`, Vitest with one real test, CI (verify, npm audit, gitleaks); `@types/node` raised to 26 to match `.nvmrc` (Vitest's peer range); `.DS_Store` untracked | T-003 |
 | 2026-12-15 | T-003 | `.claude/settings.json` (allow only commands that exist; ask for push and deploys; deny `.env` reads); `scripts/hook-check.sh` Quartz-lints each edited file (type check left to `verify`); PostToolUse exit 2 confirmed; `.claude/settings.local.json` git-ignored | T-004 |
+| 2026-12-16 | T-004 (part) | Docker Desktop installed but blocked (VT-x off in the BIOS); Supabase CLI 3.6.0 pinned; `supabase init` (`config.jsonc`); `.env.example`; `gen:types`; TST-150 bundle check in CI; CLI commands confirmed from `--help` (`db reset --remote` hits a hosted project, so it always asks); stack in CI moved to T-007 | Finish T-004 |
+| 2026-12-18 | T-004 (finish) | VT-x on; `supabase start` (all services), `db reset` and `gen:types` run; `gen-types.mts` now creates `core/`; first `core/database.types.ts` committed; `pg_cron`, `pg_net`, `pg_trgm` available locally. Founder: seed moves to T-007; keep the CLI's standard stack (not its experimental one) | T-005 |
