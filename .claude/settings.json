@@ -4,6 +4,7 @@
       "Bash(npm run verify)",
       "Bash(npm run gen:types)",
       "Bash(npm run check:bundle)",
+      "Bash(npm run test:db)",
       "Bash(npx eslint -c quartz.eslint.config.mjs *)",
       "Bash(npx supabase start *)",
       "Bash(npx supabase stop *)",

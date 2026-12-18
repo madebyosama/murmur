@@ -43,14 +43,15 @@ local file or an agent session** ([security.md](security.md#secrets)).
 
 | Command | Does | Created by | Status |
 |---|---|---|---|
-| `npm run verify` | Type check, Quartz lint, lint, unit tests (Vitest); contract and database tests join when they exist ([testing.md](testing.md#the-verify-command)) | T-002 | CONFIRMED (T-002) |
+| `npm run verify` | Type check, Quartz lint, lint, unit tests (Vitest), then the database tests (`test:db`). **Needs the local stack running** (`npx supabase start`) since T-007 ([testing.md](testing.md#the-verify-command)) | T-002 | CONFIRMED (T-007) |
+| `npm run test:db` | Database tests: runs every `supabase/tests/*.sql` (pgTAP) against the local stack, inside a transaction that is rolled back | T-007 | CONFIRMED (T-007: 31 tests) |
 | `npm run dev` | Next.js dev server on port 3000 (`-- --port N` for another) | T-001 | CONFIRMED (T-001) |
 | `npm run build` | Production build | T-001 | CONFIRMED (T-001) |
 | `npx eslint .` | Project lint (Next.js rules; ignores Quartz's layer-1 files, which the Quartz lint covers) | T-001 | CONFIRMED (T-001) |
 | `npx eslint -c quartz.eslint.config.mjs .` | Quartz lint alone | T-001 | CONFIRMED by Quartz's lint config |
 | `npx supabase start` / `npx supabase stop` | Local stack. `-x <service>` skips services (e.g. `studio`, `logflare`, `vector`) on a low-memory machine | T-004 | CONFIRMED (T-004, Docker Desktop 4.103.0, all services, no `-x` needed). The first start pulls the images: more than 10 minutes |
 | `npx supabase db reset` | Reset the local DB to the migrations, then run `supabase/seed.sql` (`db.seed.sql_paths` in `config.jsonc`; `--no-seed` skips it). **`--remote` resets a hosted project instead: never** | T-004 | CONFIRMED (T-004: resets; with no seed file it prints `no files matched pattern: supabase/seed.sql` and goes on). It restarts the containers, so a command run straight after may fail once: run it again |
-| `npx supabase migration new <name>` | Empty migration file in `supabase/migrations/` | T-004 | Exists (`--help`); not yet run |
+| `npx supabase migration new <name>` | Empty migration file in `supabase/migrations/` | T-004 | CONFIRMED (T-007). Then write the SQL and run `db reset` to apply it |
 | `npm run gen:types` | `scripts/gen-types.mts`: local DB types into `core/database.types.ts`, written only if the CLI succeeds (60 s timeout) | T-004 | CONFIRMED (T-004: writes the file in about 3 s; no stack: exits 1, writes nothing). Commit the output |
 | `npm run check:bundle` | After `npm run build`: fails if any server-only name from `.env.example` appears under `.next/static` (TST-150) | T-004 | CONFIRMED (T-004: passes on the build; fails on a planted name) |
 | `npm run replay -- --stage … --from … --to …` | Replay a stage | T-023 | `[OPEN] OD-20` |
@@ -58,9 +59,12 @@ local file or an agent session** ([security.md](security.md#secrets)).
 
 ## Local sandbox
 
-- Local Supabase in Docker with `supabase/seed.sql`: two fake workspaces (A, B), users
-  `a@test` / `b@test` plus a member of A (T-007), one Topic of each kind (Phase 2), and the canary
-  workspace (T-025). Until T-007 there is no seed file.
+- Local Supabase in Docker with `supabase/seed.sql` (T-007): users `a@test` (owner of
+  Workspace A), `b@test` (owner of Workspace B) and `c@test` (member of A), with fixed IDs
+  `00000000-0000-0000-0000-00000000000a` / `…0b` / `…0c`. Each also has their own "My workspace"
+  from the sign-up trigger. No passwords: to sign in as one locally, request an email link and
+  open it in Mailpit (http://127.0.0.1:54324). Topics arrive in Phase 2, the canary workspace in
+  T-025.
 - Recorded source responses in `tests/fixtures/`; **tests never call real APIs.**
 - Claude, Resend and Slack are faked in tests; for manual runs, dev keys with a Console spend
   limit and a test Slack channel.
@@ -93,10 +97,10 @@ local file or an agent session** ([security.md](security.md#secrets)).
 - `secret-scan`: gitleaks over the full history (`gitleaks/gitleaks-action`, free for personal
   accounts; an organisation-owned repo needs a free `GITLEAKS_LICENSE` secret).
 
-Starting the local Supabase stack joins the `verify` job with the first database test (T-007):
-T-004 adds no test that needs it, and starting it costs CI minutes. Budget: GitHub Free's $12 of
-compute a month (about 2,000 Linux minutes, estimated); if a run takes over 8 minutes, cache
-dependencies and the Supabase images before adding anything.
+Since T-007 the `verify` job starts the local Supabase stack first (Postgres and Auth; the other
+services are skipped with `-x`), because `verify` now runs the database tests. The job's limit is
+20 minutes. The repo is public, so GitHub Actions minutes are free; if it ever goes private, the
+$12 a month budget applies, and a run over 8 minutes should cache the Supabase images first.
 
 ## Claude Code setup
 
@@ -108,7 +112,7 @@ Facts verified on 2026-12-14 ([integrations.md](integrations.md#claude-code-buil
    skills (CONFIRMED in T-003: a new session lists `quartz`). The identical `.agents/skills/quartz/`
    copy is the installer's, for other agents; don't link or copy either.
 3. **`.claude/settings.json`** (shared, committed, T-003). Read the file for the exact rules:
-   - `allow`: `npm run verify`, `npm run gen:types`, `npm run check:bundle`, the Quartz lint,
+   - `allow`: `npm run verify`, `npm run gen:types`, `npm run check:bundle`, `npm run test:db`, the Quartz lint,
      `npx supabase start|stop|status`, and read-only git (`status`, `diff`, `log`, `show`,
      `branch`). Add a command here in the task that creates it, never before.
    - `ask`: `git push`, `supabase db push`, `supabase functions deploy`, `supabase link`,

@@ -134,9 +134,14 @@ checks `workspace_members` for `auth.uid()`. Policies:
 
 | Table | select | insert / update / delete |
 |---|---|---|
-| `workspaces` | members | update: owners. insert: via the sign-up RPC only. delete: via `deletion_requests` only. |
-| `workspace_members` | members of that workspace | owners (RPC enforces "at least one owner") |
-| `workspace_invites` | owners | owners |
+| `workspaces` | members | update: owners, the `name` column only. insert: only the sign-up trigger ([ADR-023](decisions/ADR-023-signup-trigger.md)). delete: via `deletion_requests` only. |
+| `workspace_members` | members of that workspace | only through `remove_member` (an owner, or a member leaving) and `set_member_role` (owners); both refuse to leave a workspace without an owner |
+| `workspace_invites` | owners | only through `invite_member` (owners; 20 a day per workspace) and `accept_invite` (the invited email only; single use; 7 days) |
+
+**Built in T-007** (`supabase/migrations/*_tenancy.sql`). In plain words: people can read only
+the workspaces they belong to. They never write these three tables directly; every change goes
+through one of the functions named above, which check who is asking. Signed-out visitors get
+nothing. The invite link carries a random token; the database keeps only its hash.
 | `topics`, `topic_sources`, `alert_channels` | members | members (create, edit); delete: members (PROPOSED; `[OPEN] OD-17` whether only owners may delete) |
 | `topic_weight_versions` | members | service role; re-activate via RPC (members) |
 | `topic_posts`, `ai_labels`, `scores`, `themes`, `theme_weeks`, `insights_reports`, `spend_daily` | members | service role only |

@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -19,6 +19,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The database tests in verify need the local stack: Postgres and Auth (Auth owns auth.users).
+      - name: Start the local Supabase stack (database tests)
+        run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,storage-api,mailpit,supavisor,postgres-meta
       - run: npm run verify
       - run: npm run build
       - name: Client bundle has no server env var names (TST-150)
