@@ -3,10 +3,10 @@
 The state of the project for the next session. **Update this at the end of every substantial
 session** (AGENTS.md rule 12).
 
-## Current state (2026-12-16)
+## Current state (2026-12-18)
 
-- **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is half done**
-  on branch `t-004-local-sandbox` (not yet a PR): everything that doesn't need a running stack.
+- **Phase:** Phase 1 in progress. T-001 to T-003 are merged (PRs #1 to #3). **T-004 is done** on
+  branch `t-004-local-sandbox`, in a PR awaiting review.
 - **Code:** Next.js 16.5.1 App Router app (TypeScript strict, Tailwind v4, Node 26 in `.nvmrc`); Quartz
   theme, lint and 25 components installed untouched; root layout wired; `AppShell` (top bar, no
   sidebar) and `meaning.ts` in `components/murmur/`; one page, `/`, an empty Inbox. `npm run verify`
@@ -18,7 +18,9 @@ session** (AGENTS.md rule 12).
   ran (`supabase/config.jsonc`); `.env.example` (names only, re-included in `.gitignore`);
   `npm run gen:types` (`scripts/gen-types.mts` → `core/database.types.ts`); `npm run check:bundle`
   (TST-150) in CI after a build, with a unit test; `npx supabase` allow and ask rules, `db reset`
-  always asks. CLI commands confirmed from `--help` only ([integrations.md](integrations.md#supabase)).
+  always asks. The local stack runs (Docker Desktop 4.103.0); `start`, `db reset` and `gen:types`
+  confirmed; `pg_cron`, `pg_net`, `pg_trgm` available locally ([integrations.md](integrations.md#supabase)).
+  No `seed.sql`: the founder moved it to T-007, where tables exist to seed.
 - **Docs:** this `docs/` set, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md), and 21 ADRs plus a template (D1–D6
   accepted, ADR-007 and ADR-021 accepted, the rest proposed).
 - **Quartz:** installed from the design.how registry on 2026-12-14. `SKILL.md` is byte-identical to
@@ -32,30 +34,25 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**Finish T-004: Local sandbox.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). **Blocked:** the
-dev machine's BIOS has hardware virtualization (VT-x) off, so Docker Desktop (4.103.0, installed)
-can't start its engine. The founder turns it on; the check is
-`(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled` printing `True`.
+**T-005: Git, environments and previews.** Full row in [roadmap.md](roadmap.md#phase-1-tasks). Most
+of it is founder clicks (Vercel and Supabase projects, GitHub settings); the agent guides and records.
+Start it once the T-004 PR is merged.
 
-Exact prompt to finish it:
+Exact prompt to start it:
 
 ```text
 Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/development.md,
-docs/integrations.md#supabase, docs/data-model.md and the T-004 row in docs/roadmap.md.
-Finish T-004 on the existing branch t-004-local-sandbox.
-Start Docker Desktop and confirm `docker info` works, then `npx supabase start` (if memory is short,
-skip services with -x and record which in development.md). Check whether pg_net, pg_trgm and pg_cron
-are available locally (select from pg_available_extensions), with doc URLs, and record it in
-integrations.md. Add supabase/seed.sql only as far as tables exist: today that is auth users
-a@test, b@test and a member of A (inspect auth.users and auth.identities first); workspaces,
-Topics and the canary wait for T-007 and Phase 2.
-Done-check: `npx supabase db reset` loads the seed; `npm run gen:types` writes
-core/database.types.ts; `git check-ignore .env.local` prints it; `npm run verify` passes. Paste the
-real output. Update docs/development.md and this file, then open one PR.
+docs/integrations.md#supabase and the T-005 row in docs/roadmap.md. Branch t-005-environments
+from main. Walk the founder through creating the Vercel Hobby project and the Supabase
+murmur-dev and murmur-prod Free projects; never ask for or handle production keys. Check on
+murmur-dev whether pg_net, pg_trgm and pg_cron are available (select from
+pg_available_extensions) and record it in integrations.md. Settle OD-16 (branch protection) and
+protect main with the CI check. Done-check: the row's check in roadmap.md. Update
+docs/development.md and this file, then open one PR.
 ```
 
-After T-004: T-005 (environments and previews), T-006 (theme, including dark mode: the shell is
-light-only until then), T-007 (tenancy schema).
+After T-005: T-006 (theme, including dark mode: the shell is light-only until then), T-007
+(tenancy schema and the seed).
 
 ## Verification commands
 
@@ -97,11 +94,11 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 
 ## Blockers and unverified facts
 
-T-004 is blocked on hardware virtualization (above). These need checking before the task named:
+No blockers. These need checking before the task named:
 
 | Fact (UNVERIFIED) | Before |
 |---|---|
-| That `db reset` loads the seed, and the `gen types` output (both commands confirmed from `--help`); `pg_net`, `pg_trgm`, `pg_cron` locally | Finishing T-004 |
+| That `db reset` loads a seed file (none exists yet) | T-007 |
 | `pg_net`, `pg_trgm`, `pg_cron` on hosted Free; Free log retention; what keeps a Free project awake | T-005 |
 | Branch protection on private Free repos (OD-16) | T-005 |
 | HN Algolia rate limit and error shapes | T-017 |
@@ -125,3 +122,4 @@ T-004 is blocked on hardware virtualization (above). These need checking before 
 | 2026-12-15 | T-002 | `npm run verify`, Vitest with one real test, CI (verify, npm audit, gitleaks); `@types/node` raised to 26 to match `.nvmrc` (Vitest's peer range); `.DS_Store` untracked | T-003 |
 | 2026-12-15 | T-003 | `.claude/settings.json` (allow only commands that exist; ask for push and deploys; deny `.env` reads); `scripts/hook-check.sh` Quartz-lints each edited file (type check left to `verify`); PostToolUse exit 2 confirmed; `.claude/settings.local.json` git-ignored | T-004 |
 | 2026-12-16 | T-004 (part) | Docker Desktop installed but blocked (VT-x off in the BIOS); Supabase CLI 3.6.0 pinned; `supabase init` (`config.jsonc`); `.env.example`; `gen:types`; TST-150 bundle check in CI; CLI commands confirmed from `--help` (`db reset --remote` hits a hosted project, so it always asks); stack in CI moved to T-007 | Finish T-004 |
+| 2026-12-18 | T-004 (finish) | VT-x on; `supabase start` (all services), `db reset` and `gen:types` run; `gen-types.mts` now creates `core/`; first `core/database.types.ts` committed; `pg_cron`, `pg_net`, `pg_trgm` available locally. Founder: seed moves to T-007; keep the CLI's standard stack (not its experimental one) | T-005 |

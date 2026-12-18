@@ -48,10 +48,10 @@ local file or an agent session** ([security.md](security.md#secrets)).
 | `npm run build` | Production build | T-001 | CONFIRMED (T-001) |
 | `npx eslint .` | Project lint (Next.js rules; ignores Quartz's layer-1 files, which the Quartz lint covers) | T-001 | CONFIRMED (T-001) |
 | `npx eslint -c quartz.eslint.config.mjs .` | Quartz lint alone | T-001 | CONFIRMED by Quartz's lint config |
-| `npx supabase start` / `npx supabase stop` | Local stack. `-x <service>` skips services (e.g. `studio`, `logflare`, `vector`) on a low-memory machine | T-004 | Exists (CLI 3.6.0 `--help`); not yet run: Docker blocked |
-| `npx supabase db reset` | Reset the local DB to the migrations, then run `supabase/seed.sql` (`db.seed.sql_paths` in `config.jsonc`; `--no-seed` skips it). **`--remote` resets a hosted project instead: never** | T-004 | Exists (`--help`); not yet run |
+| `npx supabase start` / `npx supabase stop` | Local stack. `-x <service>` skips services (e.g. `studio`, `logflare`, `vector`) on a low-memory machine | T-004 | CONFIRMED (T-004, Docker Desktop 4.103.0, all services, no `-x` needed). The first start pulls the images: more than 10 minutes |
+| `npx supabase db reset` | Reset the local DB to the migrations, then run `supabase/seed.sql` (`db.seed.sql_paths` in `config.jsonc`; `--no-seed` skips it). **`--remote` resets a hosted project instead: never** | T-004 | CONFIRMED (T-004: resets; with no seed file it prints `no files matched pattern: supabase/seed.sql` and goes on). It restarts the containers, so a command run straight after may fail once: run it again |
 | `npx supabase migration new <name>` | Empty migration file in `supabase/migrations/` | T-004 | Exists (`--help`); not yet run |
-| `npm run gen:types` | `scripts/gen-types.mts`: local DB types into `core/database.types.ts`, written only if the CLI succeeds (60 s timeout) | T-004 | Failure path checked (no stack: exits 1, writes nothing); success path waits for Docker |
+| `npm run gen:types` | `scripts/gen-types.mts`: local DB types into `core/database.types.ts`, written only if the CLI succeeds (60 s timeout) | T-004 | CONFIRMED (T-004: writes the file in about 3 s; no stack: exits 1, writes nothing). Commit the output |
 | `npm run check:bundle` | After `npm run build`: fails if any server-only name from `.env.example` appears under `.next/static` (TST-150) | T-004 | CONFIRMED (T-004: passes on the build; fails on a planted name) |
 | `npm run replay -- --stage … --from … --to …` | Replay a stage | T-023 | `[OPEN] OD-20` |
 | `scripts/db-dump.sh` | Manual encrypted dump | T-014 | `[OPEN] OD-20` |
@@ -59,7 +59,8 @@ local file or an agent session** ([security.md](security.md#secrets)).
 ## Local sandbox
 
 - Local Supabase in Docker with `supabase/seed.sql`: two fake workspaces (A, B), users
-  `a@test` / `b@test` plus a member of A, one Topic of each kind, and the canary workspace.
+  `a@test` / `b@test` plus a member of A (T-007), one Topic of each kind (Phase 2), and the canary
+  workspace (T-025). Until T-007 there is no seed file.
 - Recorded source responses in `tests/fixtures/`; **tests never call real APIs.**
 - Claude, Resend and Slack are faked in tests; for manual runs, dev keys with a Console spend
   limit and a test Slack channel.
