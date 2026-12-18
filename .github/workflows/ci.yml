@@ -14,15 +14,20 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # test-new-migrations compares against origin/main
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       # The database tests in verify need the local stack: Postgres and Auth (Auth owns auth.users).
-      - name: Start the local Supabase stack (database tests)
+      # Starting it applies every migration to an empty database: the first half of TST-110.
+      - name: Start the local Supabase stack (all migrations on an empty database, TST-110)
         run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,storage-api,mailpit,supavisor,postgres-meta
       - run: npm run verify
+      - name: New migrations apply on top of main's schema and seed data (TST-110)
+        run: bash scripts/test-new-migrations.sh origin/main
       - run: npm run build
       - name: Client bundle has no server env var names (TST-150)
         run: npm run check:bundle
