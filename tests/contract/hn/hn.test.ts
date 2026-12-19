@@ -1,5 +1,5 @@
 // TST-100 for Hacker News: the adapter against a local server that plays recorded responses.
-// Never the live API. Fixtures: tests/contract/hn/fixtures (README there says how they were made).
+// Never the live API. The recorded responses and how they were made are in the fixtures folder.
 import {readFileSync} from 'node:fs';
 import {createServer, type IncomingMessage, type ServerResponse, type Server} from 'node:http';
 import type {AddressInfo} from 'node:net';
