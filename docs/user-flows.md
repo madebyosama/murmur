@@ -7,7 +7,7 @@ object ([design-system.md](design-system.md#copy-rules)).
 ## 1. Onboarding (FEAT-001, FEAT-003)
 
 **Happy:**
-1. Visitor enters an email → "Check your email for a sign-in link" (method: `[OPEN] OD-14`).
+1. Visitor enters an email → "Check your email for a sign-in link" (or "Continue with Google"; [ADR-024](decisions/ADR-024-sign-in-methods.md)).
 2. Link → signed in → a workspace of one is created (owner).
 3. Empty inbox: "No Topics yet" with **Create Topic**.
 4. Topic setup (flow 2) → inbox shows "No posts yet for <Topic>. The first collection runs

@@ -148,6 +148,8 @@ workspace's rows; nobody can change or delete a row, not even the service role).
 three tenancy tables write the audit rows, so every path is covered: sign-up, invites, accepting,
 role changes, removing and leaving. `audit_log.workspace_id` is not a foreign key, so the history
 stays after a workspace is deleted.
+**Built in T-009** (`*_member_list.sql`): `workspace_people(ws)` lists a workspace's members with
+their emails (from `auth.users`), only for people in that workspace.
 **Built in T-012** (`*_feature_flags.sql`): `feature_flags`, no client access; changes write
 `audit_log`. How flags are used: [releases.md](releases.md#feature-flags).
 | `topics`, `topic_sources`, `alert_channels` | members | members (create, edit); delete: members (PROPOSED; `[OPEN] OD-17` whether only owners may delete) |

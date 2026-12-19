@@ -28,7 +28,7 @@ properties. Everything is PROPOSED design; nothing is built. No compliance is cl
 
 ## Auth
 
-- Supabase Auth; method `[OPEN] OD-14` (recommend email magic link: no passwords to store).
+- Supabase Auth: email link and Google ([ADR-024](decisions/ADR-024-sign-in-methods.md)); no passwords stored. Sessions are verified with `getClaims()`, never `getSession()`, on the server.
 - Sessions per Supabase defaults; sign-out revokes the session.
 - Invites: random token, stored hashed, single use, expires in 7 days (PROPOSED), bound to an
   email.

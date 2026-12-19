@@ -6,7 +6,7 @@
 -- A system table (no workspace column, ws_col null) must show signed-in users and visitors no rows at all.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(59);
+select plan(62);
 
 create temp table rls_tables (tbl text primary key, ws_col text, change text not null);
 insert into rls_tables values
@@ -87,6 +87,16 @@ select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
 select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
   format('select 1 where public.is_member(%L)', current_setting('t.b'))), 0::bigint,
   'is_member says a@test is not in B');
+
+select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
+  format('select * from public.workspace_people(%L)', current_setting('t.b'))), 0::bigint,
+  'a@test cannot list B''s people');
+select is(pg_temp.act(null,
+  format('select * from public.workspace_people(%L)', current_setting('t.a'))), -1::bigint,
+  'signed-out cannot list anyone');
+select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
+  format('select * from public.workspace_people(%L)', current_setting('t.a'))), 2::bigint,
+  'a@test lists A''s two people (control)');
 
 -- And B is untouched after all of it.
 select is((select count(*)::int from public.workspace_members where workspace_id = current_setting('t.b')::uuid

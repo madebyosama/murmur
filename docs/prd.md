@@ -50,7 +50,7 @@ See [operations.md](operations.md#cost-caps).
 
 | ID | Requirement | Pri | Phase | Acceptance criteria |
 |---|---|---|---|---|
-| REQ-001 | Sign up and sign in with email. Method: `[OPEN] OD-14` (recommend email magic link). | P0 | 1 | A new user can sign up, sign in and sign out; sessions expire; auth errors show a cause. |
+| REQ-001 | Sign up and sign in with email. Methods: email link and Google ([ADR-024](decisions/ADR-024-sign-in-methods.md)). | P0 | 1 | A new user can sign up, sign in and sign out; sessions expire; auth errors show a cause. |
 | REQ-002 | Signing up creates a workspace of one with the user as `owner`. Every tenant row belongs to a workspace. | P0 | 1 | After sign-up the user lands in their workspace; the database has one `workspaces` row and one `owner` membership. |
 | REQ-003 | An owner invites members by email, removes members and changes roles (`owner`, `member`). A workspace always keeps at least one owner. | P0 | 1 | Invite → accept → member sees the workspace; a removed member loses access on the next request; removing the last owner is refused. |
 | REQ-004 | A user in several workspaces can switch between them. | P1 | 1 | The switcher lists only the user's workspaces; the inbox shows only the selected workspace's Topics. |
