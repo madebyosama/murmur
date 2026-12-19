@@ -12,8 +12,8 @@ export function supabaseEnv() {
 
 // One client per request, acting as the signed-in user (RLS applies). Never the service role.
 export async function supabaseServer() {
+  const cookieStore = await cookies(); // first: marks the render as per-request before anything can throw at build time
   const {url, key} = supabaseEnv();
-  const cookieStore = await cookies();
   return createServerClient<Database>(url, key, {
     cookies: {
       getAll: () => cookieStore.getAll(),
