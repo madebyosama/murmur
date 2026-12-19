@@ -71,6 +71,172 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"post_engagement": {
+                  Row: {
+                    "comments": number | null,"id": string,"likes": number | null,"observed_at": string,"post_id": string,"shares": number | null,"views": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comments"?: number | null,"id"?: string,"likes"?: number | null,"observed_at"?: string,"post_id": string,"shares"?: number | null,"views"?: number | null
+                  }
+                  Update: {
+                    "comments"?: number | null,"id"?: string,"likes"?: number | null,"observed_at"?: string,"post_id"?: string,"shares"?: number | null,"views"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_engagement_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"posts": {
+                  Row: {
+                    "attempts": number,"author_handle": string | null,"body": string | null,"canonical_url": string | null,"created_at": string,"deleted_at_source": string | null,"external_id": string,"id": string,"language": string | null,"last_error": string | null,"locked_by": string | null,"locked_until": string | null,"next_attempt_at": string,"published_at": string | null,"raw_payload_id": string | null,"source": string,"stage": string,"status": string,"story_id": string | null,"title": string | null,"url_hash": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"author_handle"?: string | null,"body"?: string | null,"canonical_url"?: string | null,"created_at"?: string,"deleted_at_source"?: string | null,"external_id": string,"id"?: string,"language"?: string | null,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"published_at"?: string | null,"raw_payload_id"?: string | null,"source": string,"stage"?: string,"status"?: string,"story_id"?: string | null,"title"?: string | null,"url_hash"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"author_handle"?: string | null,"body"?: string | null,"canonical_url"?: string | null,"created_at"?: string,"deleted_at_source"?: string | null,"external_id"?: string,"id"?: string,"language"?: string | null,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"published_at"?: string | null,"raw_payload_id"?: string | null,"source"?: string,"stage"?: string,"status"?: string,"story_id"?: string | null,"title"?: string | null,"url_hash"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "posts_raw_payload_id_fkey"
+      columns: ["raw_payload_id"]
+isOneToOne: false
+      referencedRelation: "raw_payloads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_story_id_fkey"
+      columns: ["story_id"]
+isOneToOne: false
+      referencedRelation: "stories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"raw_payloads": {
+                  Row: {
+                    "content_hash": string,"fetched_at": string,"id": string,"job_run_id": string | null,"payload": NonNullable<Json>,"request_key": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_hash": string,"fetched_at"?: string,"id"?: string,"job_run_id"?: string | null,"payload": NonNullable<Json>,"request_key": string,"source": string
+                  }
+                  Update: {
+                    "content_hash"?: string,"fetched_at"?: string,"id"?: string,"job_run_id"?: string | null,"payload"?: NonNullable<Json>,"request_key"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "raw_payloads_job_run_id_fkey"
+      columns: ["job_run_id"]
+isOneToOne: false
+      referencedRelation: "job_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"source_state": {
+                  Row: {
+                    "breaker": string,"consecutive_failures": number,"last_error": string | null,"last_success_at": string | null,"next_probe_at": string | null,"opened_at": string | null,"requests_in_window": number,"source": string,"window_started_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "breaker"?: string,"consecutive_failures"?: number,"last_error"?: string | null,"last_success_at"?: string | null,"next_probe_at"?: string | null,"opened_at"?: string | null,"requests_in_window"?: number,"source": string,"window_started_at"?: string | null
+                  }
+                  Update: {
+                    "breaker"?: string,"consecutive_failures"?: number,"last_error"?: string | null,"last_success_at"?: string | null,"next_probe_at"?: string | null,"opened_at"?: string | null,"requests_in_window"?: number,"source"?: string,"window_started_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"stories": {
+                  Row: {
+                    "created_at": string,"first_post_id": string | null,"id": string,"post_count": number,"title": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"first_post_id"?: string | null,"id"?: string,"post_count"?: number,"title"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"first_post_id"?: string | null,"id"?: string,"post_count"?: number,"title"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stories_first_post_id_fkey"
+      columns: ["first_post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"topic_posts": {
+                  Row: {
+                    "attempts": number,"created_at": string,"id": string,"last_error": string | null,"locked_by": string | null,"locked_until": string | null,"matched_at": string,"next_attempt_at": string,"post_id": string,"published_at": string | null,"stage": string,"status": string,"topic_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"id"?: string,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"matched_at"?: string,"next_attempt_at"?: string,"post_id": string,"published_at"?: string | null,"stage"?: string,"status"?: string,"topic_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"id"?: string,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"matched_at"?: string,"next_attempt_at"?: string,"post_id"?: string,"published_at"?: string | null,"stage"?: string,"status"?: string,"topic_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topic_posts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "topic_posts_topic_id_workspace_id_fkey"
+      columns: ["topic_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["id","workspace_id"]
+    }
+                  ]
+                },"topic_sources": {
+                  Row: {
+                    "config": NonNullable<Json>,"config_hash": string,"created_at": string,"cursor": Json | null,"enabled": boolean,"etag": string | null,"id": string,"last_modified": string | null,"next_collect_at": string,"source": string,"topic_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "config"?: NonNullable<Json>,"config_hash"?: never,"created_at"?: string,"cursor"?: Json | null,"enabled"?: boolean,"etag"?: string | null,"id"?: string,"last_modified"?: string | null,"next_collect_at"?: string,"source": string,"topic_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "config"?: NonNullable<Json>,"config_hash"?: never,"created_at"?: string,"cursor"?: Json | null,"enabled"?: boolean,"etag"?: string | null,"id"?: string,"last_modified"?: string | null,"next_collect_at"?: string,"source"?: string,"topic_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topic_sources_topic_id_workspace_id_fkey"
+      columns: ["topic_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["id","workspace_id"]
+    }
+                  ]
+                },"topics": {
+                  Row: {
+                    "competitors": (string)[],"created_at": string,"deleted_at": string | null,"excludes": (string)[],"id": string,"keywords": (string)[],"kind": string,"name": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "competitors"?: (string)[],"created_at"?: string,"deleted_at"?: string | null,"excludes"?: (string)[],"id"?: string,"keywords"?: (string)[],"kind": string,"name": string,"workspace_id": string
+                  }
+                  Update: {
+                    "competitors"?: (string)[],"created_at"?: string,"deleted_at"?: string | null,"excludes"?: (string)[],"id"?: string,"keywords"?: (string)[],"kind"?: string,"name"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topics_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"workspace_invites": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"role": string,"token_hash": string,"workspace_id": string

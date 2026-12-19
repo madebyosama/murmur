@@ -150,20 +150,26 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-016: Content schema** (Phase 2). Full row in [roadmap.md](roadmap.md#phase-2-tasks).
+**T-016 is built** (PR open). After the founder says merge: run **Deploy database** (dry run
+first, then real) so `murmur-dev` gets the content tables. Then **T-017: Adapter interface and HN
+adapter**. Full row in [roadmap.md](roadmap.md#phase-2-tasks).
 
-T-013 (health and operator alerts) is **skipped for now** (founder, 2026-12-19): it waits for a
-Slack incoming webhook (`OPS_SLACK_WEBHOOK_URL`, added by the founder in settings, never in chat).
-T-028 (Sign in with Claude) is **paused**: branch `t-028-claude-sign-in`, PR #16 closed.
+T-013 (health and operator alerts) is **skipped for now**: it waits for a Slack webhook. T-028
+(Sign in with Claude) is **paused**: branch `t-028-claude-sign-in`, PR #16 closed.
 
-Exact prompt to start T-016:
+**Known flaky (local only):** twice, `verify` failed 2 unit tests, and twice the local database
+dropped a connection ("Connection terminated unexpectedly") right after a reset. Reruns passed;
+it was never captured. If `verify` fails, rerun it and save the output
+(`npm run verify > verify.log 2>&1`), then look for "Failed Tests" in it.
+
+Exact prompt to start T-017:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then the T-016 row in docs/roadmap.md and
-docs/data-model.md. Branch t-016-content-schema from main. Write the migrations with RLS on every
-table, add each table to supabase/tests/rls.test.sql, regenerate types (npm run gen:types), run
-npm run verify and npm run test:db, update the docs in plain words, and open one PR. After merge,
-run Deploy database (dry run first).
+Read AGENTS.md, docs/README.md and docs/handoff.md, then the T-017 row in docs/roadmap.md, the
+source adapters part of docs/architecture.md and the Hacker News part of docs/integrations.md.
+Branch t-017-hn-adapter from main. All network calls go through http() in core/http/client.ts.
+Contract tests use recorded fixtures, never the live API. Run npm run verify, update the docs in
+plain words, and open one PR.
 ```
 
 ## Verification commands
@@ -248,3 +254,4 @@ No blockers. These need checking before the task named:
 | 2026-12-19 | T-009 (live check) | Hosted setup: Site URL, redirect URLs, Google client (Testing mode). Templates skipped: editing needs custom SMTP. Founder click-through on the live site passed (Google, invite, accept, switch, remove) | T-028 |
 | 2026-12-19 | T-028 (paused) | Built Continue with Claude (Supabase custom OIDC `custom:claude`), then the founder paused other sign-in methods. PR #16 closed, branch kept | T-013 |
 | 2026-12-19 | T-015 | `core/http/client.ts`: `http()` with a required timeout, opt-in retries (jitter, Retry-After up to 30 s), `onAttempt` for the breaker; lint bans bare `fetch`; health, flags and run store moved onto it. Edge Functions import `core/` directly via `_shared/` (checked with `functions serve`; deploy not yet). T-013 skipped (no Slack yet) | T-016 |
+| 2026-12-19 | T-016 | `*_content_schema.sql`: 8 tables with RLS (topics and sources for members; posts, engagement and stories readable through a visible topic post; raw payloads and source state system-only). RLS suite now 14 tables (plan 136), proven to fail with a loosened posts policy; TST-110 passes | T-017 |
