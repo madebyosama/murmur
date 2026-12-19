@@ -26,6 +26,9 @@ Order for every release (expand-first, so the running version never breaks;
 [releases.md](releases.md#migrations-expand-migrate-contract)):
 
 1. CI `verify` green on the PR, founder clicked through the preview, PR merged to `main`.
+   **If the migration is risky** (it drops, renames or rewrites data) and the plan has no
+   automatic backups (Phases 1–3), take a dump first:
+   [Manual dump and restore](#manual-dump-and-restore).
 2. **Migrations**: the `deploy-db` GitHub workflow (`.github/workflows/deploy-db.yml`, T-011),
    started by hand: GitHub → Actions → **Deploy database** → **Run workflow**, on `main`. Pick the
    target, leave **Dry run** ticked first to see what would be applied, then run again unticked.
@@ -146,6 +149,45 @@ single-region. If `pg_net` isn't available (UNVERIFIED), T-014 picks another pro
 | 1–3 (Free) | **None automatic** (Supabase Free has no backups). No real user data in prod yet. Before any risky prod migration, take a manual `supabase db dump` to an encrypted file outside the repo. | Not promised (R2 doesn't hold) |
 | 4 onward (Pro, if OD-11 accepted) | Supabase daily backups, kept 7 days | RPO ≤ 24 h; RTO ≤ 4 h (PROPOSED, measured by the drill) |
 | PITR | `[LATER]`: $100 a month per 7 days of retention. Trigger: a customer needs RPO < 24 h. | |
+
+### Manual dump and restore
+
+Built in T-014 (`scripts/db-dump.sh`, ADR-016). In plain words: it saves the database's data into
+one encrypted file outside the repo. It saves data only, from the `public` and `auth` schemas.
+The tables come back from our migrations, because Supabase's schema dump leaves out our sign-up
+trigger (it sits on the `auth.users` table). The file name says which migration version the
+data belongs to (`murmur-<local|remote>-v<version>-<time>.sql.gpg`).
+
+Needs `gpg` (it ships with Git for Windows) and Docker. Pick a passphrase, keep it in your password
+manager, and never put it in the repo, a chat or an agent session.
+
+**Dump** (run it yourself, in your own terminal):
+
+```bash
+export DUMP_PASSPHRASE='...'               # from your password manager
+DB_URL='<Session pooler string>' bash scripts/db-dump.sh ~/murmur-dumps   # a hosted database
+bash scripts/db-dump.sh ~/murmur-dumps                                      # or the local stack
+```
+
+It refuses a folder inside the repo and stops if the passphrase is missing.
+
+**Restore into the local stack** (also how to check a dump opens):
+
+```bash
+npx supabase db reset --version <version from the file name> --no-seed   # tables, empty
+gpg --batch --pinentry-mode loopback --passphrase-fd 3 -d <file> 3<<<"$DUMP_PASSPHRASE" \
+  | docker exec -i supabase_db_murmur psql -U postgres -v ON_ERROR_STOP=1 --single-transaction
+npm run test:db                                                            # TST-010 on the copy
+```
+
+It runs in one transaction, so a failed restore changes nothing. Afterwards,
+`npx supabase db reset` puts the normal test data back.
+Restoring into a hosted project (a new empty project, then `deploy-db` at that version, then the
+same `gpg | psql` with its connection string) is first done in DRILL-01.
+
+**Proven (T-014, 2026-12-19):** dumped the local stack, rebuilt the tables empty at that version,
+restored. 3 users, the workspaces, a marker flag and the sign-up trigger all came back, and all
+99 database tests (TST-010 included) passed on the restored copy.
 
 **Restore drill:** before the beta (Phase 4 exit gate), then every quarter. Restore the latest
 backup into a scratch project (or local), run the verification queries (row counts per table vs
