@@ -33,7 +33,9 @@ ChatGPT. What each needs (checked 2026-12-19):
    OpenAI accepts Murmur into its program; the founder can apply any time.
 
 The email link uses a `token_hash` link (our template, `supabase/templates/magic-link.html`), so
-it works when opened in a different browser. Google uses the standard PKCE code flow.
+it works when opened in a different browser. That template is live locally only: the hosted free
+plan won't let us edit templates without custom SMTP (a domain). Hosted links use Supabase's
+default `code` link, which works only in the browser that asked for it. The callback handles both. Google uses the standard PKCE code flow.
 Both land on `app/auth/callback/route.ts`.
 
 ## Consequences
@@ -41,8 +43,9 @@ Both land on `app/auth/callback/route.ts`.
 - No passwords stored; nothing to reset yet.
 - Until there's a domain, hosted email links are unreliable for people outside the project team.
   Google covers the invite click-path meanwhile.
-- The hosted project needs manual settings (redirect URLs, the email template, the Google
-  provider); they're listed in docs/development.md#sign-in-setup.
+- Until there's a domain, a hosted email link must be opened in the same browser that asked for it.
+- The hosted project needs manual settings (redirect URLs, the Google provider, and later the
+  email template); they're listed in docs/development.md#sign-in-setup.
 
 ## Alternatives considered
 

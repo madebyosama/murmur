@@ -91,10 +91,20 @@ Settings the **hosted** project needs (founder, in the Supabase dashboard; local
 1. Authentication → URL Configuration: Site URL `https://pxlshelf-murmur.vercel.app`; Redirect
    URLs `https://pxlshelf-murmur.vercel.app/**` and `https://*-pixel-shelf.vercel.app/**`
    (previews).
-2. Authentication → Emails → "Magic link" and "Confirm signup" templates: the link from
-   `supabase/templates/magic-link.html` (so links work in any browser).
-3. Authentication → Sign In / Providers → Google: the Client ID and secret from a Google Cloud
-   OAuth client whose redirect URI is `https://qqnceukkrfngmmypmafz.supabase.co/auth/v1/callback`.
+2. Email templates: **skipped for now.** On the free plan, Supabase lets you edit them only with
+   your own mail sender (custom SMTP), and that needs a domain. The default email link still
+   works, with one limit: **open it in the same browser that asked for it.** Once there's a
+   domain, set the "Magic link" and "Confirm signup" templates to the link in
+   `supabase/templates/magic-link.html`, and links work in any browser.
+3. Google (done 2026-12-19). In Google Cloud, project `Murmur`:
+   - Google Auth Platform → Get started: app name `Murmur`, audience **External**.
+   - Clients → Create client: **Web application**, redirect URI
+     `https://qqnceukkrfngmmypmafz.supabase.co/auth/v1/callback`.
+   - Copy the Client ID and secret straight into Supabase → Authentication → Sign In / Providers →
+     Google (never into a chat or a file).
+   - Audience → Test users: add each Google email that may sign in. The app stays in **Testing**
+     for now, and only listed emails can use Google. Publishing needs no Google review, because we
+     only ask for name and email.
 - Claude, Resend and Slack are faked in tests; for manual runs, dev keys with a Console spend
   limit and a test Slack channel.
 
