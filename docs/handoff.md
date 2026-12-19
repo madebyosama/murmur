@@ -8,7 +8,9 @@ session** (AGENTS.md rule 12).
 - **Phase:** Phase 1 in progress. T-001 to T-008 and T-011 are merged (PRs #1 to #9; PR #9 merged
   by the agent overnight, as the founder allowed), and T-010 (PR #10, merged overnight too).
   T-012 (PR #11, merged overnight). **T-014 is done** on branch `t-014-db-dump`.
-- **T-009 is built** on branch `t-009-auth-ui` (PR open; not merged: the founder checks it).
+- **T-009 is done** (PR #14 merged, migration deployed to `murmur-dev`). The founder's
+  click-through on the live site passed on 2026-12-19: Google sign-in, invite, accept by email
+  link, switch workspace, remove (access gone on both sides).
   - Sign in with an email link or Google (ADR-024, closes OD-14). Signed-out visitors go to
     `/sign-in`. The top-bar menu switches workspace and signs out.
   - `/settings/members`: everyone in the workspace; owners invite (makes a link to copy and send),
@@ -16,10 +18,10 @@ session** (AGENTS.md rule 12).
   - Tested locally: signing in through the real email link lands on the members page; a used
     link is refused; `b@test` sees only Workspace B. Not tested by machine: the buttons (invite,
     accept, switch, remove), which need the founder's click-through.
-  - **Founder steps before the click-through** (one at a time, the agent guides):
-    [development.md#sign-in-setup](development.md#sign-in-setup): redirect URLs, the email
-    template, the Google provider. After merging, run **Deploy database** (the new
-    `workspace_people` migration).
+  - Hosted setup is done: [development.md#sign-in-setup](development.md#sign-in-setup). Email
+    templates are skipped (free plan needs a domain for them), so a hosted email link must be
+    opened in the same browser that asked for it. Google is in Testing mode: add each Google
+    email under Test users.
 - **T-014 in plain words:** a manual backup you can take before a risky database change.
   - `scripts/db-dump.sh` saves the data into one encrypted file outside the repo (passphrase
     from your password manager). The tables come back from our migrations, because Supabase's
@@ -148,12 +150,7 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-009 click-through (founder), then T-028: Sign in with Claude.** Full rows in
-[roadmap.md](roadmap.md#phase-1-tasks).
-
-T-009's done-check: on the preview, sign in with Google, invite a second email, accept as that
-person, switch workspace, remove them, and see their access gone. Then merge and run
-**Deploy database**.
+**T-028: Sign in with Claude.** Full rows in [roadmap.md](roadmap.md#phase-1-tasks).
 
 Exact prompt to start T-028:
 
@@ -245,3 +242,4 @@ No blockers. These need checking before the task named:
 | 2026-12-19 | T-014 | `scripts/db-dump.sh` (data of `public`+`auth`, gpg AES256, outside the repo, file named by migration version); restore runbook; drill passed locally (99 db tests on the restored copy). Schema dumps drop the `auth.users` trigger, so restores rebuild tables from migrations. ADR-016 left Proposed for the founder | T-009 |
 | 2026-12-19 | T-011 (deploy) | `DEV_DB_URL` added by the founder; Deploy database dry run then real run on `murmur-dev`; connector confirms 6 tables (RLS on), 3 migrations, sign-up trigger | T-009 |
 | 2026-12-19 | T-009 (built) | ADR-024 (email link + Google; closes OD-14); `proxy.ts`, `/sign-in`, `/auth/callback` (token_hash or code), account menu (switch, sign out), `/settings/members` (invite link, roles, remove, leave), `/invite/<token>`; `workspace_people()`; local e2e sign-in via Mailpit | T-009 click-through, T-028 |
+| 2026-12-19 | T-009 (live check) | Hosted setup: Site URL, redirect URLs, Google client (Testing mode). Templates skipped: editing needs custom SMTP. Founder click-through on the live site passed (Google, invite, accept, switch, remove) | T-028 |
