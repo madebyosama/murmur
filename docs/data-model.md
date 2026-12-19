@@ -1,7 +1,7 @@
 # Data model
 
-Status: **PROPOSED**. No schema exists yet. The first migrations land in Phase 1 (T-007) and
-Phase 2 (T-016). This doc is the source of truth for tables, keys, RLS and retention. Pipeline
+Status: **partly built.** Tenancy, run records, audit and flags (Phase 1) and the content schema
+(T-016) exist as migrations; the rest is still PROPOSED. This doc is the source of truth for tables, keys, RLS and retention. Pipeline
 behaviour is in [architecture.md](architecture.md).
 
 ## Table count (resolves the pitch's 6, 7 or 10)
@@ -152,6 +152,21 @@ stays after a workspace is deleted.
 their emails (from `auth.users`), only for people in that workspace.
 **Built in T-012** (`*_feature_flags.sql`): `feature_flags`, no client access; changes write
 `audit_log`. How flags are used: [releases.md](releases.md#feature-flags).
+**Built in T-016** (`*_content_schema.sql`), in plain words:
+- Members add, change and delete their workspace's `topics` and `topic_sources`, but only the
+  columns a person sets (name, keywords, config, on/off). Cursors, ETags and schedules belong to
+  jobs. A source row can't point at another workspace's topic: the key is `(topic_id,
+  workspace_id)`, and `topic_posts` uses the same key.
+- `topic_posts` is read-only for members; jobs write it.
+- A post, its engagement and its story are visible only to members of a workspace that has a
+  topic post for that post. Nobody else sees them, signed in or not.
+- `raw_payloads` and `source_state`: no client access.
+- Left for later, on purpose: `topics.alerts_enabled` and `digest_enabled` (Phase 4),
+  `topic_posts` score and bucket columns (Phase 3), and the trigram index on `posts.title`
+  (T-021, with the duplicate threshold). `post_engagement` has no extra `desc` index: the unique
+  `(post_id, observed_at)` serves newest-first reads too.
+- Sources allowed: `hn`, `rss`, `youtube`, `bluesky`, `reddit` (Google News is `rss`). A new
+  source needs a migration that widens the checks.
 | `topics`, `topic_sources`, `alert_channels` | members | members (create, edit); delete: members (PROPOSED; `[OPEN] OD-17` whether only owners may delete) |
 | `topic_weight_versions` | members | service role; re-activate via RPC (members) |
 | `topic_posts`, `ai_labels`, `scores`, `themes`, `theme_weeks`, `insights_reports`, `spend_daily` | members | service role only |
