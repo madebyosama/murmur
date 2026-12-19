@@ -2,36 +2,69 @@
 -- As a@test (owner of A, not of B) and as a signed-out visitor, every table is tried with
 -- select, insert, update and delete aimed at workspace B. All must touch zero rows.
 -- The meta-tests fail when a table in `public` is missing from rls_tables below or has RLS off:
--- a new table must be added here, with its workspace column and an update that would change it.
--- A system table (no workspace column, ws_col null) must show signed-in users and visitors no rows at all.
+-- a new table must be added here, with which rows are A's, which are B's, and an update that
+-- would change a row. A system table (a_rows null) must show signed-in users and visitors no rows.
+-- A shared content table (posts and the like) has no workspace column: its A and B rows are fixed
+-- rows linked only to A's or only to B's topic.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(62);
-
-create temp table rls_tables (tbl text primary key, ws_col text, change text not null);
-insert into rls_tables values
-  ('workspaces', 'id', 'name = name || ''!'''),
-  ('workspace_members', 'workspace_id', 'role = case role when ''owner'' then ''member'' else ''owner'' end'),
-  ('workspace_invites', 'workspace_id', 'email = ''x'' || email'),
-  ('audit_log', 'workspace_id', 'action = ''x'''),
-  ('job_runs', null, 'status = ''ok'''),
-  ('feature_flags', null, 'enabled = not enabled');
+select plan(136);
 
 select set_config('t.a', (select id::text from public.workspaces where name = 'Workspace A'), true);
 select set_config('t.b', (select id::text from public.workspaces where name = 'Workspace B'), true);
+
 -- Every table needs rows in A and B, or "zero rows touched" proves nothing.
+-- Fixed IDs: a0...0N belong to A, b0...0N to B (1 topic, 2 post, 3 story).
 insert into public.workspace_invites (workspace_id, email, role, token_hash)
 values (current_setting('t.a')::uuid, 'pa@test', 'member', sha256('pa')),
        (current_setting('t.b')::uuid, 'pb@test', 'member', sha256('pb'));
 insert into public.job_runs (job, correlation_id) values ('rls-test', gen_random_uuid());
 insert into public.feature_flags (key, enabled) values ('rls.test', true);
--- B's rows in a table: those of workspace B, or every row of a system table.
-create function pg_temp.b_rows(ws_col text) returns text language sql as $$
-  select case when ws_col is null then 'true' else format('%I = %L', ws_col, current_setting('t.b')) end;
+insert into public.topics (id, workspace_id, kind, name)
+values ('a0000000-0000-0000-0000-000000000001', current_setting('t.a')::uuid, 'brand', 'Topic A'),
+       ('b0000000-0000-0000-0000-000000000001', current_setting('t.b')::uuid, 'brand', 'Topic B');
+insert into public.topic_sources (workspace_id, topic_id, source)
+values (current_setting('t.a')::uuid, 'a0000000-0000-0000-0000-000000000001', 'hn'),
+       (current_setting('t.b')::uuid, 'b0000000-0000-0000-0000-000000000001', 'hn');
+insert into public.raw_payloads (source, request_key, content_hash, payload) values ('hn', 'rls', 'h', '{}');
+insert into public.source_state (source) values ('hn');
+insert into public.posts (id, source, external_id)
+values ('a0000000-0000-0000-0000-000000000002', 'hn', 'rls-a'), ('b0000000-0000-0000-0000-000000000002', 'hn', 'rls-b');
+insert into public.stories (id, first_post_id)
+values ('a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000002'),
+       ('b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000002');
+update public.posts set story_id = case id when 'a0000000-0000-0000-0000-000000000002' then 'a0000000-0000-0000-0000-000000000003'::uuid
+  else 'b0000000-0000-0000-0000-000000000003'::uuid end;
+insert into public.post_engagement (post_id, likes)
+values ('a0000000-0000-0000-0000-000000000002', 1), ('b0000000-0000-0000-0000-000000000002', 1);
+insert into public.topic_posts (workspace_id, topic_id, post_id)
+values (current_setting('t.a')::uuid, 'a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002'),
+       (current_setting('t.b')::uuid, 'b0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002');
+
+create function pg_temp.ws(ws_col text, setting text) returns text language sql as $$
+  select format('%I = %L', ws_col, current_setting(setting));
 $$;
+create temp table rls_tables (tbl text primary key, a_rows text, b_rows text not null, change text not null);
+insert into rls_tables values
+  ('workspaces', pg_temp.ws('id', 't.a'), pg_temp.ws('id', 't.b'), 'name = name || ''!'''),
+  ('workspace_members', pg_temp.ws('workspace_id', 't.a'), pg_temp.ws('workspace_id', 't.b'),
+    'role = case role when ''owner'' then ''member'' else ''owner'' end'),
+  ('workspace_invites', pg_temp.ws('workspace_id', 't.a'), pg_temp.ws('workspace_id', 't.b'), 'email = ''x'' || email'),
+  ('audit_log', pg_temp.ws('workspace_id', 't.a'), pg_temp.ws('workspace_id', 't.b'), 'action = ''x'''),
+  ('job_runs', null, 'true', 'status = ''ok'''),
+  ('feature_flags', null, 'true', 'enabled = not enabled'),
+  ('topics', pg_temp.ws('workspace_id', 't.a'), pg_temp.ws('workspace_id', 't.b'), 'name = name || ''!'''),
+  ('topic_sources', pg_temp.ws('workspace_id', 't.a'), pg_temp.ws('workspace_id', 't.b'), 'enabled = not enabled'),
+  ('topic_posts', pg_temp.ws('workspace_id', 't.a'), pg_temp.ws('workspace_id', 't.b'), 'attempts = attempts + 1'),
+  ('posts', 'id = ''a0000000-0000-0000-0000-000000000002''', 'id = ''b0000000-0000-0000-0000-000000000002''', 'title = ''x'''),
+  ('post_engagement', 'post_id = ''a0000000-0000-0000-0000-000000000002''',
+    'post_id = ''b0000000-0000-0000-0000-000000000002''', 'likes = likes + 1'),
+  ('stories', 'id = ''a0000000-0000-0000-0000-000000000003''', 'id = ''b0000000-0000-0000-0000-000000000003''', 'title = ''x'''),
+  ('raw_payloads', null, 'true', 'request_key = ''x'''),
+  ('source_state', null, 'true', 'breaker = ''open''');
 
 -- Runs one statement as a user (a uuid) or signed out (null). Returns the rows it touched,
--- or -1 when Postgres refused it (permission denied or an RLS check).
+-- or -1 when Postgres refused it (permission denied, an RLS check, or a key into another workspace).
 create function pg_temp.act(who text, stmt text) returns bigint language plpgsql as $$
 declare
   n bigint;
@@ -41,7 +74,7 @@ begin
   begin
     execute stmt;
     get diagnostics n = row_count;
-  exception when insufficient_privilege then
+  exception when insufficient_privilege or foreign_key_violation then
     n := -1;
   end;
   perform set_config('role', 'postgres', true);
@@ -57,12 +90,12 @@ select is_empty($$select tablename from pg_tables where schemaname = 'public' an
 
 -- Control: a@test does see A's rows, so the zeros below come from RLS, not a broken harness.
 select ok(pg_temp.act('00000000-0000-0000-0000-00000000000a',
-    format('select 1 from public.%I where %I = %L', tbl, ws_col, current_setting('t.a'))) > 0,
+    format('select 1 from public.%I where %s', tbl, a_rows)) > 0,
   format('a@test sees its own rows in %s', tbl))
-from rls_tables where ws_col is not null order by tbl;
+from rls_tables where a_rows is not null order by tbl;
 
--- 48 checks: 6 tables x 2 people x select, insert, update, delete against workspace B.
-select ok(pg_temp.act(who, format(op, tbl, pg_temp.b_rows(ws_col), change)) <= 0,
+-- 112 checks: 14 tables x 2 people x select, insert, update, delete against workspace B.
+select ok(pg_temp.act(who, format(op, tbl, b_rows, change)) <= 0,
   format('%s cannot %s workspace B rows in %s', label, verb, tbl))
 from rls_tables
 cross join (values ('00000000-0000-0000-0000-00000000000a', 'a@test'), (null, 'signed-out')) as people (who, label)
@@ -97,6 +130,21 @@ select is(pg_temp.act(null,
 select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
   format('select * from public.workspace_people(%L)', current_setting('t.a'))), 2::bigint,
   'a@test lists A''s two people (control)');
+
+-- Writes aimed at B through the columns members may set.
+select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
+  format('insert into public.topics (workspace_id, kind, name) values (%L, ''brand'', ''x'')', current_setting('t.b'))), -1::bigint,
+  'a@test cannot add a topic to B');
+select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
+  format('insert into public.topic_sources (workspace_id, topic_id, source) values (%L, ''b0000000-0000-0000-0000-000000000001'', ''rss'')',
+    current_setting('t.a'))), -1::bigint,
+  'a@test cannot hang a source in A on B''s topic');
+select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
+  format('update public.topics set workspace_id = %L where id = ''a0000000-0000-0000-0000-000000000001''', current_setting('t.b'))), -1::bigint,
+  'a@test cannot move its topic into B');
+select is(pg_temp.act('00000000-0000-0000-0000-00000000000a',
+  format('insert into public.topics (workspace_id, kind, name) values (%L, ''niche'', ''x'')', current_setting('t.a'))), 1::bigint,
+  'a@test can add a topic to A (control)');
 
 -- And B is untouched after all of it.
 select is((select count(*)::int from public.workspace_members where workspace_id = current_setting('t.b')::uuid
