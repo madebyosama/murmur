@@ -5,6 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // NFR-013: every network call goes through core/http, which requires a timeout.
+  {
+    files: ["app/**", "core/**", "lib/**", "supabase/functions/**", "proxy.ts"],
+    ignores: ["core/http/client.ts", "**/*.test.ts", "core/local-stack.ts"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: "Use http() from core/http/client: it requires a timeout (NFR-013)." }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -1,6 +1,7 @@
 // Every job runs through runJob (NFR-015, R3 "no silent failure"): it writes a job_runs row when
 // the job starts and updates it when it ends, ok or failed. A failure is recorded first, then
 // thrown again, so it is never swallowed.
+import {http} from '../http/client';
 import {createLogger, redact, type Logger} from '../log';
 
 export type RunCounts = {items_in: number; items_out: number; items_failed: number; cost_usd: number};
@@ -41,11 +42,11 @@ export async function runJob(
 export function restRunStore(supabaseUrl: string, serviceRoleKey: string): RunStore {
   const headers = {apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}`, 'content-type': 'application/json'};
   async function call(path: string, method: string, body: object, prefer: string) {
-    const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
+    const res = await http(`${supabaseUrl}/rest/v1/${path}`, {
       method,
       headers: {...headers, prefer},
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
+      timeoutMs: 10_000,
     });
     if (!res.ok) throw new Error(`job_runs ${method} failed: ${res.status} ${await res.text()}`);
     return res;
