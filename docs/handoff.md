@@ -150,17 +150,21 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-028: Sign in with Claude.** Full rows in [roadmap.md](roadmap.md#phase-1-tasks).
+**T-013: Health and operator alerts**, the last open Phase 1 task. It needs the founder to make a
+Slack incoming webhook for a test channel and add it as `OPS_SLACK_WEBHOOK_URL` (in Vercel and
+Supabase settings, never in the chat). If that isn't ready, start Phase 2 with T-015 instead.
 
-Exact prompt to start T-028:
+T-028 (Sign in with Claude) is **paused** by the founder (2026-12-19): sign-in stays email link +
+Google. The work is on branch `t-028-claude-sign-in` (PR #16, closed); reopen it to resume.
+
+Exact prompt to start T-013:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then ADR-024 and the T-028 row in
-docs/roadmap.md. Branch t-028-claude-sign-in from main. Confirm "Sign in with Claude" in
-Anthropic's and Supabase's docs first. The founder registers the app in the Claude Console and
-adds the provider in Supabase; never ask for a client secret in the chat. Add a "Continue with
-Claude" button on /sign-in. Done-check: the founder signs in with Claude on the preview. Update the
-docs in plain words, run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then the T-013 row in docs/roadmap.md.
+Branch t-013-health-alerts from main. GET /api/health exists already; add the operator Slack
+helper (OPS_SLACK_WEBHOOK_URL, with a timeout) and the watchdog skeleton the row names. Never ask
+for the webhook URL in the chat. Update the docs in plain words, run npm run verify, and open one
+PR.
 ```
 
 ## Verification commands
@@ -243,3 +247,4 @@ No blockers. These need checking before the task named:
 | 2026-12-19 | T-011 (deploy) | `DEV_DB_URL` added by the founder; Deploy database dry run then real run on `murmur-dev`; connector confirms 6 tables (RLS on), 3 migrations, sign-up trigger | T-009 |
 | 2026-12-19 | T-009 (built) | ADR-024 (email link + Google; closes OD-14); `proxy.ts`, `/sign-in`, `/auth/callback` (token_hash or code), account menu (switch, sign out), `/settings/members` (invite link, roles, remove, leave), `/invite/<token>`; `workspace_people()`; local e2e sign-in via Mailpit | T-009 click-through, T-028 |
 | 2026-12-19 | T-009 (live check) | Hosted setup: Site URL, redirect URLs, Google client (Testing mode). Templates skipped: editing needs custom SMTP. Founder click-through on the live site passed (Google, invite, accept, switch, remove) | T-028 |
+| 2026-12-19 | T-028 (paused) | Built Continue with Claude (Supabase custom OIDC `custom:claude`), then the founder paused other sign-in methods. PR #16 closed, branch kept | T-013 |
