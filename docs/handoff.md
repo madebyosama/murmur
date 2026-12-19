@@ -7,7 +7,15 @@ session** (AGENTS.md rule 12).
 
 - **Phase:** Phase 1 in progress. T-001 to T-008 and T-011 are merged (PRs #1 to #9; PR #9 merged
   by the agent overnight, as the founder allowed), and T-010 (PR #10, merged overnight too).
-  **T-012 is done** on branch `t-012-flags`.
+  T-012 (PR #11, merged overnight). **T-014 is done** on branch `t-014-db-dump`.
+- **T-014 in plain words:** a manual backup you can take before a risky database change.
+  - `scripts/db-dump.sh` saves the data into one encrypted file outside the repo (passphrase
+    from your password manager). The tables come back from our migrations, because Supabase's
+    schema dump drops our sign-up trigger. Found during the drill, so the script saves data only.
+  - Proven: dump, empty the database, restore, and all 99 database tests pass on the copy.
+  - How to: [operations.md](operations.md#manual-dump-and-restore).
+  - **For the founder:** ADR-016 is still "Proposed". Accept it if you agree: no automatic
+    backups until Phase 4, a manual dump before risky changes.
 - **T-012 in plain words:** switches you can flip without a deploy.
   - `feature_flags` table: one row per flag, for everyone or for one workspace (which wins).
   - `core/flags.ts` reads them and keeps them 30 seconds; a job sees a flip on its next run
@@ -130,19 +138,19 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-014: Backup gap procedure.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
-Overnight plan (founder, 2026-12-18): T-010, T-012, T-014 while the founder sleeps; T-009 and
-T-013 wait for the founder (UI check; Slack webhook).
+**T-009: Sign-in and members screens.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
+The overnight run (T-010, T-012, T-014) is finished. T-009 needs the founder: it's UI, so the
+founder checks it on the preview, and its preview needs the tables on `murmur-dev` (the first
+**Deploy database** run, below).
 
 Exact prompt to start it:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/operations.md (backups),
-ADR-016 and the T-014 row in docs/roadmap.md. Branch t-014-db-dump from main. Write
-scripts/db-dump.sh: dumps a database to an encrypted file outside the repo, and the runbook step
-that uses it before a migration. Never ask for a password or key in the chat. Done-check: a dump of
-the local stack restores into a fresh local stack and TST-010 passes, with real output. Update the
-docs in plain words, run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/design-system.md, the quartz skill,
+docs/data-model.md (tenancy) and the T-009 row in docs/roadmap.md. Branch t-009-auth-ui from
+main. Check OD-14 (sign-in method) first and ask the founder if it is still open. Build the
+sign-in and members screens from Quartz and components/murmur/ only, on the T-007 functions. Done-check: the row's check, with real output, and the founder clicks through
+the preview. Update the docs in plain words, run npm run verify, and open one PR.
 ```
 
 Still waiting for the founder: the first **Deploy database** run (T-011, needs `DEV_DB_URL`).
@@ -224,3 +232,4 @@ No blockers. These need checking before the task named:
 | 2026-12-18 | T-011 (built) | TST-110 in CI (`supabase start` on empty + `scripts/test-new-migrations.sh` on main's schema and seed); `deploy-db.yml` (by hand, from `main`, dry run by default, dev only); merge rule recorded in development.md. First deploy run waits for the `DEV_DB_URL` secret | T-010 |
 | 2026-12-19 | T-010 | `core/log.ts` (fixed fields, masks emails/tokens), `core/pipeline/run.ts` (`runJob` + `restRunStore`), `job_runs` and `audit_log` (append-only, written by triggers on the tenancy tables); RLS suite now 5 tables; `audit.test.sql`; local `db reset` no longer asks | T-012 |
 | 2026-12-19 | T-012 | `feature_flags` (global or per workspace, no client access, audited by trigger); `core/flags.ts` (`createFlags` with a 30 s cache, `restFlagLoader`); TST-194 against the local table; `core/local-stack.ts` shared by the database-backed unit tests | T-014 |
+| 2026-12-19 | T-014 | `scripts/db-dump.sh` (data of `public`+`auth`, gpg AES256, outside the repo, file named by migration version); restore runbook; drill passed locally (99 db tests on the restored copy). Schema dumps drop the `auth.users` trigger, so restores rebuild tables from migrations. ADR-016 left Proposed for the founder | T-009 |

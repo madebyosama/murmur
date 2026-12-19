@@ -1,6 +1,6 @@
 # ADR-016: Backups on the free tier, and when R2 starts to hold
 
-- **Status:** Proposed
+- **Status:** Proposed (the dump tool it relies on exists since T-014; accepting it is the founder's call)
 - **Deciders:** Founder to accept
 - **Requirements:** NFR-002
 
