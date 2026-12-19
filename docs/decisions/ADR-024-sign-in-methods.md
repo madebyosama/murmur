@@ -28,7 +28,7 @@ ChatGPT. What each needs (checked 2026-12-19):
 ## Decision
 
 1. **Now (T-009):** email link + Google.
-2. **Next, as its own task (T-028):** Sign in with Claude, in test mode until Anthropic approves.
+2. **Paused (founder, 2026-12-19), as its own task (T-028):** Sign in with Claude, in test mode until Anthropic approves. Built on branch `t-028-claude-sign-in`; Anthropic's terms also need a privacy policy and our own domain before it opens to everyone.
 3. **Later:** email + password once Murmur has a sending domain (Resend, ADR-014). ChatGPT if
    OpenAI accepts Murmur into its program; the founder can apply any time.
 
