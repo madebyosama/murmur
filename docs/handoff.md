@@ -39,12 +39,10 @@ session** (AGENTS.md rule 12).
   - **Deploy database** is a GitHub Actions workflow you start by hand, from `main` only. It's a
     dry run by default, so you see what it would do first. It applies migrations with
     `supabase db push`, using the connection string in the GitHub secret `DEV_DB_URL`.
-  - **Waiting for the founder:** the `DEV_DB_URL` secret wasn't in the repo on 2026-12-18 (checked
-    Actions secrets, environments and variables). Add it: Supabase → `murmur-dev` → Connect →
-    **Session pooler** string with the password → GitHub → Settings → Secrets and variables →
-    Actions → `DEV_DB_URL`. Then run **Deploy database** twice: dry run, then real. The agent
-    checks the tables with the read-only Supabase connector. Until then T-009's preview has no
-    tables.
+  - **First deploy done (2026-12-19):** the founder added `DEV_DB_URL`; Deploy database ran as a
+    dry run (listed 3 migrations), then for real ("Applying migration ..." x3, "Finished"). The
+    read-only connector shows all 6 tables on `murmur-dev` with RLS on, the 3 migrations in its
+    history, and the sign-up trigger in place.
 - **T-008 in plain words:** a test now proves that nobody can reach another workspace's data.
   - Signed in as `a@test`, and signed out, it tries to read, add, change and delete Workspace B's
     rows in every table: all blocked (`supabase/tests/rls.test.sql`, 34 checks).
@@ -140,8 +138,7 @@ session** (AGENTS.md rule 12).
 
 **T-009: Sign-in and members screens.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
 The overnight run (T-010, T-012, T-014) is finished. T-009 needs the founder: it's UI, so the
-founder checks it on the preview, and its preview needs the tables on `murmur-dev` (the first
-**Deploy database** run, below).
+founder checks it on the preview. The tables it needs are on `murmur-dev` (deployed 2026-12-19).
 
 Exact prompt to start it:
 
@@ -153,7 +150,6 @@ sign-in and members screens from Quartz and components/murmur/ only, on the T-00
 the preview. Update the docs in plain words, run npm run verify, and open one PR.
 ```
 
-Still waiting for the founder: the first **Deploy database** run (T-011, needs `DEV_DB_URL`).
 After that: T-009 (sign-in screens), T-013 (needs `OPS_SLACK_WEBHOOK_URL`).
 
 ## Verification commands
@@ -233,3 +229,4 @@ No blockers. These need checking before the task named:
 | 2026-12-19 | T-010 | `core/log.ts` (fixed fields, masks emails/tokens), `core/pipeline/run.ts` (`runJob` + `restRunStore`), `job_runs` and `audit_log` (append-only, written by triggers on the tenancy tables); RLS suite now 5 tables; `audit.test.sql`; local `db reset` no longer asks | T-012 |
 | 2026-12-19 | T-012 | `feature_flags` (global or per workspace, no client access, audited by trigger); `core/flags.ts` (`createFlags` with a 30 s cache, `restFlagLoader`); TST-194 against the local table; `core/local-stack.ts` shared by the database-backed unit tests | T-014 |
 | 2026-12-19 | T-014 | `scripts/db-dump.sh` (data of `public`+`auth`, gpg AES256, outside the repo, file named by migration version); restore runbook; drill passed locally (99 db tests on the restored copy). Schema dumps drop the `auth.users` trigger, so restores rebuild tables from migrations. ADR-016 left Proposed for the founder | T-009 |
+| 2026-12-19 | T-011 (deploy) | `DEV_DB_URL` added by the founder; Deploy database dry run then real run on `murmur-dev`; connector confirms 6 tables (RLS on), 3 migrations, sign-up trigger | T-009 |
