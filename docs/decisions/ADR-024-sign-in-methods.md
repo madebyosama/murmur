@@ -43,6 +43,9 @@ Both land on `app/auth/callback/route.ts`.
 - No passwords stored; nothing to reset yet.
 - Until there's a domain, hosted email links are unreliable for people outside the project team.
   Google covers the invite click-path meanwhile.
+- Claude sign-in (T-028) is a Supabase custom OIDC provider, `custom:claude`. Anthropic's terms
+  for it (Linked Identity Terms) ask for a privacy policy, shown before an account is made, before
+  it opens beyond test users. [OPEN] OD-21 in handoff.md.
 - Until there's a domain, a hosted email link must be opened in the same browser that asked for it.
 - The hosted project needs manual settings (redirect URLs, the Google provider, and later the
   email template); they're listed in docs/development.md#sign-in-setup.

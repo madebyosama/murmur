@@ -8,6 +8,11 @@ session** (AGENTS.md rule 12).
 - **Phase:** Phase 1 in progress. T-001 to T-008 and T-011 are merged (PRs #1 to #9; PR #9 merged
   by the agent overnight, as the founder allowed), and T-010 (PR #10, merged overnight too).
   T-012 (PR #11, merged overnight). **T-014 is done** on branch `t-014-db-dump`.
+- **T-028 is built** on branch `t-028-claude-sign-in` (PR open). "Continue with Claude" on
+  `/sign-in`, through a Supabase custom OIDC provider `custom:claude`. Waiting on the founder's
+  setup ([development.md#sign-in-setup](development.md#sign-in-setup) step 4) and a test sign-in.
+  Claude's app stays in testing (up to 10 listed people): publishing needs our own domain, and
+  OD-21 (privacy policy).
 - **T-009 is done** (PR #14 merged, migration deployed to `murmur-dev`). The founder's
   click-through on the live site passed on 2026-12-19: Google sign-in, invite, accept by email
   link, switch workspace, remove (access gone on both sides).
@@ -150,18 +155,10 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-028: Sign in with Claude.** Full rows in [roadmap.md](roadmap.md#phase-1-tasks).
-
-Exact prompt to start T-028:
-
-```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then ADR-024 and the T-028 row in
-docs/roadmap.md. Branch t-028-claude-sign-in from main. Confirm "Sign in with Claude" in
-Anthropic's and Supabase's docs first. The founder registers the app in the Claude Console and
-adds the provider in Supabase; never ask for a client secret in the chat. Add a "Continue with
-Claude" button on /sign-in. Done-check: the founder signs in with Claude on the preview. Update the
-docs in plain words, run npm run verify, and open one PR.
-```
+**Finish T-028**: the founder sets up the Claude app and the Supabase provider
+([development.md#sign-in-setup](development.md#sign-in-setup) step 4), signs in with Claude on the
+live site, and checks the email link and Google still work. Then merge. After that, take the next
+T-### from [roadmap.md](roadmap.md#phase-1-tasks) and ask the founder to confirm it.
 
 ## Verification commands
 
@@ -200,6 +197,7 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 | OD-18 | Where Quartz's Sidebar comes from | **Not in the registry (checked in T-001). Keep the layer-3 `AppShell` stand-in without a sidebar; add navigation in layer 3 when Phase 2 screens need it, and report the gap upstream** | `SKILL.md`'s page shell names Sidebar, but its component list doesn't | Use shadcn's own sidebar themed by Quartz tokens (risk: not Quartz-reviewed) |
 | OD-19 | Use Google News RSS at all | **Yes, behind a flag, storing headline, link and source only** | Useful for brand news; no official docs, so it may break or be disallowed | Publisher RSS feeds only |
 | OD-20 | Toolchain details: schema library, test runners, exact Supabase CLI commands | **Decide in T-001 to T-004** (Vitest decided in T-002; ASSUMED zod, Playwright) and record in development.md | Small, reversible choices best made with the code | Decide now without the code |
+| OD-21 | Privacy policy and terms for sign-in | **[OPEN] Write a privacy policy and terms page, shown on `/sign-in`, before Claude sign-in opens beyond test users** | Anthropic's Linked Identity Terms (section 2) require one that covers sign-in data, shown before an account is made, and deletion within 30 days of closing an account. Raised in T-028 | Keep Claude sign-in to test users until there's a domain and a policy |
 
 ## Blockers and unverified facts
 
@@ -243,3 +241,4 @@ No blockers. These need checking before the task named:
 | 2026-12-19 | T-011 (deploy) | `DEV_DB_URL` added by the founder; Deploy database dry run then real run on `murmur-dev`; connector confirms 6 tables (RLS on), 3 migrations, sign-up trigger | T-009 |
 | 2026-12-19 | T-009 (built) | ADR-024 (email link + Google; closes OD-14); `proxy.ts`, `/sign-in`, `/auth/callback` (token_hash or code), account menu (switch, sign out), `/settings/members` (invite link, roles, remove, leave), `/invite/<token>`; `workspace_people()`; local e2e sign-in via Mailpit | T-009 click-through, T-028 |
 | 2026-12-19 | T-009 (live check) | Hosted setup: Site URL, redirect URLs, Google client (Testing mode). Templates skipped: editing needs custom SMTP. Founder click-through on the live site passed (Google, invite, accept, switch, remove) | T-028 |
+| 2026-12-19 | T-028 (built) | Confirmed in Anthropic's and Supabase's docs: beta, testing mode up to 10 people, publishing needs an own domain; Supabase custom OIDC (`custom:claude`, issuer `https://identity.anthropic.com/users`). One sign-in action for Google and Claude; provider refusals show "did not finish". OD-21 opened (privacy policy, Linked Identity Terms) | T-028 founder setup |

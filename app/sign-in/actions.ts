@@ -24,12 +24,18 @@ export async function sendLink(_prev: LinkState, form: FormData): Promise<LinkSt
   return {sentTo: email};
 }
 
-export async function signInWithGoogle(form: FormData) {
+// Button value -> Supabase provider. Claude is a custom OIDC provider (ADR-024, T-028).
+const PROVIDERS = {google: 'google', claude: 'custom:claude'} as const;
+
+export async function signInWithProvider(form: FormData) {
+  const name = String(form.get('provider'));
+  if (!(name in PROVIDERS)) redirect('/sign-in');
+  const key = name as keyof typeof PROVIDERS;
   const supabase = await supabaseServer();
   const {data, error} = await supabase.auth.signInWithOAuth({
-    provider: 'google',
+    provider: PROVIDERS[key],
     options: {redirectTo: await callbackUrl(String(form.get('next') ?? '/'))},
   });
-  if (error || !data.url) redirect('/sign-in?error=google');
+  if (error || !data.url) redirect(`/sign-in?error=${key}`);
   redirect(data.url);
 }

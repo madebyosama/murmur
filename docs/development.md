@@ -105,6 +105,18 @@ Settings the **hosted** project needs (founder, in the Supabase dashboard; local
    - Audience → Test users: add each Google email that may sign in. The app stays in **Testing**
      for now, and only listed emails can use Google. Publishing needs no Google review, because we
      only ask for name and email.
+4. Claude (T-028; [ADR-024](decisions/ADR-024-sign-in-methods.md)). Beta, in **testing**: only
+   the people on the app's Test users list (up to 10) can sign in. Publishing needs a homepage on
+   a domain of our own, so it waits for the domain.
+   - Claude Console (platform.claude.com, an organization where you're Admin) → OAuth apps →
+     Create: name `Murmur`; only **Sign in with Claude for individuals**; **Confidential client**;
+     redirect URI `https://qqnceukkrfngmmypmafz.supabase.co/auth/v1/callback`. Accept the terms.
+   - Client authentication tab → **Create client secret**. It is shown once.
+   - Supabase → Authentication → Sign In / Providers → **New Provider** → **Auto-discovery
+     (OIDC)**: identifier `custom:claude` (the code uses exactly this), name `Claude`, the client
+     ID and secret, issuer `https://identity.anthropic.com/users`, scopes `openid email profile`.
+   - Add test users on the Console app's Settings tab (you're on it already as its creator).
+   - Local sign-in with Claude is not set up; use the email link locally.
 - Claude, Resend and Slack are faked in tests; for manual runs, dev keys with a Console spend
   limit and a test Slack channel.
 

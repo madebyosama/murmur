@@ -4,11 +4,13 @@ import {Alert, AlertDescription, AlertTitle} from '@/components/quartz/ui/alert'
 import {Button} from '@/components/quartz/ui/button';
 import {Field, FieldError, FieldLabel, Form, FormActions, FormStatus} from '@/components/quartz/ui/field';
 import {Input} from '@/components/quartz/ui/input';
-import {sendLink, signInWithGoogle, type LinkState} from './actions';
+import {sendLink, signInWithProvider, type LinkState} from './actions';
 
 const LINK_ERRORS: Record<string, string> = {
   link: 'That sign-in link is not valid any more. Links work once, for one hour. Ask for a new one.',
   google: 'Google sign-in could not start. Try again, or use the email link.',
+  claude: 'Claude sign-in could not start. Try again, or use the email link.',
+  denied: 'The sign-in did not finish. Try again, or use another way to sign in.',
 };
 
 export function SignInForm({searchParams}: {searchParams: Promise<{next?: string; error?: string}>}) {
@@ -35,9 +37,10 @@ export function SignInForm({searchParams}: {searchParams: Promise<{next?: string
         </FormActions>
         <FormStatus>{state.sentTo ? `Check ${state.sentTo} for a link. It works once, for one hour.` : null}</FormStatus>
       </Form>
-      <form action={signInWithGoogle}>
+      <form action={signInWithProvider} className="flex flex-wrap gap-2">
         <input type="hidden" name="next" value={next} />
-        <Button type="submit" variant="secondary">Continue with Google</Button>
+        <Button type="submit" name="provider" value="google" variant="secondary">Continue with Google</Button>
+        <Button type="submit" name="provider" value="claude" variant="secondary">Continue with Claude</Button>
       </form>
     </div>
   );
