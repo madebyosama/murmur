@@ -68,7 +68,33 @@ local file or an agent session** ([security.md](security.md#secrets)).
   from the sign-up trigger. No passwords: to sign in as one locally, request an email link and
   open it in Mailpit (http://127.0.0.1:54324). Topics arrive in Phase 2, the canary workspace in
   T-025.
+- **Run the app locally (T-009):** `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `npx supabase status` (`API_URL` and `ANON_KEY`; local demo
+  values, not secrets). Then `npm run dev`, open http://127.0.0.1:3000, enter `a@test`, and click
+  the link in Mailpit. Google sign-in isn't set up locally.
 - Recorded source responses in `tests/fixtures/`; **tests never call real APIs.**
+
+### Sign-in setup
+
+How sign-in works ([ADR-024](decisions/ADR-024-sign-in-methods.md)), in plain words:
+- `proxy.ts` runs before every page. It keeps the session fresh and sends signed-out visitors to
+  `/sign-in` (except `/sign-in`, `/auth/*` and `/api/health`). Pages and actions still check the
+  user themselves (`lib/server/auth.ts`); the database's RLS is the real guard.
+- `/sign-in`: email link or Google. Both come back to `/auth/callback`, which signs you in and
+  goes to where you were heading (`next`, only paths on this site).
+- The workspace you're in is a cookie (`murmur-ws`); the top-bar menu switches it.
+- Members page: `/settings/members`. Invites make a link the owner copies and sends; the link opens
+  `/invite/<token>`, which joins after sign-in.
+
+Settings the **hosted** project needs (founder, in the Supabase dashboard; local ones are in
+`supabase/config.jsonc`):
+1. Authentication → URL Configuration: Site URL `https://pxlshelf-murmur.vercel.app`; Redirect
+   URLs `https://pxlshelf-murmur.vercel.app/**` and `https://*-pixel-shelf.vercel.app/**`
+   (previews).
+2. Authentication → Emails → "Magic link" and "Confirm signup" templates: the link from
+   `supabase/templates/magic-link.html` (so links work in any browser).
+3. Authentication → Sign In / Providers → Google: the Client ID and secret from a Google Cloud
+   OAuth client whose redirect URI is `https://qqnceukkrfngmmypmafz.supabase.co/auth/v1/callback`.
 - Claude, Resend and Slack are faked in tests; for manual runs, dev keys with a Console spend
   limit and a test Slack channel.
 

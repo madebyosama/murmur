@@ -8,6 +8,18 @@ session** (AGENTS.md rule 12).
 - **Phase:** Phase 1 in progress. T-001 to T-008 and T-011 are merged (PRs #1 to #9; PR #9 merged
   by the agent overnight, as the founder allowed), and T-010 (PR #10, merged overnight too).
   T-012 (PR #11, merged overnight). **T-014 is done** on branch `t-014-db-dump`.
+- **T-009 is built** on branch `t-009-auth-ui` (PR open; not merged: the founder checks it).
+  - Sign in with an email link or Google (ADR-024, closes OD-14). Signed-out visitors go to
+    `/sign-in`. The top-bar menu switches workspace and signs out.
+  - `/settings/members`: everyone in the workspace; owners invite (makes a link to copy and send),
+    change roles and remove; anyone can leave. `/invite/<token>` joins after sign-in.
+  - Tested locally: signing in through the real email link lands on the members page; a used
+    link is refused; `b@test` sees only Workspace B. Not tested by machine: the buttons (invite,
+    accept, switch, remove), which need the founder's click-through.
+  - **Founder steps before the click-through** (one at a time, the agent guides):
+    [development.md#sign-in-setup](development.md#sign-in-setup): redirect URLs, the email
+    template, the Google provider. After merging, run **Deploy database** (the new
+    `workspace_people` migration).
 - **T-014 in plain words:** a manual backup you can take before a risky database change.
   - `scripts/db-dump.sh` saves the data into one encrypted file outside the repo (passphrase
     from your password manager). The tables come back from our migrations, because Supabase's
@@ -136,21 +148,23 @@ session** (AGENTS.md rule 12).
 
 ## Next task
 
-**T-009: Sign-in and members screens.** Full row in [roadmap.md](roadmap.md#phase-1-tasks).
-The overnight run (T-010, T-012, T-014) is finished. T-009 needs the founder: it's UI, so the
-founder checks it on the preview. The tables it needs are on `murmur-dev` (deployed 2026-12-19).
+**T-009 click-through (founder), then T-028: Sign in with Claude.** Full rows in
+[roadmap.md](roadmap.md#phase-1-tasks).
 
-Exact prompt to start it:
+T-009's done-check: on the preview, sign in with Google, invite a second email, accept as that
+person, switch workspace, remove them, and see their access gone. Then merge and run
+**Deploy database**.
+
+Exact prompt to start T-028:
 
 ```text
-Read AGENTS.md, docs/README.md and docs/handoff.md, then docs/design-system.md, the quartz skill,
-docs/data-model.md (tenancy) and the T-009 row in docs/roadmap.md. Branch t-009-auth-ui from
-main. Check OD-14 (sign-in method) first and ask the founder if it is still open. Build the
-sign-in and members screens from Quartz and components/murmur/ only, on the T-007 functions. Done-check: the row's check, with real output, and the founder clicks through
-the preview. Update the docs in plain words, run npm run verify, and open one PR.
+Read AGENTS.md, docs/README.md and docs/handoff.md, then ADR-024 and the T-028 row in
+docs/roadmap.md. Branch t-028-claude-sign-in from main. Confirm "Sign in with Claude" in
+Anthropic's and Supabase's docs first. The founder registers the app in the Claude Console and
+adds the provider in Supabase; never ask for a client secret in the chat. Add a "Continue with
+Claude" button on /sign-in. Done-check: the founder signs in with Claude on the preview. Update the
+docs in plain words, run npm run verify, and open one PR.
 ```
-
-After that: T-009 (sign-in screens), T-013 (needs `OPS_SLACK_WEBHOOK_URL`).
 
 ## Verification commands
 
@@ -182,7 +196,7 @@ The founder decides each. Every `[OPEN]` in the docs points to one of these.
 | OD-11 | Supabase Pro at Phase 4 entry, and the R2 target (RPO ≤ 24 h) | **Yes: Pro ($25/month) at Phase 4 entry; RPO 24 h with daily backups; no PITR** | Free has no backups and pauses after a week idle; beta users need R2 and R4 | Stay Free with manual dumps (R2 not met); add PITR ($100/month) |
 | OD-12 | How layer 2 overrides Quartz tokens | **Override existing channel/role tokens under Quartz's own light and dark selectors in `styles/murmur-theme.css`; keep it empty until needed** | Quartz documents no theming method, though the installed `tokens.css` calls itself "the one file to retune" (found in T-001), which clashes with never editing Quartz files; this changes one file and survives updates | Wait for Quartz to document "Customize" |
 | OD-13 | "Asking for help" as a sixth intent label | **Add `question` as a sixth label with no kind hue (plain badge word)** after the evaluation set shows it matters | D3 fixes five hued labels; a plain word doesn't break that | Fold into `buying`/`none` (current default) |
-| OD-14 | Sign-in method | **Email magic link** | No passwords to store; Supabase Auth supports it (details UNVERIFIED); Auth email deliverability may need Resend as SMTP (verify in T-009) | Email + password; Google sign-in |
+| OD-14 | Sign-in method | **Closed (2026-12-19, ADR-024): email link + Google now; Sign in with Claude next (T-028); password and ChatGPT later** | Founder chose; ChatGPT is partner-only, password needs a domain | |
 | OD-15 | Raw payload retention | **30 days** | Replay window for fixes while protecting the 500 MB Free DB | 7 days (smaller); 90 days (longer replay, more storage) |
 | OD-16 | Branch protection on a private Free GitHub repo | **Closed (T-005, 2026-12-18): doesn't apply.** The repo is public; protection on `main` is on | Public repos get it on Free | Reopen only if the repo goes private |
 | OD-17 | Who may delete a Topic | **Any member** (owners can restore from audit) | Small teams; Topics are shared work | Owners only |
@@ -230,3 +244,4 @@ No blockers. These need checking before the task named:
 | 2026-12-19 | T-012 | `feature_flags` (global or per workspace, no client access, audited by trigger); `core/flags.ts` (`createFlags` with a 30 s cache, `restFlagLoader`); TST-194 against the local table; `core/local-stack.ts` shared by the database-backed unit tests | T-014 |
 | 2026-12-19 | T-014 | `scripts/db-dump.sh` (data of `public`+`auth`, gpg AES256, outside the repo, file named by migration version); restore runbook; drill passed locally (99 db tests on the restored copy). Schema dumps drop the `auth.users` trigger, so restores rebuild tables from migrations. ADR-016 left Proposed for the founder | T-009 |
 | 2026-12-19 | T-011 (deploy) | `DEV_DB_URL` added by the founder; Deploy database dry run then real run on `murmur-dev`; connector confirms 6 tables (RLS on), 3 migrations, sign-up trigger | T-009 |
+| 2026-12-19 | T-009 (built) | ADR-024 (email link + Google; closes OD-14); `proxy.ts`, `/sign-in`, `/auth/callback` (token_hash or code), account menu (switch, sign out), `/settings/members` (invite link, roles, remove, leave), `/invite/<token>`; `workspace_people()`; local e2e sign-in via Mailpit | T-009 click-through, T-028 |

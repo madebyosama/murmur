@@ -29,6 +29,7 @@ founder.
 | [ADR-021](ADR-021-free-tier-first.md) | Free tiers first; paid needs a measured trigger | Accepted |
 | [ADR-022](ADR-022-prod-project-later.md) | Create `murmur-prod` at Phase 4 entry, not in T-005 | Accepted |
 | [ADR-023](ADR-023-signup-trigger.md) | A database trigger, not an app call, creates the workspace at sign-up | Accepted |
+| [ADR-024](ADR-024-sign-in-methods.md) | Sign in with an email link and Google now; Claude next; password and ChatGPT later | Accepted |
 
 Paid services and their ADRs: Vercel Pro (001), Supabase Pro and PITR (008, 016), Claude API
 (009), YouTube quota audit and paid sources (011, 020), Resend paid (014), Claude Pro (017),

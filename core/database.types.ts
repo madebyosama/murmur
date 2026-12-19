@@ -145,6 +145,11 @@ isOneToOne: false
                            },
 "set_member_role":
 { Args: { "new_role": string,"target": string,"ws": string }; Returns: undefined
+                           },
+"workspace_people":
+{ Args: { "ws": string }; Returns: {
+              "email": string,"joined_at": string,"role": string,"user_id": string
+            }[]
                            }
           }
           Enums: {
