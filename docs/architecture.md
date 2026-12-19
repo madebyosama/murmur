@@ -197,8 +197,12 @@ Intervals are hypotheses set to meet R4's 3-hour p95: worst case ≈ 60 min coll
   `(source, request_key, content_hash)`; scores are append-only rows keyed by
   `(topic_post_id, scoring_version, inputs_hash)`; outbox rows insert with a unique
   `idempotency_key`. Re-running any stage changes nothing that's already correct.
-- **Timeouts everywhere:** every outbound call goes through `core/http` with an `AbortSignal`
-  timeout. No exceptions.
+- **Timeouts everywhere:** every outbound call goes through `http()` in `core/http/client.ts`.
+  Its `timeoutMs` is required, and a lint rule (`eslint.config.mjs`) refuses a bare `fetch` in
+  app, core, lib and Edge Function code. Retries are opt-in (`retries`), only after a network
+  error, timeout, 429 or 5xx, with full-jitter backoff; `Retry-After` is honoured up to 30 s,
+  longer and the response goes back to the caller. `onAttempt` reports every try, for the breaker
+  (T-024). No exceptions.
 
 ### Backfill and replay
 

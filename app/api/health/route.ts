@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { projectRef } from "@/lib/server/project-ref";
+import { http } from "@/core/http/client";
 
 // GET /api/health: 200 if the Supabase API answers, 503 if not, plus which project this
 // deployment uses (T-005: previews must say murmur-dev).
@@ -11,11 +12,10 @@ export async function GET() {
   if (!url || !key) {
     return Response.json({ status: "misconfigured" }, { status: 503 });
   }
-  // shortcut: plain fetch with a timeout; move to core/http when it exists (T-015).
   // Auth's health endpoint: hosted /rest/v1/ refuses public keys (401 "Secret API key required").
-  const up = await fetch(`${url}/auth/v1/health`, {
+  const up = await http(`${url}/auth/v1/health`, {
     headers: { apikey: key },
-    signal: AbortSignal.timeout(3000),
+    timeoutMs: 3000,
   }).then(
     (res) => res.ok,
     () => false,

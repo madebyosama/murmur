@@ -15,6 +15,24 @@ One repository; one Next.js app; one Supabase project per environment; shared `c
 boundaries and allowed dependencies are in [architecture.md](../architecture.md#modules). T-015
 records how `core/` is shared between Node and Deno (direct import or a build step).
 
+## How `core/` is shared with Edge Functions (T-015, 2026-12-19)
+
+**Direct import, no build step.** An Edge Function imports `core/` through
+`supabase/functions/_shared/`, which re-exports it by relative path, for example
+`export * from '../../../core/http/client.ts'`. Checked: `supabase functions serve` (edge runtime
+1.81, Deno 2.1) loaded `core/http/client.ts` this way and made a real call.
+
+Rules that keep it working:
+- A `core/` file that Edge Functions use takes only web APIs (`fetch`, `AbortSignal`, `URL`), no
+  `node:` modules and no npm packages.
+- Deno needs the `.ts` ending on relative imports. `core/http/client.ts` imports nothing, so this
+  doesn't matter yet. The first time a shared `core/` file imports another one, write the import
+  with `.ts` and turn on `allowImportingTsExtensions` in `tsconfig.json`.
+- `supabase/functions/` is left out of the Node type check (`tsconfig.json`); Deno checks it.
+- Not checked yet: `supabase functions deploy` bundling a file outside `supabase/functions/`.
+  The first real function (T-019) checks it on `murmur-dev`. If it fails, copy `core/` into
+  `_shared/` with a script before deploy.
+
 ## Consequences
 
 Simple deploys and one place for each rule. Boundaries are enforced by review and import lint
